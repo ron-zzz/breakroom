@@ -39,14 +39,9 @@ h1, h2, h3 {
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 1.5rem;
-  font-weight: bold;
-  line-height: 1;
-  white-space: nowrap;
+  width: 200px;
+  height: auto;
+  margin-left: 40px;
 }
 
 .nav-links {
