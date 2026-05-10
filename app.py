@@ -8,10 +8,10 @@ CORS(app)
 
 # ✅ MySQL connection (XAMPP)
 db = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="",
-    database="breakroomdb"
+    host = "localhost",
+    user = "root",
+    password = "",
+    database = "breakroomdb"
 )
 
 # ✅ SIGNUP ROUTE
