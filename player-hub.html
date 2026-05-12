@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>BreakRoom - Player Hub</title>
+        <link rel="stylesheet" href="styles.css" />
+        <link rel="icon" type="image/png" href="index_assets/8ball.png">
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+        <style>
+            /* ── Page shell ── */
+            .hub-page {
+                background-color: #f5f6f8;
+                min-height: 100vh;
+            }
+
+            /* ── Hero banner ── */
+            .hub-hero {
+                background: linear-gradient(135deg, #0f1a2e 0%, #1f2a44 60%, #2a3a5c 100%);
+                padding: 48px 60px 0;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .hub-hero::before {
+                content: '';
+                position: absolute;
+                width: 420px;
+                height: 420px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+                top: -120px;
+                right: 80px;
+                pointer-events: none;
+            }
+
+            .hub-hero::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background-image: repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 39px,
+                    rgba(255,255,255,0.025) 39px,
+                    rgba(255,255,255,0.025) 40px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 39px,
+                    rgba(255,255,255,0.025) 39px,
+                    rgba(255,255,255,0.025) 40px
+                );
+                pointer-events: none;
+            }
+
+            .hub-hero-inner {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                align-items: flex-end;
+                gap: 32px;
+            }
+
+            .hub-avatar {
+                width: 96px;
+                height: 96px;
+                border-radius: 50%;
+                border: 3px solid rgba(255,255,255,0.25);
+                object-fit: cover;
+                background: #2a3a5c;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                overflow: hidden;
+            }
+
+            .hub-avatar svg {
+                opacity: 0.5;
+            }
+
+            .hub-hero-text {
+                padding-bottom: 8px;
+            }
+
+            .hub-greeting {
+                font-family: 'Inter', sans-serif;
+                font-size: 0.85rem;
+                font-weight: 500;
+                color: rgba(255,255,255,0.5);
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                margin-bottom: 4px;
+            }
+
+            .hub-name {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 2rem;
+                font-weight: 700;
+                color: #ffffff;
+                letter-spacing: -0.5px;
+                margin-bottom: 8px;
+            }
+
+            .hub-badges {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .hub-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                background: rgba(255,255,255,0.1);
+                border: 1px solid rgba(255,255,255,0.15);
+                color: rgba(255,255,255,0.8);
+                font-size: 0.75rem;
+                font-weight: 600;
+                padding: 4px 12px;
+                border-radius: 50px;
+                letter-spacing: 0.4px;
+            }
+
+            .hub-badge.rank {
+                background: rgba(255, 210, 80, 0.15);
+                border-color: rgba(255, 210, 80, 0.35);
+                color: #ffd250;
+            }
+
+            /* ── Tab bar ── */
+            .hub-tabs {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                gap: 0;
+                margin-top: 32px;
+                padding: 0 60px;
+            }
+
+            .hub-tab {
+                padding: 14px 24px;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: rgba(255,255,255,0.45);
+                cursor: pointer;
+                border: none;
+                background: none;
+                border-bottom: 2px solid transparent;
+                transition: color 0.2s ease, border-color 0.2s ease;
+                letter-spacing: 0.4px;
+                white-space: nowrap;
+            }
+
+            .hub-tab:hover {
+                color: rgba(255,255,255,0.75);
+            }
+
+            .hub-tab.active {
+                color: #ffffff;
+                border-bottom-color: #ffffff;
+            }
+
+            /* ── Main content area ── */
+            .hub-body {
+                padding: 36px 60px 60px;
+                display: flex;
+                flex-direction: column;
+                gap: 28px;
+            }
+
+            /* ── Stat cards row ── */
+            .hub-stats {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+
+            .stat-card {
+                background: #ffffff;
+                border-radius: 16px;
+                padding: 24px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                box-shadow: 0 2px 12px rgba(31,42,68,0.06);
+                transition: transform 0.25s ease, box-shadow 0.25s ease;
+            }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(31,42,68,0.1);
+            }
+
+            .stat-icon {
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: #f0f3f7;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 4px;
+            }
+
+            .stat-icon svg { color: #1f2a44; }
+
+            .stat-value {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.75rem;
+                font-weight: 700;
+                color: #1f2a44;
+                letter-spacing: -0.5px;
+                line-height: 1;
+            }
+
+            .stat-label {
+                font-size: 0.8rem;
+                font-weight: 500;
+                color: #9aa5b8;
+                letter-spacing: 0.3px;
+            }
+
+            .stat-delta {
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: #2e7d32;
+                margin-top: 2px;
+            }
+
+            /* ── Two-column layout ── */
+            .hub-grid {
+                display: grid;
+                grid-template-columns: 1fr 340px;
+                gap: 20px;
+            }
+
+            /* ── Section card ── */
+            .hub-card {
+                background: #ffffff;
+                border-radius: 16px;
+                box-shadow: 0 2px 12px rgba(31,42,68,0.06);
+                overflow: hidden;
+            }
+
+            .hub-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 20px 24px;
+                border-bottom: 1px solid #f0f2f5;
+            }
+
+            .hub-card-title {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1rem;
+                font-weight: 700;
+                color: #1f2a44;
+                letter-spacing: 0.2px;
+            }
+
+            .hub-card-action {
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #1f2a44;
+                text-decoration: none;
+                opacity: 0.5;
+                transition: opacity 0.2s ease;
+            }
+
+            .hub-card-action:hover { opacity: 1; }
+
+            /* ── Upcoming bookings ── */
+            .booking-list {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .booking-item {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 16px 24px;
+                border-bottom: 1px solid #f5f6f8;
+                transition: background 0.15s ease;
+                cursor: pointer;
+            }
+
+            .booking-item:last-child { border-bottom: none; }
+            .booking-item:hover { background: #fafbfc; }
+
+            .booking-date-block {
+                width: 44px;
+                height: 48px;
+                background: #f0f3f7;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .booking-month {
+                font-size: 0.6rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                color: #9aa5b8;
+                letter-spacing: 0.5px;
+            }
+
+            .booking-day {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: #1f2a44;
+                line-height: 1;
+            }
+
+            .booking-info { flex: 1; min-width: 0; }
+
+            .booking-venue {
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: #1f2a44;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .booking-meta {
+                font-size: 0.78rem;
+                color: #9aa5b8;
+                margin-top: 2px;
+            }
+
+            .booking-status {
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 4px 10px;
+                border-radius: 50px;
+                letter-spacing: 0.4px;
+                flex-shrink: 0;
+            }
+
+            .booking-status.confirmed {
+                background: #e8f5e9;
+                color: #2e7d32;
+            }
+
+            .booking-status.pending {
+                background: #fff8e1;
+                color: #f59e0b;
+            }
+
+            /* ── Empty state ── */
+            .empty-state {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 48px 24px;
+                gap: 12px;
+                color: #b0b8c8;
+            }
+
+            .empty-state p {
+                font-size: 0.9rem;
+                font-weight: 500;
+            }
+
+            .empty-cta {
+                margin-top: 4px;
+                background: #1f2a44;
+                color: #fff;
+                border: none;
+                padding: 10px 24px;
+                border-radius: 8px;
+                font-size: 0.85rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s ease, transform 0.2s ease;
+                font-family: 'Inter', sans-serif;
+            }
+
+            .empty-cta:hover {
+                background: #2a3a5c;
+                transform: translateY(-2px);
+            }
+
+            /* ── Sidebar ── */
+            .hub-sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            /* ── Rank card ── */
+            .rank-card {
+                background: linear-gradient(135deg, #1f2a44 0%, #2a3a5c 100%);
+                border-radius: 16px;
+                padding: 24px;
+                color: #fff;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .rank-card::before {
+                content: '';
+                position: absolute;
+                width: 180px;
+                height: 180px;
+                border-radius: 50%;
+                background: rgba(255,255,255,0.04);
+                top: -60px;
+                right: -40px;
+            }
+
+            .rank-card-label {
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: rgba(255,255,255,0.45);
+                margin-bottom: 12px;
+            }
+
+            .rank-display {
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                margin-bottom: 4px;
+            }
+
+            .rank-letter {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 3.5rem;
+                font-weight: 700;
+                color: #ffd250;
+                line-height: 1;
+            }
+
+            .rank-name {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1rem;
+                font-weight: 600;
+                color: rgba(255,255,255,0.7);
+            }
+
+            .rank-sub {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.4);
+                margin-bottom: 20px;
+            }
+
+            .rank-progress-label {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: rgba(255,255,255,0.45);
+                margin-bottom: 6px;
+            }
+
+            .rank-progress-bar {
+                height: 6px;
+                border-radius: 50px;
+                background: rgba(255,255,255,0.1);
+                overflow: hidden;
+            }
+
+            .rank-progress-fill {
+                height: 100%;
+                width: 62%;
+                background: linear-gradient(90deg, #ffd250, #ffb800);
+                border-radius: 50px;
+                transition: width 1s cubic-bezier(0.4,0,0.2,1);
+            }
+
+            /* ── Quick actions ── */
+            .quick-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                padding: 16px;
+            }
+
+            .quick-action-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+                padding: 16px 8px;
+                background: #f8f9fc;
+                border: 1.5px solid #e8eaf0;
+                border-radius: 12px;
+                cursor: pointer;
+                transition: background 0.2s, border-color 0.2s, transform 0.2s;
+                font-family: 'Inter', sans-serif;
+            }
+
+            .quick-action-btn:hover {
+                background: #f0f3f7;
+                border-color: #c8d0da;
+                transform: translateY(-2px);
+            }
+
+            .quick-action-icon {
+                width: 36px;
+                height: 36px;
+                background: #1f2a44;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+            }
+
+            .quick-action-label {
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: #1f2a44;
+                text-align: center;
+                line-height: 1.3;
+            }
+
+            /* ── Nearby venues ── */
+            .venue-item {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 14px 24px;
+                border-bottom: 1px solid #f5f6f8;
+                cursor: pointer;
+                transition: background 0.15s;
+            }
+
+            .venue-item:last-child { border-bottom: none; }
+            .venue-item:hover { background: #fafbfc; }
+
+            .venue-thumb {
+                width: 48px;
+                height: 48px;
+                border-radius: 10px;
+                background: #e8eaf0;
+                object-fit: cover;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: #9aa5b8;
+            }
+
+            .venue-info { flex: 1; min-width: 0; }
+
+            .venue-name {
+                font-size: 0.88rem;
+                font-weight: 600;
+                color: #1f2a44;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .venue-meta {
+                font-size: 0.75rem;
+                color: #9aa5b8;
+                margin-top: 2px;
+            }
+
+            .venue-available {
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: #2e7d32;
+                background: #e8f5e9;
+                padding: 3px 8px;
+                border-radius: 50px;
+                flex-shrink: 0;
+            }
+
+            /* ── Activity feed ── */
+            .activity-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px 24px;
+                border-bottom: 1px solid #f5f6f8;
+            }
+
+            .activity-item:last-child { border-bottom: none; }
+
+            .activity-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #1f2a44;
+                margin-top: 6px;
+                flex-shrink: 0;
+            }
+
+            .activity-dot.muted { background: #c8d0da; }
+
+            .activity-text {
+                font-size: 0.83rem;
+                color: #4a5568;
+                line-height: 1.5;
+                flex: 1;
+            }
+
+            .activity-text strong { color: #1f2a44; }
+
+            .activity-time {
+                font-size: 0.72rem;
+                color: #b0b8c8;
+                flex-shrink: 0;
+                margin-top: 2px;
+            }
+
+            /* ── Responsive ── */
+            @media (max-width: 1100px) {
+                .hub-stats { grid-template-columns: repeat(2, 1fr); }
+                .hub-grid { grid-template-columns: 1fr; }
+                .hub-sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+            }
+
+            @media (max-width: 720px) {
+                .hub-hero, .hub-tabs { padding-left: 20px; padding-right: 20px; }
+                .hub-body { padding: 24px 20px 48px; }
+                .hub-stats { grid-template-columns: 1fr 1fr; }
+                .hub-sidebar { grid-template-columns: 1fr; }
+                .hub-name { font-size: 1.5rem; }
+            }
+        </style>
+    </head>
+    <body class="hub-page">
+
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navcontent">
+                <a href="index.html" class="logo">
+                    <img src="index_assets/8ball.png" alt="" style="width:28px;height:28px;margin-right:10px;vertical-align:middle;">
+                    BreakRoom
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="tables.html">Tables</a></li>
+                            <li><a href="tournaments.html">Tournaments</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="account-item">
+                        <a href="player-hub.html">
+                            <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="navline"><hr class="nav_divider" /></div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="hub-hero">
+            <div class="hub-hero-inner">
+                <div class="hub-avatar" id="hubAvatar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="hub-hero-text">
+                    <div class="hub-greeting">Welcome back</div>
+                    <div class="hub-name">Juan dela Cruz</div>
+                    <div class="hub-badges">
+                        <span class="hub-badge rank">🏆 Class B</span>
+                        <span class="hub-badge">📍 Imus, Cavite</span>
+                        <span class="hub-badge">Player</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab bar -->
+            <div class="hub-tabs">
+                <button class="hub-tab active" onclick="switchTab(this)">Overview</button>
+                <button class="hub-tab" onclick="switchTab(this)">My Bookings</button>
+                <button class="hub-tab" onclick="switchTab(this)">Tournaments</button>
+                <button class="hub-tab" onclick="switchTab(this)">Settings</button>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="hub-body">
+
+            <!-- Stat cards -->
+            <div class="hub-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Upcoming Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Games Played</div>
+                    <div class="stat-delta">↑ 4 this month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">Tournaments Joined</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </div>
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Favorite Venues</div>
+                </div>
+            </div>
+
+            <!-- Main grid -->
+            <div class="hub-grid">
+
+                <!-- Left column -->
+                <div style="display:flex;flex-direction:column;gap:20px;">
+
+                    <!-- Upcoming bookings -->
+                    <div class="hub-card">
+                        <div class="hub-card-header">
+                            <span class="hub-card-title">Upcoming Bookings</span>
+                            <a href="tables.html" class="hub-card-action">Book a table →</a>
+                        </div>
+                        <div class="booking-list">
+                            <div class="booking-item">
+                                <div class="booking-date-block">
+                                    <span class="booking-month">MAY</span>
+                                    <span class="booking-day">14</span>
+                                </div>
+                                <div class="booking-info">
+                                    <div class="booking-venue">Cue Masters Billiards Hall</div>
+                                    <div class="booking-meta">Table 3 &nbsp;·&nbsp; 2:00 PM – 4:00 PM &nbsp;·&nbsp; Imus, Cavite</div>
+                                </div>
+                                <span class="booking-status confirmed">Confirmed</span>
+                            </div>
+                            <div class="booking-item">
+                                <div class="booking-date-block">
+                                    <span class="booking-month">MAY</span>
+                                    <span class="booking-day">17</span>
+                                </div>
+                                <div class="booking-info">
+                                    <div class="booking-venue">Break & Rack Sports Bar</div>
+                                    <div class="booking-meta">Table 1 &nbsp;·&nbsp; 6:00 PM – 8:00 PM &nbsp;·&nbsp; Bacoor, Cavite</div>
+                                </div>
+                                <span class="booking-status confirmed">Confirmed</span>
+                            </div>
+                            <div class="booking-item">
+                                <div class="booking-date-block">
+                                    <span class="booking-month">MAY</span>
+                                    <span class="booking-day">22</span>
+                                </div>
+                                <div class="booking-info">
+                                    <div class="booking-venue">Lucky Shot Billiards</div>
+                                    <div class="booking-meta">Table 2 &nbsp;·&nbsp; 10:00 AM – 12:00 PM &nbsp;·&nbsp; Dasmariñas, Cavite</div>
+                                </div>
+                                <span class="booking-status pending">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nearby venues -->
+                    <div class="hub-card">
+                        <div class="hub-card-header">
+                            <span class="hub-card-title">Nearby Venues</span>
+                            <a href="tables.html" class="hub-card-action">See all →</a>
+                        </div>
+                        <div>
+                            <div class="venue-item">
+                                <div class="venue-thumb">CM</div>
+                                <div class="venue-info">
+                                    <div class="venue-name">Cue Masters Billiards Hall</div>
+                                    <div class="venue-meta">⭐ 4.8 &nbsp;·&nbsp; 1.2 km away &nbsp;·&nbsp; ₱40/hr</div>
+                                </div>
+                                <span class="venue-available">3 open</span>
+                            </div>
+                            <div class="venue-item">
+                                <div class="venue-thumb">BR</div>
+                                <div class="venue-info">
+                                    <div class="venue-name">Break & Rack Sports Bar</div>
+                                    <div class="venue-meta">⭐ 4.5 &nbsp;·&nbsp; 3.4 km away &nbsp;·&nbsp; ₱50/hr</div>
+                                </div>
+                                <span class="venue-available">1 open</span>
+                            </div>
+                            <div class="venue-item">
+                                <div class="venue-thumb">LS</div>
+                                <div class="venue-info">
+                                    <div class="venue-name">Lucky Shot Billiards</div>
+                                    <div class="venue-meta">⭐ 4.2 &nbsp;·&nbsp; 5.1 km away &nbsp;·&nbsp; ₱35/hr</div>
+                                </div>
+                                <span class="venue-available">5 open</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent activity -->
+                    <div class="hub-card">
+                        <div class="hub-card-header">
+                            <span class="hub-card-title">Recent Activity</span>
+                        </div>
+                        <div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-text">You booked <strong>Table 3</strong> at Cue Masters Billiards Hall for May 14.</div>
+                                <div class="activity-time">2h ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-text">You registered for the <strong>Cavite Open Cup 2026</strong> tournament.</div>
+                                <div class="activity-time">Yesterday</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot muted"></div>
+                                <div class="activity-text">Your booking at <strong>Break & Rack</strong> on May 10 is complete.</div>
+                                <div class="activity-time">2d ago</div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot muted"></div>
+                                <div class="activity-text">You purchased <strong>Predator Cue Chalk (12-pack)</strong> from the shop.</div>
+                                <div class="activity-time">4d ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right sidebar -->
+                <div class="hub-sidebar">
+
+                    <!-- Rank card -->
+                    <div class="rank-card">
+                        <div class="rank-card-label">Current Rank</div>
+                        <div class="rank-display">
+                            <span class="rank-letter">B</span>
+                            <span class="rank-name">Class B</span>
+                        </div>
+                        <div class="rank-sub">62% progress to Class A</div>
+                        <div class="rank-progress-label">
+                            <span>Class B</span>
+                            <span>Class A</span>
+                        </div>
+                        <div class="rank-progress-bar">
+                            <div class="rank-progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick actions -->
+                    <div class="hub-card">
+                        <div class="hub-card-header">
+                            <span class="hub-card-title">Quick Actions</span>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" onclick="window.location.href='tables.html'">
+                                <div class="quick-action-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </div>
+                                <span class="quick-action-label">Book a Table</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="window.location.href='tournaments.html'">
+                                <div class="quick-action-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                </div>
+                                <span class="quick-action-label">Join Tournament</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="window.location.href='shop.html'">
+                                <div class="quick-action-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                </div>
+                                <span class="quick-action-label">Shop Gear</span>
+                            </button>
+                            <button class="quick-action-btn">
+                                <div class="quick-action-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                </div>
+                                <span class="quick-action-label">Find Players</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming tournament -->
+                    <div class="hub-card">
+                        <div class="hub-card-header">
+                            <span class="hub-card-title">My Tournament</span>
+                            <a href="tournaments.html" class="hub-card-action">See all →</a>
+                        </div>
+                        <div style="padding: 20px 24px; display:flex; flex-direction:column; gap:12px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:40px;height:40px;background:#fff8e1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🏆</div>
+                                <div>
+                                    <div style="font-size:0.88rem;font-weight:700;color:#1f2a44;">Cavite Open Cup 2026</div>
+                                    <div style="font-size:0.75rem;color:#9aa5b8;margin-top:1px;">May 25 &nbsp;·&nbsp; Imus, Cavite</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;font-size:0.75rem;">
+                                <span style="background:#e8f5e9;color:#2e7d32;padding:4px 10px;border-radius:50px;font-weight:600;">Registered</span>
+                                <span style="background:#f0f3f7;color:#1f2a44;padding:4px 10px;border-radius:50px;font-weight:600;">Class B Bracket</span>
+                            </div>
+                            <div style="font-size:0.78rem;color:#9aa5b8;">14 days away &nbsp;·&nbsp; 32 players registered</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer_content">
+                <div class="footer_section">
+                    <h3>BreakRoom</h3>
+                    <p>Your one-stop platform for billiards booking,<br>shopping, and tournaments.</p>
+                    <div class="footer_social">
+                        <a href="#" class="social_link" title="Facebook"><img src="index_assets/facebook-icon.png" alt="Facebook"></a>
+                        <a href="#" class="social_link" title="Instagram"><img src="index_assets/instagram-icon.png" alt="Instagram"></a>
+                        <a href="#" class="social_link" title="Twitter"><img src="index_assets/twitter-icon.png" alt="Twitter"></a>
+                    </div>
+                </div>
+                <div class="footer_section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="tables.html">Booking</a></li>
+                        <li><a href="shop.html">Shop</a></li>
+                        <li><a href="tournaments.html">Tournaments</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Contact</h4>
+                    <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                    <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                    <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
+                </div>
+            </div>
+            <div class="footer_bottom">
+                <p>&copy; 2026 BreakRoom. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <script>
+            function switchTab(btn) {
+                document.querySelectorAll('.hub-tab').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+            }
+
+            // If signup passed a profile picture via localStorage, show it
+            // (placeholder — wire up to your actual auth/session later)
+            try {
+                const pic = localStorage.getItem('profilePic');
+                if (pic) {
+                    const avatar = document.getElementById('hubAvatar');
+                    avatar.innerHTML = `<img src="${pic}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                }
+            } catch(e) {}
+        </script>
+    </body>
+</html>
