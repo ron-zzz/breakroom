@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>BreakRoom - Sign Up</title>
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="icon" type="image/png" href="../index_assets/8ball.png">
+    </head>
+    <body>
+        <a href="../index.html" class="back-to-home">← Back to Home</a>
+        <a href="signup-choice.html" class="back-to-choice">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 8 8 12 12 16"/>
+                <line x1="16" y1="12" x2="8" y2="12"/>
+            </svg>
+        </a>
+        <div class="auth-container">
+            <div class="auth-image-side">
+                <img src="../logsign_assets/signup_img.jpg" alt="Billiards Table" class="auth-image">
+                <div class="auth-image-overlay"></div>
+            </div>
+
+            <div class="auth-form-side">
+                <div class="auth-content">
+                    <div class="auth-header">
+                        <h1><br>Join BreakRoom</h1>
+                        <p>Create your account and start playing</p>
+                    </div>
+
+                    <div class="step-indicator">
+                        <div class="step active">
+                            <div class="step-circle">1</div>
+                        </div>
+                        <div class="step-line active"></div>
+                        <div class="step active current">
+                            <div class="step-circle">2</div>
+                        </div>
+                        <div class="step-line inactive"></div>
+                        <div class="step inactive">
+                            <div class="step-circle">3</div>
+                        </div>
+                    </div>
+
+                    <form class="auth-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="first-name">First Name</label>
+                                <input type="text" id="first-name" name="first-name" placeholder="Juan" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="last-name">Last Name</label>
+                                <input type="text" id="last-name" name="last-name" placeholder="dela Cruz" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dob">Date of Birth</label>
+                                <input type="date" id="dob" name="dob" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" name="username" placeholder="Choose your username" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" id="password" name="password" placeholder="••••••••" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm Password</label>
+                                <input type="password" id="confirm-password" name="confirm-password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ranking">Billiard Class / Ranking</label>
+                                <select id="ranking" name="ranking" class="auth-select" required>
+                                    <option value="">Select your class</option>
+                                    <option value="A">Class A</option>
+                                    <option value="B">Class B</option>
+                                    <option value="C">Class C</option>
+                                    <option value="D">Class D</option>
+                                    <option value="E">Class E</option>
+                                    <option value="NULL">Unranked</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="is-owner" name="is-owner" value="false">
+
+                        <button type="button" class="auth-button" onclick="window.location.href='signup-picture.html'">NEXT →</button>
+                    </form>
+
+                    <div class="auth-divider">
+                        <span>Already have an account?</span>
+                    </div>
+
+                    <a href=".../login.html" class="auth-signin-link">LOG IN</a>
+
+                    <p class="auth-footer">
+                        By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <script>
+            const form = document.querySelector('.auth-form');
+            const button = form.querySelector('.auth-button');
+            const inputs = form.querySelectorAll('input[required], select[required]');
+
+            function checkForm() {
+                const allFilled = [...inputs].every(input => input.value.trim() !== '');
+                button.disabled = !allFilled;
+            }
+
+            inputs.forEach(input => input.addEventListener('input', checkForm));
+            checkForm();
+        </script>
+    </body>
+</html>

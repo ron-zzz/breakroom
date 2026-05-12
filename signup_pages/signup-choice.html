@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>BreakRoom - Sign Up</title>
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="icon" type="image/png" href="../index_assets/8ball.png">
+        <style>
+            #next-btn {
+                width: 100%;
+                margin-top: 8px;
+            }
+        </style>
+    </head>
+    
+    <body>
+        <a href="../index.html" class="back-to-home">← Back to Home</a>
+        <div class="auth-container">
+            <div class="auth-image-side">
+                <img src="../logsign_assets/signup_img.jpg" alt="Billiards Table" class="auth-image">
+                <div class="auth-image-overlay"></div>
+            </div>
+
+            <div class="auth-form-side">
+                <div class="auth-content">
+                    <div class="auth-header">
+                        <h1><br>Join BreakRoom</h1>
+                        <p>Create your account and start playing</p>
+                    </div>
+
+                    <div class="step-indicator">
+                        <div class="step current active">
+                            <div class="step-circle">1</div>
+                        </div>
+                        <div class="step-line inactive"></div>
+                        <div class="step inactive">
+                            <div class="step-circle">2</div>
+                        </div>
+                        <div class="step-line inactive"></div>
+                        <div class="step inactive">
+                            <div class="step-circle">3</div>
+                        </div>
+                    </div>
+
+                    <div class="choice-group">
+                        <label class="choice-card">
+                            <input type="radio" name="role" value="player">
+                            <div class="choice-card-inner">
+                                <img src="../logsign_assets/player.png" alt="Player" class="choice-icon">
+                                <div class="choice-text">
+                                    <span class="choice-label">I am a Player</span>
+                                    <span class="choice-desc">Find and book billiard tables, join tournaments, and track your ranking.</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="choice-card">
+                            <input type="radio" name="role" value="owner">
+                            <div class="choice-card-inner">
+                                <img src="../logsign_assets/owner.png" alt="Owner" class="choice-icon">
+                                <div class="choice-text">
+                                    <span class="choice-label">I am an Owner</span>
+                                    <span class="choice-desc">List your billiard hall, manage table bookings, and grow your business.</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button class="auth-button" id="next-btn" disabled>NEXT →</button>
+
+                    <div class="auth-divider">
+                        <span>Already have an account?</span>
+                    </div>
+                    <a href="../login.html" class="auth-signin-link">LOG IN</a>
+
+                    <p class="auth-footer">
+                        By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </p>
+                    
+                </div>
+            </div>
+        </div>
+        <script>
+            const radios = document.querySelectorAll('input[name="role"]');
+            const nextBtn = document.getElementById('next-btn');
+
+            radios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    nextBtn.disabled = false;
+                    document.querySelectorAll('.choice-card').forEach(card => card.classList.remove('selected'));
+                    radio.closest('.choice-card').classList.add('selected');
+                });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                const selected = document.querySelector('input[name="role"]:checked').value;
+                if (selected === 'player') window.location.href = 'signup-player.html';
+                else window.location.href = 'signup-owner.html';
+            });
+        </script>
+    </body>
+</html>
