@@ -10,96 +10,176 @@
             <div class="navcontent">
                 <div class="logo">MySite</div>
                 <ul class="nav-links">
-                    <li><a href="#">Home</a></li>
-                    <li><a href="#">Booking</a></li>
-                    <li><a href="#">Shop</a></li>
-                    <li><a href="#">About</a></li>
-                    <li><a href="#">Contact</a></li>
-                    <li class="account-item"><a href="#"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="tables.html">Tables</a></li>
+                                <li><a href="tournaments.html">Tournaments</a></li>
+                            </ul>
+                    </li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
                 </ul>
             </div>
             <div class="navline">
                 <hr class="nav_divider" />
             </div>
         </nav>
-        <header>
-            <h1>Never miss a break.</h1>
-            <h5>Everything a billiards player needs, in one place.</h5>
-            <div class="header_buttons">
-                <button class="header_login">Log In</button>
-                <button class="header_signup">Sign Up</button>
-            </div>
+        <header class="tables-header">
+            <h1>Book your table.</h1>
+            <h5>Reserve your spot and start playing!</h5>
         </header>
-        <div class="offer">
-            <div class="offer_title">
-                <p>OUR FEATURES</p>
-                <h2>Built for Billiards Players</h2>
+        <div class="search-wrapper">
+           <span class="search-icon"><img src="booking_assets/search_icon.png" alt="Search"></span>
+           <input type="text" placeholder="Search">
+        </div>
+        <div class="controls-bar">
+            <div class="sort-toggle">
+                <span>Sort by:</span>
+                <button class="sort-btn active" onclick="sortCards('rating')">Top Rated</button>
+                <button class="sort-btn" onclick="sortCards('price')">Price</button>
+                <button class="sort-btn" onclick="sortCards('name')">Name</button>
             </div>
-            <div class="offer_content">
-                <div class="offer_item1">
-                    <div class="offer_img1">
-                        <img src="index_assets/table_booking.png" alt="8ball" class="offer_img1">
+            <button class="pill" id="tog" onclick="toggleView()" aria-label="Switch view">
+                <span class="pill-thumb" id="thumb"></span>
+                <span class="pill-icon on" id="ic1">⊞</span>
+                <span class="pill-icon" id="ic2">☰</span>
+            </button>
+        </div>
+        <div class="tables_space"> 
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>CueSpot Billards</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
                     </div>
-                    <div class="offer_text1">
-                        <h2>Easy Table Booking</h2>
-                        <p>Find and reserve your preferred table at your favorite billiard spot in just a few clicks. No calls, no queues — just pick your time, confirm your booking, and show up ready to play.</p>
-                    </div>
-                </div>
-                <div class="offer_item2">
-                    <div class="offer_img2">
-                        <img src="index_assets/affordable.png" alt="8ball" class="offer_img2">
-                    </div>
-                    <div class="offer_text2">
-                        <h2>Affordable Prices</h2>
-                        <p>Great billiards shouldn't break the bank. We partner with venues and shops to bring you the best deals on tables, equipment, and more. Save more, play more.</p>
-                    </div>
-                </div>
-                <div class="offer_item3">
-                    <div class="offer_img3">
-                        <img src="index_assets/easy_service.png" alt="8ball" class="offer_img3">
-                    </div>
-                    <div class="offer_text3">
-                        <h2>Fast and Reliable Service</h2>
-                        <p>From instant table bookings to real-time game tracking, everything on our platform is built to be quick, smooth, and hassle-free. Because waiting is the only thing you should never do at the table.</p>
-                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
                 </div>
             </div>
+            <div class="table-card">
+                <img src="booking_assets/bankshot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Bankshot Billiards & Bar</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.8</span>
+                        <span class="badge-price">💰 ₱200/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
+                <div class="table-content">
+                    <h3>Standard Pool Table</h3>
+                    <div class="table-badges">
+                        <span class="badge-rating">⭐ 4.7</span>
+                        <span class="badge-price">💰 ₱150/hour</span>
+                    </div>
+                    <p><b>Description: </b><br>
+                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
+                    </p>
+                    <button class="book-table-button">Book Now</button>
+                </div>
+            </div>
         </div>
-        <div class="mid_divider">
-            <span>GET STARTED</span>
-        </div>
-        <div class="book_now">
-            <div class="book_now_left">
-                <h2>Book a Table Now</h2>
-                <p>Ready to break? Find your nearest billiard spot and reserve your table in seconds. Browse available tables, check real-time availability, and book your preferred time slot, all without making a single phone call. Your next game is just a few clicks away.</p>
-                <button class="book_button">Book Now</button>
-                <div class="book_button_text">✓ No credit card required • Instant confirmation</div>
-            </div>
-            <div class="book_now_right">
-                <img src="index_assets/booking.png" alt="8ball" class="book_now_img">
-            </div>
-        </div>
-        <div class="shop_now">
-            <div class="shop_now_left">
-                <img src="index_assets/shop.png" alt="8ball" class="shop_now_img">
-            </div>
-            <div class="shop_now_right">
-                <h2>Shop for Billiards Gear</h2>
-                <p>From cues to chalk, we've got everything you need to up your game. Explore our curated selection of billiards equipment and accessories, all available at competitive prices. Whether you're a beginner or a pro, find the perfect gear to suit your style and skill level.</p>
-                <button class="shop_button">Shop Now</button>
-                <div class="shop_button_text">✓ Free shipping on orders over ₱5,000 • Easy returns</div>
-            </div>
-        </div>
-        <div class="tournament_now">
-            <div class="tournament_now_left">
-                <h2>Join a Tournament</h2>
-                <p>Compete with players from your area and beyond. Participate in exciting billiards tournaments with great prizes, networking opportunities, and the chance to showcase your skills. From casual leagues to competitive championships, find the perfect tournament for your level.</p>
-                <button class="tournament_button">Join Now</button>
-                <div class="tournament_button_text">✓ Multiple tournaments monthly • Win prizes & recognition</div>
-            </div>
-            <div class="tournament_now_right">
-                <img src="index_assets/tournament.jpg" alt="tournament" class="tournament_now_img">
-            </div>
+        <hr class="table-section-divider">
+        <div class="add-table-banner">
+            <p>Own a billiard spot? <a href="create-listing.html">List your spot here →</a></p>
         </div>
         <footer class="footer">
             <div class="footer_content">
@@ -147,5 +227,128 @@
                 <p>&copy; 2026 BreakRoom. All rights reserved.</p>
             </div>
         </footer>
+        <script>
+            let isGrid = true;
+            function toggleView() {
+                isGrid = !isGrid;
+                document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
+                document.getElementById('ic1').className = 'pill-icon' + (isGrid ? ' on' : '');
+                document.getElementById('ic2').className = 'pill-icon' + (!isGrid ? ' on' : '');
+
+                const grid = document.querySelector('.tables_space');
+                const cards = document.querySelectorAll('.table-card');
+                const imgs = document.querySelectorAll('.table-card img');
+
+                cards.forEach(card => { card.style.transition = 'opacity 0.3s ease'; card.style.opacity = '0'; });
+
+                setTimeout(() => {
+                    if (isGrid) {
+                        grid.style.gridTemplateColumns = '';
+                        grid.style.padding = '40px';
+                        cards.forEach(card => { card.style.flexDirection = 'column'; card.style.height = ''; card.style.maxWidth = ''; card.style.margin = ''; card.style.overflow = 'hidden'; card.style.transition = ''; });
+                        imgs.forEach(img => { img.style.width = '100%'; img.style.minWidth = ''; img.style.height = '300px'; img.style.borderRadius = '24px 24px 0 0'; img.style.objectFit = 'cover';});
+                    } else {
+                        grid.style.gridTemplateColumns = '1fr';
+                        grid.style.padding = '40px 60px';
+                        cards.forEach(card => { card.style.flexDirection = 'row'; card.style.height = '300px'; card.style.maxWidth = '900px'; card.style.margin = '0 auto'; card.style.transition = ''; card.style.overflow = 'hidden'; });
+                        imgs.forEach(img => { img.style.width = '300px'; img.style.minWidth = '300px'; img.style.height = '100%'; img.style.borderRadius = '24px 0 0 24px'; });
+                    }
+                    cards.forEach(card => { card.style.opacity = '1'; });
+                }, 300);
+            }
+            
+            function sortCards(type) {
+                document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+                event.target.classList.add('active');
+
+                const grid = document.querySelector('.tables_space');
+                const cards = [...grid.querySelectorAll('.table-card')];
+
+                cards.forEach(card => {
+                    card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(8px)';
+                });
+
+                setTimeout(() => {
+                    cards.sort((a, b) => {
+                        if (type === 'rating') {
+                            const ratingA = parseFloat(a.querySelector('.badge-rating').textContent.replace(/[^0-9.]/g, ''));
+                            const ratingB = parseFloat(b.querySelector('.badge-rating').textContent.replace(/[^0-9.]/g, ''));
+                            return ratingB - ratingA;
+                        } else if (type === 'price') {
+                            const priceA = parseFloat(a.querySelector('.badge-price').textContent.replace(/[^0-9.]/g, ''));
+                            const priceB = parseFloat(b.querySelector('.badge-price').textContent.replace(/[^0-9.]/g, ''));
+                            return priceA - priceB;
+                        } else if (type === 'name') {
+                            const nameA = a.querySelector('h3').textContent;
+                            const nameB = b.querySelector('h3').textContent;
+                            return nameA.localeCompare(nameB);
+                        }
+                    });
+
+                    cards.forEach(card => grid.appendChild(card));
+
+                    requestAnimationFrame(() => {
+                        cards.forEach(card => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        });
+                        setTimeout(() => {
+                            cards.forEach(card => {
+                                card.style.transition = '';
+                                card.style.transform = '';
+                            });
+                        }, 250);
+                    });
+                }, 250);
+            }
+
+            const allCards = [...document.querySelectorAll('.table-card')];
+            const searchInput = document.querySelector('.search-wrapper input');
+
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.toLowerCase().trim();
+                const grid = document.querySelector('.tables_space');
+
+                allCards.forEach(card => {
+                    const name = card.querySelector('h3').textContent.toLowerCase();
+                    const desc = card.querySelector('p').textContent.toLowerCase();
+                    const matches = !query || name.includes(query) || desc.includes(query);
+
+                    if (matches) {
+                        card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                        grid.appendChild(card);
+                        requestAnimationFrame(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        });
+                    } else {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(8px)';
+                        setTimeout(() => { 
+                            if (card.parentNode === grid) grid.removeChild(card); 
+                        }, 250);
+                    }
+                });
+            });
+
+            document.querySelectorAll('.badge-rating').forEach(badge => {
+                const rating = parseFloat(badge.textContent.replace(/[^0-9.]/g, ''));
+                if (rating >= 4) {
+                    badge.style.backgroundColor = '#e8f5e9';
+                    badge.style.color = '#2e7d32';
+                    badge.style.border = '1px solid #c8e6c9';
+                } else if (rating >= 3) {
+                    badge.style.backgroundColor = '#fff8e1';
+                    badge.style.color = '#f59e0b';
+                    badge.style.border = '1px solid #fde68a';
+                } else {
+                    badge.style.backgroundColor = '#fdecea';
+                    badge.style.color = '#c62828';
+                    badge.style.border = '1px solid #f5c6c6';
+                }
+            });
+        </script>
     </body>
 </html>
