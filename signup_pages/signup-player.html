@@ -97,7 +97,7 @@
 
                         <input type="hidden" id="is-owner" name="is-owner" value="false">
 
-                        <button type="button" class="auth-button" onclick="window.location.href='signup-picture.html'">NEXT →</button>
+                        <button type="button" class="auth-button" id="next-btn">NEXT →</button>
                     </form>
 
                     <div class="auth-divider">
@@ -112,7 +112,7 @@
                 </div>
             </div>
         </div>
-        <script>
+            <script>
             const form = document.querySelector('.auth-form');
             const button = form.querySelector('.auth-button');
             const inputs = form.querySelectorAll('input[required], select[required]');
@@ -123,6 +123,27 @@
             }
 
             inputs.forEach(input => input.addEventListener('input', checkForm));
+
+            // ✅ FIX: Only save data when the user clicks the button
+            button.addEventListener('click', () => {
+                const signupData = {
+                    firstName: document.getElementById('first-name').value,
+                    lastName: document.getElementById('last-name').value,
+                    dob: document.getElementById('dob').value,
+                    username: document.getElementById('username').value,
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value,
+                    ranking: document.getElementById('ranking').value,
+                    role: 'Customer'
+                };
+
+                // Save to browser memory
+                localStorage.setItem('tempSignupData', JSON.stringify(signupData));
+                
+                // Move to the next page
+                window.location.href = 'signup-picture.html';
+            });
+
             checkForm();
         </script>
     </body>

@@ -23,7 +23,7 @@
             <div class="auth-form-side">
                 <div class="auth-content">
                     <div class="auth-header">
-                        <h1><br>Join BreakRoom</h1>
+                        <h1>Join BreakRoom</h1>
                         <p>Create your account and start playing</p>
                     </div>
 
@@ -110,15 +110,41 @@
         </div>
         <script>
             const form = document.querySelector('.auth-form');
-            const button = form.querySelector('.auth-button');
-            const inputs = form.querySelectorAll('input[required], select[required]');
+            const nextBtn = form.querySelector('.auth-button');
+            const inputs = form.querySelectorAll('input[required]');
 
             function checkForm() {
                 const allFilled = [...inputs].every(input => input.value.trim() !== '');
-                button.disabled = !allFilled;
+                nextBtn.disabled = !allFilled;
             }
 
             inputs.forEach(input => input.addEventListener('input', checkForm));
+
+            nextBtn.addEventListener('click', () => {
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+
+                if (password !== confirmPassword) {
+                    alert("Passwords do not match!");
+                    return;
+                }
+
+                const signupData = {
+                    firstName: document.getElementById('first-name').value,
+                    lastName: document.getElementById('last-name').value,
+                    dob: document.getElementById('dob').value,
+                    username: document.getElementById('username').value,
+                    email: document.getElementById('email').value,
+                    password: password,
+                    hallName: document.getElementById('hall-name').value,
+                    hallLocation: document.getElementById('hall-location').value,
+                    role: 'Owner' 
+                };
+
+                localStorage.setItem('tempSignupData', JSON.stringify(signupData));
+                window.location.href = 'signup-picture.html';
+            });
+
             checkForm();
         </script>
     </body>
