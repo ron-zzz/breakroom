@@ -2,7 +2,7 @@
 <html>
     <head>
         <title>BreakRoom</title>
-        <link rel="stylesheet" href="../styles.css" />
+        <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="../index_assets/8ball.png">
     </head>
     <body>
@@ -30,159 +30,388 @@
                 <hr class="nav_divider" />
             </div>
         </nav>
-        <header class="tables-header">
-            <h1>Book your table.</h1>
-            <h5>Reserve your spot and start playing!</h5>
+        <header class="tournaments-header">
+            <div class="tournaments-header-badge">🏆 COMPETITIVE PLAY</div>
+            <h1>Enter the Arena.</h1>
+            <h5>Register for upcoming tournaments and compete for glory.</h5>
         </header>
-        <div class="search-wrapper">
-           <span class="search-icon"><img src="booking_assets/search_icon.png" alt="Search"></span>
-           <input type="text" placeholder="Search">
+
+
+        <div class="tournaments-layout">
+            <!-- LEFT PANEL: 20% -->
+            <aside class="tournaments-sidebar">
+                <div class="sidebar-section">
+                    <h4 class="sidebar-heading">Filter</h4>
+                    <div class="sidebar-group">
+                        <label class="sidebar-label">Status</label>
+                        <div class="sidebar-options">
+                            <button class="filter-chip active">All</button>
+                            <button class="filter-chip">Open</button>
+                            <button class="filter-chip">Upcoming</button>
+                            <button class="filter-chip">Closed</button>
+                        </div>
+                    </div>
+                    <div class="sidebar-group">
+                        <label class="sidebar-label">Format</label>
+                        <div class="sidebar-options">
+                            <button class="filter-chip active">All</button>
+                            <button class="filter-chip">8-Ball</button>
+                            <button class="filter-chip">9-Ball</button>
+                            <button class="filter-chip">10-Ball</button>
+                            <button class="filter-chip">Snooker</button>
+                        </div>
+                    </div>
+                    <div class="sidebar-group">
+                        <label class="sidebar-label">Entry Fee</label>
+                        <div class="sidebar-range">
+                            <span class="range-label">₱0</span>
+                            <input type="range" class="sidebar-slider" min="0" max="1000" value="1000" step="50">
+                            <span class="range-label" id="fee-max">₱1000</span>
+                        </div>
+                    </div>
+                    <div class="sidebar-group">
+                        <label class="sidebar-label">Prize Pool</label>
+                        <div class="sidebar-range">
+                            <span class="range-label">₱0</span>
+                            <input type="range" class="sidebar-slider" min="0" max="50000" value="50000" step="1000">
+                            <span class="range-label" id="prize-max">₱50k+</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sidebar-section">
+                    <h4 class="sidebar-heading">Sort By</h4>
+                    <div class="sidebar-options">
+                        <button class="filter-chip active" onclick="sortTournaments('date')">Date</button>
+                        <button class="filter-chip" onclick="sortTournaments('prize')">Prize</button>
+                        <button class="filter-chip" onclick="sortTournaments('fee')">Entry Fee</button>
+                        <button class="filter-chip" onclick="sortTournaments('slots')">Slots Left</button>
+                    </div>
+                </div>
+                <div class="sidebar-section">
+                    <h4 class="sidebar-heading">Past Tournaments</h4>
+                    <div class="past-news">
+                        <div class="past-news-item">
+                            <span class="past-news-mode mode-8ball">8-Ball</span>
+                            <div class="past-news-content">
+                                <span class="past-news-title">Winter Classic 2025</span>
+                                <span class="past-news-sub">🏆 <strong>Rey Santos</strong> — ₱25,000</span>
+                                <span class="past-news-date">Dec 14, 2025</span>
+                            </div>
+                        </div>
+                        <div class="past-news-item">
+                            <span class="past-news-mode mode-9ball">9-Ball</span>
+                            <div class="past-news-content">
+                                <span class="past-news-title">Year-End Showdown</span>
+                                <span class="past-news-sub">🏆 <strong>Carlo Reyes</strong> — ₱18,000</span>
+                                <span class="past-news-date">Nov 30, 2025</span>
+                            </div>
+                        </div>
+                        <div class="past-news-item">
+                            <span class="past-news-mode mode-snooker">Snooker</span>
+                            <div class="past-news-content">
+                                <span class="past-news-title">Autumn Cup 2025</span>
+                                <span class="past-news-sub">🏆 <strong>Marco Lim</strong> — ₱40,000</span>
+                                <span class="past-news-date">Oct 5, 2025</span>
+                            </div>
+                        </div>
+                        <div class="past-news-item">
+                            <span class="past-news-mode mode-10ball">10-Ball</span>
+                            <div class="past-news-content">
+                                <span class="past-news-title">Summer Open 2025</span>
+                                <span class="past-news-sub">🏆 <strong>Jana Cruz</strong> — ₱12,000</span>
+                                <span class="past-news-date">Jul 19, 2025</span>
+                            </div>
+                        </div>
+                        <div class="past-news-item">
+                            <span class="past-news-mode mode-8ball">8-Ball</span>
+                            <div class="past-news-content">
+                                <span class="past-news-title">Spring League 2025</span>
+                                <span class="past-news-sub">🏆 <strong>Luis Tan</strong> — ₱10,000</span>
+                                <span class="past-news-date">Apr 2, 2025</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT PANEL: 80% -->
+            <main class="tournaments-main">
+                <div class="tournaments-toolbar">
+                    <div class="search-wrapper">
+                        <span class="search-icon"><img src="booking_assets/search_icon.png" alt="Search"></span>
+                        <input type="text" placeholder="Search tournaments…" id="tournamentSearch">
+                    </div>
+                    <button class="pill" id="tog" onclick="toggleView()" aria-label="Switch view">
+                        <span class="pill-thumb" id="thumb"></span>
+                        <span class="pill-icon on" id="ic1">⊞</span>
+                        <span class="pill-icon" id="ic2">☰</span>
+                    </button>
+                </div>
+
+                <div class="tournaments-grid" id="tournamentsGrid">
+                    <!-- Card 1 -->
+                    <div class="tournament-card" data-date="2026-06-01" data-prize="30000" data-fee="300" data-slots="8">
+                        <div class="tc-banner tc-banner--black">
+                            <span class="tc-status open">● Open</span>
+                            <span class="tc-format">8-Ball</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>BreakRoom Open Championship</h3>
+                            <p class="tc-desc">The flagship annual tournament. Compete against the best players across Metro Manila for the ultimate billiards title.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">June 1, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱30,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱300</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value slots-low">8 left</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class A</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-06-01"></div>
+                            <button class="tc-register-btn">Register Now</button>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="tournament-card" data-date="2026-06-15" data-prize="15000" data-fee="150" data-slots="24">
+                        <div class="tc-banner tc-banner--yellow">
+                            <span class="tc-status open">● Open</span>
+                            <span class="tc-format">9-Ball</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>9-Ball Summer Showdown</h3>
+                            <p class="tc-desc">Fast-paced 9-ball action in a single-elimination bracket. Perfect for seasoned players looking for a challenge.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">June 15, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱15,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱150</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value">24 left</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class B</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-06-15"></div>
+                            <button class="tc-register-btn">Register Now</button>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="tournament-card" data-date="2026-07-04" data-prize="50000" data-fee="500" data-slots="3">
+                        <div class="tc-banner tc-banner--green">
+                            <span class="tc-status open">● Open</span>
+                            <span class="tc-format">Snooker</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>Grand Snooker Invitational</h3>
+                            <p class="tc-desc">An exclusive invitational-style snooker event with the biggest prize pool of the season. Only 3 slots remain.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">July 4, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱50,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱500</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value slots-low">3 left</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class A</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-07-04"></div>
+                            <button class="tc-register-btn">Register Now</button>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="tournament-card" data-date="2026-07-20" data-prize="8000" data-fee="100" data-slots="16">
+                        <div class="tc-banner tc-banner--black">
+                            <span class="tc-status upcoming">○ Upcoming</span>
+                            <span class="tc-format">8-Ball</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>Rookie Rumble</h3>
+                            <p class="tc-desc">A beginner-friendly 8-ball tournament designed for new players entering the competitive scene for the first time.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">July 20, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱8,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱100</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value">16 left</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class C</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-07-20"></div>
+                            <button class="tc-register-btn">Register Now</button>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="tournament-card" data-date="2026-08-10" data-prize="20000" data-fee="200" data-slots="0">
+                        <div class="tc-banner tc-banner--yellow">
+                            <span class="tc-status closed">✕ Closed</span>
+                            <span class="tc-format">9-Ball</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>Mid-Year Masters</h3>
+                            <p class="tc-desc">A prestigious mid-year 9-ball competition. Registration is now closed — check back for the results bracket.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">Aug 10, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱20,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱200</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value slots-full">Full</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class A</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-08-10"></div>
+                            <button class="tc-register-btn" disabled>Closed</button>
+                        </div>
+                    </div>
+                    <!-- Card 6 -->
+                    <div class="tournament-card" data-date="2026-09-05" data-prize="12000" data-fee="120" data-slots="20">
+                        <div class="tc-banner tc-banner--black">
+                            <span class="tc-status upcoming">○ Upcoming</span>
+                            <span class="tc-format">8-Ball</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>Autumn League Series</h3>
+                            <p class="tc-desc">A multi-week league format where players accumulate points across multiple sessions to claim the season title.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">Sep 5, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱12,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱120</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value">20 left</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class B</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-09-05"></div>
+                            <button class="tc-register-btn">Register Now</button>
+                        </div>
+                    </div>
+                    <!-- Card 7 -->
+                    <div class="tournament-card" data-date="2026-08-25" data-prize="22000" data-fee="250" data-slots="12">
+                        <div class="tc-banner tc-banner--blue">
+                            <span class="tc-status open">● Open</span>
+                            <span class="tc-format">10-Ball</span>
+                        </div>
+                        <div class="tc-body">
+                            <h3>10-Ball Masters Cup</h3>
+                            <p class="tc-desc">A precision-focused 10-ball round-robin event for intermediate and advanced players. Test your shot selection under pressure.</p>
+                            <div class="tc-meta">
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">📅 Date</span>
+                                    <span class="tc-meta-value">Aug 25, 2026</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🏆 Prize</span>
+                                    <span class="tc-meta-value prize">₱22,000</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎟 Entry</span>
+                                    <span class="tc-meta-value">₱250</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">👥 Slots</span>
+                                    <span class="tc-meta-value">12 left</span>
+                                </div>
+                                <div class="tc-meta-item">
+                                    <span class="tc-meta-label">🎱 Class</span>
+                                    <span class="tc-meta-value">Class B</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tc-footer">
+                            <div class="tc-countdown" data-target="2026-08-25"></div>
+                            <button class="tc-register-btn">Register Now</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
         </div>
-        <div class="controls-bar">
-            <div class="sort-toggle">
-                <span>Sort by:</span>
-                <button class="sort-btn active" onclick="sortCards('rating')">Top Rated</button>
-                <button class="sort-btn" onclick="sortCards('price')">Price</button>
-                <button class="sort-btn" onclick="sortCards('name')">Name</button>
-            </div>
-            <button class="pill" id="tog" onclick="toggleView()" aria-label="Switch view">
-                <span class="pill-thumb" id="thumb"></span>
-                <span class="pill-icon on" id="ic1">⊞</span>
-                <span class="pill-icon" id="ic2">☰</span>
-            </button>
-        </div>
-        <div class="tables_space"> 
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>CueSpot Billards</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/bankshot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Bankshot Billiards & Bar</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.8</span>
-                        <span class="badge-price">💰 ₱200/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <img src="booking_assets/cuespot_img.jpg" alt="Table 1">
-                <div class="table-content">
-                    <h3>Standard Pool Table</h3>
-                    <div class="table-badges">
-                        <span class="badge-rating">⭐ 4.7</span>
-                        <span class="badge-price">💰 ₱150/hour</span>
-                    </div>
-                    <p><b>Description: </b><br>
-                    Professional-grade 8-foot table with pristine felt and smooth playing surface.
-                    </p>
-                    <button class="book-table-button">Book Now</button>
-                </div>
-            </div>
-        </div>
-        <hr class="table-section-divider">
-        <div class="add-table-banner">
-            <p>Own a billiard spot? <a href="create-listing.html">List your spot here →</a></p>
-        </div>
+
         <footer class="footer">
             <div class="footer_content">
                 <div class="footer_section">
@@ -230,126 +459,141 @@
             </div>
         </footer>
         <script>
+            // ── State ──
             let isGrid = true;
+            let activeStatus = 'all';
+            let activeFormat = 'all';
+            let maxFee = 1000;
+            let maxPrize = 50000;
+
+            // ── Grid / List toggle with fade ──
             function toggleView() {
                 isGrid = !isGrid;
                 document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
                 document.getElementById('ic1').className = 'pill-icon' + (isGrid ? ' on' : '');
                 document.getElementById('ic2').className = 'pill-icon' + (!isGrid ? ' on' : '');
-
-                const grid = document.querySelector('.tables_space');
-                const cards = document.querySelectorAll('.table-card');
-                const imgs = document.querySelectorAll('.table-card img');
-
-                cards.forEach(card => { card.style.transition = 'opacity 0.3s ease'; card.style.opacity = '0'; });
-
+                const grid = document.getElementById('tournamentsGrid');
+                // Fade out
+                grid.style.transition = 'opacity 0.22s ease';
+                grid.style.opacity = '0';
                 setTimeout(() => {
-                    if (isGrid) {
-                        grid.style.gridTemplateColumns = '';
-                        grid.style.padding = '40px';
-                        cards.forEach(card => { card.style.flexDirection = 'column'; card.style.height = ''; card.style.maxWidth = ''; card.style.margin = ''; card.style.overflow = 'hidden'; card.style.transition = ''; });
-                        imgs.forEach(img => { img.style.width = '100%'; img.style.minWidth = ''; img.style.height = '300px'; img.style.borderRadius = '24px 24px 0 0'; img.style.objectFit = 'cover';});
-                    } else {
-                        grid.style.gridTemplateColumns = '1fr';
-                        grid.style.padding = '40px 60px';
-                        cards.forEach(card => { card.style.flexDirection = 'row'; card.style.height = '300px'; card.style.maxWidth = '900px'; card.style.margin = '0 auto'; card.style.transition = ''; card.style.overflow = 'hidden'; });
-                        imgs.forEach(img => { img.style.width = '300px'; img.style.minWidth = '300px'; img.style.height = '100%'; img.style.borderRadius = '24px 0 0 24px'; });
-                    }
-                    cards.forEach(card => { card.style.opacity = '1'; });
-                }, 300);
-            }
-            
-            function sortCards(type) {
-                document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-                event.target.classList.add('active');
-
-                const grid = document.querySelector('.tables_space');
-                const cards = [...grid.querySelectorAll('.table-card')];
-
-                cards.forEach(card => {
-                    card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-                    card.style.opacity = '0';
-                    card.style.transform = 'translateY(8px)';
-                });
-
-                setTimeout(() => {
-                    cards.sort((a, b) => {
-                        if (type === 'rating') {
-                            const ratingA = parseFloat(a.querySelector('.badge-rating').textContent.replace(/[^0-9.]/g, ''));
-                            const ratingB = parseFloat(b.querySelector('.badge-rating').textContent.replace(/[^0-9.]/g, ''));
-                            return ratingB - ratingA;
-                        } else if (type === 'price') {
-                            const priceA = parseFloat(a.querySelector('.badge-price').textContent.replace(/[^0-9.]/g, ''));
-                            const priceB = parseFloat(b.querySelector('.badge-price').textContent.replace(/[^0-9.]/g, ''));
-                            return priceA - priceB;
-                        } else if (type === 'name') {
-                            const nameA = a.querySelector('h3').textContent;
-                            const nameB = b.querySelector('h3').textContent;
-                            return nameA.localeCompare(nameB);
-                        }
-                    });
-
-                    cards.forEach(card => grid.appendChild(card));
-
+                    grid.classList.toggle('list-view', !isGrid);
+                    // Fade in
                     requestAnimationFrame(() => {
-                        cards.forEach(card => {
-                            card.style.opacity = '1';
-                            card.style.transform = 'translateY(0)';
-                        });
-                        setTimeout(() => {
-                            cards.forEach(card => {
-                                card.style.transition = '';
-                                card.style.transform = '';
-                            });
-                        }, 250);
+                        grid.style.opacity = '1';
+                        setTimeout(() => { grid.style.transition = ''; }, 240);
                     });
-                }, 250);
+                }, 220);
             }
 
-            const allCards = [...document.querySelectorAll('.table-card')];
-            const searchInput = document.querySelector('.search-wrapper input');
-
-            searchInput.addEventListener('input', () => {
-                const query = searchInput.value.toLowerCase().trim();
-                const grid = document.querySelector('.tables_space');
-
-                allCards.forEach(card => {
+            // ── Apply all filters + search ──
+            function applyFilters() {
+                const q = document.getElementById('tournamentSearch').value.toLowerCase().trim();
+                document.querySelectorAll('.tournament-card').forEach(card => {
                     const name = card.querySelector('h3').textContent.toLowerCase();
-                    const desc = card.querySelector('p').textContent.toLowerCase();
-                    const matches = !query || name.includes(query) || desc.includes(query);
+                    const desc = card.querySelector('.tc-desc').textContent.toLowerCase();
+                    const statusEl = card.querySelector('.tc-status');
+                    const formatEl = card.querySelector('.tc-format');
+                    const cardStatus = statusEl ? statusEl.textContent.replace(/[●○✕]/g,'').trim().toLowerCase() : '';
+                    const cardFormat = formatEl ? formatEl.textContent.trim().toLowerCase() : '';
+                    const cardFee = parseInt(card.dataset.fee) || 0;
+                    const cardPrize = parseInt(card.dataset.prize) || 0;
 
-                    if (matches) {
-                        card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-                        grid.appendChild(card);
+                    const matchSearch = !q || name.includes(q) || desc.includes(q);
+                    const matchStatus = activeStatus === 'all' || cardStatus === activeStatus;
+                    const matchFormat = activeFormat === 'all' || cardFormat === activeFormat;
+                    const matchFee = cardFee <= maxFee;
+                    const matchPrize = cardPrize <= maxPrize;
+
+                    const show = matchSearch && matchStatus && matchFormat && matchFee && matchPrize;
+                    card.style.transition = 'opacity 0.2s, transform 0.2s';
+                    card.style.opacity = show ? '1' : '0';
+                    card.style.transform = show ? 'translateY(0)' : 'translateY(6px)';
+                    card.style.pointerEvents = show ? '' : 'none';
+                    card.style.display = show ? '' : 'none';
+                    // Re-show but fade in if visible
+                    if (show) {
+                        card.style.display = '';
                         requestAnimationFrame(() => {
                             card.style.opacity = '1';
                             card.style.transform = 'translateY(0)';
                         });
-                    } else {
-                        card.style.opacity = '0';
-                        card.style.transform = 'translateY(8px)';
-                        setTimeout(() => { 
-                            if (card.parentNode === grid) grid.removeChild(card); 
-                        }, 250);
                     }
+                });
+            }
+
+            // ── Sort ──
+            function sortTournaments(type) {
+                document.querySelectorAll('.sidebar-options .filter-chip[onclick]').forEach(b => b.classList.remove('active'));
+                event.target.classList.add('active');
+                const grid = document.getElementById('tournamentsGrid');
+                const cards = [...grid.querySelectorAll('.tournament-card')];
+                cards.forEach(c => { c.style.transition = 'opacity 0.2s, transform 0.2s'; c.style.opacity = '0'; c.style.transform = 'translateY(8px)'; });
+                setTimeout(() => {
+                    cards.sort((a, b) => {
+                        if (type === 'date')  return new Date(a.dataset.date) - new Date(b.dataset.date);
+                        if (type === 'prize') return parseInt(b.dataset.prize) - parseInt(a.dataset.prize);
+                        if (type === 'fee')   return parseInt(a.dataset.fee) - parseInt(b.dataset.fee);
+                        if (type === 'slots') return parseInt(b.dataset.slots) - parseInt(a.dataset.slots);
+                    });
+                    cards.forEach(c => grid.appendChild(c));
+                    requestAnimationFrame(() => {
+                        cards.forEach(c => { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; });
+                        setTimeout(() => cards.forEach(c => { c.style.transition = ''; c.style.transform = ''; }), 220);
+                    });
+                }, 220);
+            }
+
+            // ── Search ──
+            document.getElementById('tournamentSearch').addEventListener('input', applyFilters);
+
+            // ── Countdowns ──
+            function updateCountdowns() {
+                document.querySelectorAll('.tc-countdown[data-target]').forEach(el => {
+                    const diff = new Date(el.dataset.target) - new Date();
+                    if (diff <= 0) { el.textContent = 'Today!'; return; }
+                    const d = Math.floor(diff / 86400000);
+                    const h = Math.floor((diff % 86400000) / 3600000);
+                    el.textContent = d > 0 ? `${d}d ${h}h away` : `${h}h away`;
+                });
+            }
+            updateCountdowns();
+            setInterval(updateCountdowns, 60000);
+
+            // ── Status filter chips ──
+            const statusGroup = document.querySelectorAll('.sidebar-group')[0];
+            statusGroup.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    statusGroup.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    activeStatus = chip.textContent.trim().toLowerCase();
+                    applyFilters();
                 });
             });
 
-            document.querySelectorAll('.badge-rating').forEach(badge => {
-                const rating = parseFloat(badge.textContent.replace(/[^0-9.]/g, ''));
-                if (rating >= 4) {
-                    badge.style.backgroundColor = '#e8f5e9';
-                    badge.style.color = '#2e7d32';
-                    badge.style.border = '1px solid #c8e6c9';
-                } else if (rating >= 3) {
-                    badge.style.backgroundColor = '#fff8e1';
-                    badge.style.color = '#f59e0b';
-                    badge.style.border = '1px solid #fde68a';
-                } else {
-                    badge.style.backgroundColor = '#fdecea';
-                    badge.style.color = '#c62828';
-                    badge.style.border = '1px solid #f5c6c6';
-                }
+            // ── Format filter chips ──
+            const formatGroup = document.querySelectorAll('.sidebar-group')[1];
+            formatGroup.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    formatGroup.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    activeFormat = chip.textContent.trim().toLowerCase();
+                    applyFilters();
+                });
+            });
+
+            // ── Range: Entry Fee ──
+            document.querySelectorAll('.sidebar-slider')[0].addEventListener('input', function () {
+                maxFee = parseInt(this.value);
+                document.getElementById('fee-max').textContent = '₱' + maxFee.toLocaleString();
+                applyFilters();
+            });
+
+            // ── Range: Prize Pool ──
+            document.querySelectorAll('.sidebar-slider')[1].addEventListener('input', function () {
+                maxPrize = parseInt(this.value);
+                document.getElementById('prize-max').textContent = maxPrize >= 50000 ? '₱50k+' : '₱' + maxPrize.toLocaleString();
+                applyFilters();
             });
         </script>
     </body>

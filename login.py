@@ -3,7 +3,7 @@ from flask_cors import CORS
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
 
-app = Flask(__name__, template_folder='signup_templates')
+app = Flask(__name__)
 CORS(app)
 
 def get_db():
@@ -72,26 +72,8 @@ def login():
     finally:
         db.close()
 
-@app.route('/')
-def index():
-    return render_template('index.html')
 
-@app.route('/signup-choice')
-def signup_choice():
-    return render_template('signup-choice.html')
-
-@app.route('/signup-player')
-def signup_player():
-    return render_template('signup-player.html')
-
-@app.route('/signup-owner')
-def signup_owner():
-    return render_template('signup-owner.html')
-
-@app.route('/signup-picture')
-def signup_picture():
-    return render_template('signup-picture.html')
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5500)
+    app.run(debug=True, port=5000)
 
