@@ -3525,3 +3525,234 @@ body { background: var(--bg); }
         grid-template-columns: 1fr;
     }
 }
+
+/* ── Creators Section ── */
+.creators-section {
+  padding: 72px 60px 80px;
+  background-color: #f9f9f9;
+}
+
+
+.creators-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+
+.creator-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07), 0 8px 24px rgba(0, 0, 0, 0.06);
+  text-align: center;
+  padding: 48px 32px 40px;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+.creator-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09), 0 16px 36px rgba(0, 0, 0, 0.1);
+}
+
+
+.creator-image-container {
+  margin-bottom: 22px;
+}
+
+
+.creator-image-container img {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #1f2a44;
+  display: block;
+}
+
+
+.creator-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+
+.creator-info h3 {
+  color: #1f2a44;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: 0.01em;
+}
+
+
+.creator-program {
+  color: #666;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 16px;
+}
+
+
+/* Subtle rule between badge and bio */
+.creator-info::after {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 2px;
+  background: #1f2a44;
+  opacity: 0.15;
+  margin: 0 auto 16px;
+  order: 3;
+}
+
+
+.contribution {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #555;
+  order: 4;
+}
+
+
+/* ── Mid Divider ── */
+.mid_divider {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.mid_divider_wrapper {
+  background-color: #f9f9f9;
+  padding: 40px 0;
+}
+
+
+.mid_divider::before,
+.mid_divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ddd;
+}
+
+
+.mid_divider span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #999;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+
+/* ── Mission & Vision ── */
+.mission-vision-section {
+  padding: 72px 60px 96px;
+  background-color: #f9f9f9;
+}
+
+
+.mv-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+
+.mv-box {
+  background: #fff;
+  padding: 48px 40px;
+  border-radius: 16px;
+  border: 1px solid #ebebeb;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+
+.mv-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+
+.mv-box h2 {
+  color: #1f2a44;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+
+.mv-box p {
+  color: #555;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 380px;
+}
+
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .creators-grid {
+      grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+@media (max-width: 680px) {
+  .mv-container {
+      grid-template-columns: 1fr;
+  }
+
+
+  .mission-vision-section {
+      padding: 48px 24px 64px;
+  }
+
+
+  .mid_divider {
+      padding: 0 24px;
+  }
+}
+
+
+@media (max-width: 580px) {
+  .creators-grid {
+      grid-template-columns: 1fr;
+  }
+
+
+  .creators-section {
+      padding: 48px 24px 56px;
+  }
+}
+
+
+.logo-img {
+width: 220px;
+height: auto;
+object-fit: contain;
+margin-left: 40px;
+}
