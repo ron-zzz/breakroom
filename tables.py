@@ -19,33 +19,51 @@ def get_db_connection():
 def add_booking():
     data = request.get_json() 
     db = get_db_connection()
-    cursor = db.cursor()
+    cursor = db.cursor(dictionary=True)
 
-    # Query matches your 'booking' table exactly
-    query = """
-        INSERT INTO booking (customer_id, table_id, start_time, end_time, reserved_hours, total_amount) 
-        VALUES (%s, %s, %s, %s, %s, %s)
-    """
-    values = (
-        data['customer_id'], 
-        data['table_id'], 
-        data['start_time'], 
-        data['end_time'], 
-        data['hours'], 
-        data['total']
-    )
+    try:       
+        overlap_query = """
+            SELECT booking_id FROM booking
+            WHERE table_id = %s
+              AND start_time < %s
+              AND end_time   > %s
+        """
+        cursor.execute(overlap_query, (
+            data['table_id'],
+            data['end_time'],    # new end must be after existing start
+            data['start_time'],  # new start must be before existing end
+        ))
+        conflict = cursor.fetchone()
 
-    try:
-        cursor.execute(query, values)
+        if conflict:
+            return jsonify({
+                "error": "This table is already booked during that time. Please choose a different time slot."
+            }), 409  
+
+        
+        insert_query = """
+            INSERT INTO booking (customer_id, table_id, start_time, end_time, reserved_hours, total_amount) 
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+        values = (
+            data['customer_id'], 
+            data['table_id'], 
+            data['start_time'], 
+            data['end_time'], 
+            data['hours'], 
+            data['total']
+        )
+        cursor.execute(insert_query, values)
         db.commit()
         return jsonify({"message": "Table successfully booked!"}), 201
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
     finally:
         cursor.close()
         db.close()
 
-# ROUTE: Fetch bookings to show on the website
+
 @app.route('/get_bookings', methods=['GET'])
 def get_bookings():
     db = get_db_connection()
@@ -66,4 +84,4 @@ def get_bookings():
     return jsonify(results)
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5001)

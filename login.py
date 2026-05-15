@@ -20,18 +20,15 @@ def signup():
     db = get_db()
     cursor = db.cursor()
     try:
-        # Combine first and last name for your 'full_name' column
         full_name = f"{data['firstName']} {data['lastName']}"
         hashed_pw = generate_password_hash(data['password'])
         
-        # Insert into user_account
         cursor.execute(
             "INSERT INTO user_account (full_name, date_of_birth, email, password, role) VALUES (%s, %s, %s, %s, %s)",
             (full_name, data['dob'], data['email'], hashed_pw, data['role'])
         )
         user_id = cursor.lastrowid
 
-        # Insert into customer table if they are a player
         if data['role'] == 'Customer':
             cursor.execute("INSERT INTO customer (customer_id, billiard_class) VALUES (%s, %s)", 
                            (user_id, data.get('ranking')))
@@ -52,7 +49,6 @@ def login():
     db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
-        # Check if user exists in the user_account table
         cursor.execute("SELECT * FROM user_account WHERE email = %s", (email,))
         user = cursor.fetchone()
 
@@ -61,6 +57,7 @@ def login():
                 "success": True, 
                 "message": "Login successful! ✅",
                 "user": {
+                    "user_id": user['user_id'],  # ← THIS LINE MUST BE HERE
                     "name": user['full_name'],
                     "role": user['role']
                 }
@@ -73,7 +70,5 @@ def login():
         db.close()
 
 
-
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
-

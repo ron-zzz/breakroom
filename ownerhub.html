@@ -299,6 +299,19 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .settings-btn-cancel:hover { background: #e8eaf2; }
 </style>
+    <style>
+        .nav-user-name {
+            font-size: 0.9rem; font-weight: 600; color: #fff;
+            margin-right: 8px; white-space: nowrap;
+        }
+        .nav-logout-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.5);
+            color: #fff; border-radius: 20px; padding: 4px 14px;
+            font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
+        }
+        .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
+        #nav-account { display: flex; align-items: center; }
+    </style>
 </head>
 
 <body>
@@ -330,7 +343,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </li>
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html">Contact</a></li>
-      <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+      <li class="account-item" id="nav-account"></li>
     </ul>
   </div>
   <div class="navline">
@@ -342,16 +355,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 <header class="hub-header">
   <div class="hub-header-inner">
     <div class="hub-profile">
-      <div class="hub-avatar">CS</div>
+      <div class="hub-avatar" id="hub-avatar">OW</div>
       <div>
         <span class="hub-badge">🏢 Owner Hub</span>
-        <h1>Cuespot Billiards Hall</h1>
+        <h1>Welcome, <span id="hub-greeting">Owner</span></h1>
         <p>15 Reyes St., Bacoor, Cavite &nbsp;·&nbsp; Owner since 2022</p>
       </div>
     </div>
     <div class="hub-actions">
       <button class="btn btn-outline" id="settingsBtn">⚙ Hall Settings</button>
-      <button class="btn btn-primary">↪ Sign Out</button>
+      <button class="btn btn-primary" onclick="authLogout()">↪ Sign Out</button>
     </div>
   </div>
 </header>
@@ -939,5 +952,45 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
 </script>
 
-</body>
+<script>
+            // ── Auth-aware navbar ──────────────────────────────────────────
+            (function () {
+                const userId   = localStorage.getItem('user_id');
+                const userName = localStorage.getItem('user_name');
+                const navItem  = document.getElementById('nav-account');
+                if (!navItem) return;
+                if (userId && userName) {
+                    const role = localStorage.getItem('user_role');
+                    const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
+                    navItem.innerHTML =
+                        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
+                        '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
+                } else {
+                    navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+                }
+            })();
+
+            function authLogout() {
+                localStorage.removeItem('user_id');
+                localStorage.removeItem('user_name');
+                localStorage.removeItem('user_role');
+                window.location.href = 'index.html';
+            }
+            // ── Owner Hub auth ────────────────────────────────────────────
+            (function () {
+                const userId   = localStorage.getItem('user_id');
+                const userName = localStorage.getItem('user_name');
+                const role     = localStorage.getItem('user_role');
+                // Redirect if not logged in or wrong role
+                if (!userId) { window.location.href = 'login.html'; return; }
+                if (role === 'Customer') { window.location.href = 'playerhub.html'; return; }
+                // Set greeting
+                const first = userName ? userName.split(' ')[0] : 'Owner';
+                const el = document.getElementById('hub-greeting');
+                if (el) el.textContent = first;
+                const av = document.getElementById('hub-avatar');
+                if (av) av.textContent = first.substring(0,2).toUpperCase();
+            })();
+        </script>
+    </body>
 </html>
