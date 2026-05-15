@@ -1,106 +1,226 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <title>BreakRoom</title>
+   <head>
+        <title>BreakRoom - About Us</title>
         <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="index_assets/8ball.png">
-    </head>
-    <body>
-        <nav class="navbar">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+   </head>
+   <body>
+       <nav class="navbar">
             <div class="navcontent">
-                <div class="logo">MySite</div>
+                <div class="logo">
+                    <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+                </div>
                 <ul class="nav-links">
-                    <li><a href="#">Home</a></li>
-                    <li><a href="#">Booking</a></li>
-                    <li><a href="#">Shop</a></li>
-                    <li><a href="#">About</a></li>
-                    <li><a href="#">Contact</a></li>
-                    <li class="account-item"><a href="#"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="tables.html">Tables</a></li>
+                                <li><a href="tournaments.html">Tournaments</a></li>
+                            </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="shop.html">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
+                            <li><a href="shop_pages/shop_other.html">Other</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
                 </ul>
             </div>
             <div class="navline">
                 <hr class="nav_divider" />
             </div>
         </nav>
-        <header>
-            <h1>Never miss a break.</h1>
-            <h5>Everything a billiards player needs, in one place.</h5>
-            <div class="header_buttons">
-                <button class="header_login">Log In</button>
-                <button class="header_signup">Sign Up</button>
-            </div>
+
+        <!-- Header -->
+        <header class="about-header">
+            <div class="about-header-badge">🎱 About Us</div>
+            <h1>Built for the game.</h1>
+            <h5>A passion project by billiards enthusiasts, for billiards enthusiasts.</h5>
         </header>
-        <div class="offer">
-            <div class="offer_title">
-                <p>OUR FEATURES</p>
-                <h2>Built for Billiards Players</h2>
-            </div>
-            <div class="offer_content">
-                <div class="offer_item1">
-                    <div class="offer_img1">
-                        <img src="index_assets/table_booking.png" alt="8ball" class="offer_img1">
-                    </div>
-                    <div class="offer_text1">
-                        <h2>Easy Table Booking</h2>
-                        <p>Find and reserve your preferred table at your favorite billiard spot in just a few clicks. No calls, no queues — just pick your time, confirm your booking, and show up ready to play.</p>
-                    </div>
+
+        <!-- Stats Bar -->
+        <div class="about-stats">
+            <div class="about-stats-grid">
+                <div class="about-stat-item">
+                    <div class="about-stat-number">3</div>
+                    <div class="about-stat-label">Core Developers</div>
                 </div>
-                <div class="offer_item2">
-                    <div class="offer_img2">
-                        <img src="index_assets/affordable.png" alt="8ball" class="offer_img2">
-                    </div>
-                    <div class="offer_text2">
-                        <h2>Affordable Prices</h2>
-                        <p>Great billiards shouldn't break the bank. We partner with venues and shops to bring you the best deals on tables, equipment, and more. Save more, play more.</p>
-                    </div>
+                <div class="about-stat-item">
+                    <div class="about-stat-number">500+</div>
+                    <div class="about-stat-label">Tables Listed</div>
                 </div>
-                <div class="offer_item3">
-                    <div class="offer_img3">
-                        <img src="index_assets/easy_service.png" alt="8ball" class="offer_img3">
-                    </div>
-                    <div class="offer_text3">
-                        <h2>Fast and Reliable Service</h2>
-                        <p>From instant table bookings to real-time game tracking, everything on our platform is built to be quick, smooth, and hassle-free. Because waiting is the only thing you should never do at the table.</p>
-                    </div>
+                <div class="about-stat-item">
+                    <div class="about-stat-number">200+</div>
+                    <div class="about-stat-label">Products in Shop</div>
+                </div>
+                <div class="about-stat-item">
+                    <div class="about-stat-number">🇵🇭</div>
+                    <div class="about-stat-label">Made in the Philippines</div>
                 </div>
             </div>
         </div>
-        <div class="mid_divider">
-            <span>GET STARTED</span>
-        </div>
-        <div class="book_now">
-            <div class="book_now_left">
-                <h2>Book a Table Now</h2>
-                <p>Ready to break? Find your nearest billiard spot and reserve your table in seconds. Browse available tables, check real-time availability, and book your preferred time slot, all without making a single phone call. Your next game is just a few clicks away.</p>
-                <button class="book_button">Book Now</button>
-                <div class="book_button_text">✓ No credit card required • Instant confirmation</div>
+
+        <!-- Our Story -->
+        <section class="about-story">
+            <div class="about-story-inner">
+                <div class="about-story-text">
+                    <span class="section-badge">Our Story</span>
+                    <h2>From a school project to a real platform.</h2>
+                    <p>BreakRoom started as a simple idea: why is it so hard to find a good billiards table in the Philippines? No centralized booking, no reliable gear shops, no community hub — just word of mouth and luck.</p>
+                    <p>Three BS Computer Science students from Cavite decided to fix that. What began as a course requirement quickly became something we genuinely wanted to build — a full-stack platform that makes billiards more accessible for everyone, from casual players to serious competitors.</p>
+                    <p>Today, BreakRoom brings together table booking, tournament registration, and a curated gear shop under one roof.</p>
+                </div>
+                <div class="about-story-visual">
+                    <div class="story-tile">
+                        <div class="story-tile-icon">💡</div>
+                        <div>
+                            <h4>The Problem</h4>
+                            <p>No single platform existed for Filipino billiards players to book tables, find tournaments, or shop for quality gear.</p>
+                        </div>
+                    </div>
+                    <div class="story-tile">
+                        <div class="story-tile-icon">🎯</div>
+                        <h4>Our Goal</h4>
+                        <p>Build a seamless, all-in-one digital hub that serves every level of player.</p>
+                    </div>
+                    <div class="story-tile">
+                        <div class="story-tile-icon">🏗️</div>
+                        <h4>How We Built It</h4>
+                        <p>Full-stack web app with a focus on clean UI, fast performance, and real-world usability.</p>
+                    </div>
+                </div>
             </div>
-            <div class="book_now_right">
-                <img src="index_assets/booking.png" alt="8ball" class="book_now_img">
+        </section>
+
+        <!-- What We Offer -->
+        <section class="about-offer">
+            <div class="about-offer-header">
+                <span class="section-badge">What We Offer</span>
+                <h2>Everything you need, in one place.</h2>
+                <p>BreakRoom covers the full billiards experience — from finding your next game to gearing up for it.</p>
             </div>
-        </div>
-        <div class="shop_now">
-            <div class="shop_now_left">
-                <img src="index_assets/shop.png" alt="8ball" class="shop_now_img">
+            <div class="about-offer-grid">
+                <div class="offer-card">
+                    <span class="offer-card-icon">🗓️</span>
+                    <h3>Table Booking</h3>
+                    <p>Browse and reserve billiard tables at venues near you. Filter by rating, price, and availability — no more calling ahead.</p>
+                </div>
+                <div class="offer-card">
+                    <span class="offer-card-icon">🏆</span>
+                    <h3>Tournaments</h3>
+                    <p>Discover upcoming competitions, register online, and track brackets — all from your dashboard.</p>
+                </div>
+                <div class="offer-card">
+                    <span class="offer-card-icon">🛒</span>
+                    <h3>Gear Shop</h3>
+                    <p>A curated store stocked with cue sticks, chalks, gloves, cases, and more. Pro-grade equipment at honest prices.</p>
+                </div>
+                <div class="offer-card">
+                    <span class="offer-card-icon">⭐</span>
+                    <h3>Ratings & Reviews</h3>
+                    <p>Real ratings from real players help you pick the best venue every time. No sponsored results, just honest feedback.</p>
+                </div>
+                <div class="offer-card">
+                    <span class="offer-card-icon">👤</span>
+                    <h3>Player Profiles</h3>
+                    <p>Keep track of your bookings, tournament history, and purchases all in one personal account.</p>
+                </div>
+                <div class="offer-card">
+                    <span class="offer-card-icon">📱</span>
+                    <h3>Responsive Design</h3>
+                    <p>BreakRoom works smoothly on any device — desktop, tablet, or mobile — so you can book on the go.</p>
+                </div>
             </div>
-            <div class="shop_now_right">
-                <h2>Shop for Billiards Gear</h2>
-                <p>From cues to chalk, we've got everything you need to up your game. Explore our curated selection of billiards equipment and accessories, all available at competitive prices. Whether you're a beginner or a pro, find the perfect gear to suit your style and skill level.</p>
-                <button class="shop_button">Shop Now</button>
-                <div class="shop_button_text">✓ Free shipping on orders over ₱5,000 • Easy returns</div>
+        </section>
+
+
+        <!-- Meet the Team -->
+        <section class="creators-section">
+            <div class="creators-section-header">
+                <span class="section-badge">The Team</span>
+                <h2>Meet the creators.</h2>
+                <p>Three developers, one shared love for billiards, and a whole lot of late nights.</p>
             </div>
-        </div>
-        <div class="tournament_now">
-            <div class="tournament_now_left">
-                <h2>Join a Tournament</h2>
-                <p>Compete with players from your area and beyond. Participate in exciting billiards tournaments with great prizes, networking opportunities, and the chance to showcase your skills. From casual leagues to competitive championships, find the perfect tournament for your level.</p>
-                <button class="tournament_button">Join Now</button>
-                <div class="tournament_button_text">✓ Multiple tournaments monthly • Win prizes & recognition</div>
+            <div class="creators-grid">
+                <div class="creator-card">
+                    <div class="creator-image-container">
+                        <img src="profile_assets/Aj_img.jpg" alt="Aj">
+                    </div>
+                    <div class="creator-info">
+                        <h3>Aj Delos Santos</h3>
+                        <p class="creator-program">BS Computer Science</p>
+                        <p class="contribution">Lead Backend Developer. Responsible for server-side logic, API integrations, and ensuring seamless communication between the server and the application.</p>
+                    </div>
+                </div>
+                <div class="creator-card">
+                    <div class="creator-image-container">
+                        <img src="profile_assets/Aileron_img.jpg" alt="Aileron">
+                    </div>
+                    <div class="creator-info">
+                        <h3>Ailero Pelayo</h3>
+                        <p class="creator-program">BS Computer Science</p>
+                        <p class="contribution">Lead Frontend Developer. Focused on crafting the user interface, implementing responsive designs, and optimizing the user experience.</p>
+                    </div>
+                </div>
+                <div class="creator-card">
+                    <div class="creator-image-container">
+                        <img src="profile_assets/Isaac_img.jpg" alt="Isaac">
+                    </div>
+                    <div class="creator-info">
+                        <h3>Isaac Cureg</h3>
+                        <p class="creator-program">BS Computer Science</p>
+                        <p class="contribution">Database Administrator. In charge of database schema design, data integrity, and optimizing queries for efficient record-keeping.</p>
+                    </div>
+                </div>
             </div>
-            <div class="tournament_now_right">
-                <img src="index_assets/tournament.jpg" alt="tournament" class="tournament_now_img">
+        </section>
+
+        <!-- Mission & Vision -->
+        <section class="mission-vision-section">
+            <div class="mv-section-header">
+                <span class="section-badge">Our Purpose</span>
+                <h2>What drives us.</h2>
+                <p>Every decision we make comes back to these two things.</p>
             </div>
-        </div>
+            <div class="mv-container">
+                <div class="mv-box">
+                    <div class="mv-icon">🎯</div>
+                    <h2>Mission</h2>
+                    <p>To provide a seamless digital platform that connects billiards enthusiasts in the Philippines with quality venues, competitive events, and the gear they need to play their best game.</p>
+                </div>
+                <div class="mv-box">
+                    <div class="mv-icon">🔭</div>
+                    <h2>Vision</h2>
+                    <p>To become the leading digital ecosystem for the Philippine billiards community — fostering growth, accessibility, and a deeper love for the sport through thoughtful technology.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section class="about-cta">
+            <div class="about-cta-inner">
+                <h2>Ready to play?</h2>
+                <p>Book a table, join a tournament, or shop for gear. BreakRoom has everything you need to get in the game.</p>
+                <div class="about-cta-buttons">
+                    <a href="tables.html" class="cta-btn-primary">Book a Table</a>
+                    <a href="shop.html" class="cta-btn-secondary">Browse the Shop</a>
+                </div>
+            </div>
+        </section>
+
         <footer class="footer">
             <div class="footer_content">
                 <div class="footer_section">
@@ -147,5 +267,5 @@
                 <p>&copy; 2026 BreakRoom. All rights reserved.</p>
             </div>
         </footer>
-    </body>
+   </body>
 </html>

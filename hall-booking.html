@@ -5,18 +5,15 @@
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
         <link rel="stylesheet" href="styles.css" />
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
-        <style>
- 
-            
- 
-        </style>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     </head>
     <body>
- 
         <nav class="navbar">
             <div class="navcontent">
                 <div class="logo">
-                    <img class="logo-icon" src="index_assets/breakroomlogo.png" alt="BreakRoom Logo">
+                    <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
                 </div>
                 <ul class="nav-links">
                     <li><a href="index.html">Home</a></li>
@@ -27,17 +24,25 @@
                                 <li><a href="tournaments.html">Tournaments</a></li>
                             </ul>
                     </li>
-                    <li><a href="shop.html">Shop</a></li>
+                    <li class="dropdown">
+                        <a href="shop.html">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
+                            <li><a href="shop_pages/shop_other.html">Other</a></li>
+                        </ul>
+                    </li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item">
-                        <a href="profile.html">
-                            <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
-                        </a>
-                    </li>
+                    <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
                 </ul>
             </div>
-            <div class="navline"><hr class="nav_divider" /></div>
+            <div class="navline">
+                <hr class="nav_divider" />
+            </div>
         </nav>
  
         <header class="cat_header">
@@ -249,6 +254,53 @@
             </div>
  
         </div>
+
+        <footer class="footer">
+            <div class="footer_content">
+                <div class="footer_section">
+                    <h3>BreakRoom</h3>
+                    <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
+                    <div class="footer_social">
+                        <a href="#" class="social_link" title="Facebook">
+                            <img src="index_assets/facebook-icon.png" alt="Facebook">
+                        </a>
+                        <a href="#" class="social_link" title="Instagram">
+                            <img src="index_assets/instagram-icon.png" alt="Instagram">
+                        </a>
+                        <a href="#" class="social_link" title="Twitter">
+                            <img src="index_assets/twitter-icon.png" alt="Twitter">
+                        </a>
+                    </div>
+                </div>
+                <div class="footer_section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Booking</a></li>
+                        <li><a href="#">Shop</a></li>
+                        <li><a href="#">Tournaments</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Contact</h4>
+                    <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                    <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                    <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
+                </div>
+            </div>
+            <div class="footer_bottom">
+                <p>&copy; 2026 BreakRoom. All rights reserved.</p>
+            </div>
+        </footer>
  
         <svg style="display:none">
             <symbol id="pool-table-svg" viewBox="0 0 90 60">

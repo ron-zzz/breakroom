@@ -669,6 +669,75 @@
                     grid-template-columns: 1fr;
                 }
             }
+        /* ── Fixed Cart Button ── */
+        .cart-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #1a2235;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 1000;
+        }
+
+        .cart-fab:hover {
+            background: #2a3a5c;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .cart-fab:active {
+            transform: translateY(0);
+        }
+
+        .cart-fab svg {
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .cart-fab-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #4ade80;
+            color: #1a2235;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+            display: none;
+        }
         </style>
+
+        <!-- Fixed Cart FAB -->
+        <button class="cart-fab" onclick="window.location.href='cart.html'" title="View Cart">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <span class="cart-fab-badge" id="cart-badge">0</span>
+        </button>
+
     </body>
 </html>

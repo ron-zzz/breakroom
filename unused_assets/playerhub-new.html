@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreakRoom — Player Hub</title>
+  <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <div class="navcontent">
+      <div class="logo-text">
+        <div class="logo-dot"></div>
+        BREAKROOM
+      </div>
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Booking</a></li>
+        <li><a href="#">Shop</a></li>
+        <li><a href="#">Tournaments</a></li>
+        <li><div class="nav-avatar">JD</div></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <div class="hub-hero">
+    <div class="hub-hero-inner">
+      <div class="hub-eyebrow">PLAYER HUB</div>
+      <h1>Welcome back, Juan 👋</h1>
+      <p>Here's what's going on with your account.</p>
+      <div class="hub-stats">
+        <div class="hub-stat">
+          <div class="hub-stat-value">12</div>
+          <div class="hub-stat-label">Total Bookings</div>
+        </div>
+        <div class="hub-stat">
+          <div class="hub-stat-value">3</div>
+          <div class="hub-stat-label">Tournaments Joined</div>
+        </div>
+        <div class="hub-stat">
+          <div class="hub-stat-value">₱2,450</div>
+          <div class="hub-stat-label">Total Spent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BODY ── -->
+  <div class="hub-body">
+
+    <!-- Quick Actions -->
+    <div class="fade-in">
+      <div class="section-label">QUICK ACTIONS</div>
+      <div class="card" style="padding: 24px;">
+        <div class="quick-actions-grid">
+          <a class="qa-btn" href="#">
+            <div class="qa-icon green">📅</div>
+            <div class="qa-text">
+              <div class="qa-title">Book a Table</div>
+              <div class="qa-sub">Check availability now</div>
+            </div>
+          </a>
+          <a class="qa-btn" href="#">
+            <div class="qa-icon navy">🏆</div>
+            <div class="qa-text">
+              <div class="qa-title">Join a Tournament</div>
+              <div class="qa-sub">2 events this month</div>
+            </div>
+          </a>
+          <a class="qa-btn" href="#">
+            <div class="qa-icon orange">🛒</div>
+            <div class="qa-text">
+              <div class="qa-title">Visit the Shop</div>
+              <div class="qa-sub">20% off cue sticks</div>
+            </div>
+          </a>
+          <a class="qa-btn" href="#">
+            <div class="qa-icon purple">👤</div>
+            <div class="qa-text">
+              <div class="qa-title">Edit Profile</div>
+              <div class="qa-sub">Update your details</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookings + Activity -->
+    <div class="two-col fade-in">
+
+      <!-- Upcoming Bookings -->
+      <div>
+        <div class="section-label">UPCOMING BOOKINGS</div>
+        <div class="card">
+          <div class="booking-item">
+            <div class="booking-dot green"></div>
+            <div class="booking-info">
+              <div class="booking-venue">Cuespot Billiards Hall</div>
+              <div class="booking-detail">Table 2 · May 17, 3:00 PM · 2 hrs</div>
+            </div>
+            <span class="booking-badge badge-confirmed">Confirmed</span>
+          </div>
+          <div class="booking-item">
+            <div class="booking-dot amber"></div>
+            <div class="booking-info">
+              <div class="booking-venue">Rack &amp; Roll Billiards</div>
+              <div class="booking-detail">Table 5 · May 20, 6:00 PM · 1 hr</div>
+            </div>
+            <span class="booking-badge badge-pending">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div>
+        <div class="section-label">RECENT ACTIVITY</div>
+        <div class="card">
+          <div class="activity-item">
+            <div class="activity-icon blue">📋</div>
+            <div class="activity-text">
+              Booked <strong>Table 2</strong> at Cuespot Billiards Hall
+            </div>
+            <div class="activity-time">2d ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon green2">🛍️</div>
+            <div class="activity-text">
+              Ordered <strong>Taom Pyro Chalk ×12</strong>
+            </div>
+            <div class="activity-time">5d ago</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon purple2">🎱</div>
+            <div class="activity-text">
+              Registered for <strong>Cavite Open 2026</strong>
+            </div>
+            <div class="activity-time">1w ago</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Promo Banner -->
+    <div class="fade-in">
+      <div class="promo-banner">
+        <div class="promo-left">
+          <div class="promo-title">20% off all Cue Sticks this week 🎯</div>
+          <div class="promo-sub">Limited-time deal — don't miss out on our best sellers.</div>
+        </div>
+        <a class="promo-btn" href="#">Shop Now</a>
+      </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer_content">
+            <div class="footer_section">
+                <h3>BreakRoom</h3>
+                <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
+                <div class="footer_social">
+                    <a href="#" class="social_link" title="Facebook">
+                        <img src="index_assets/facebook-icon.png" alt="Facebook">
+                    </a>
+                    <a href="#" class="social_link" title="Instagram">
+                        <img src="index_assets/instagram-icon.png" alt="Instagram">
+                    </a>
+                    <a href="#" class="social_link" title="Twitter">
+                        <img src="index_assets/twitter-icon.png" alt="Twitter">
+                    </a>
+                </div>
+            </div>
+            <div class="footer_section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Booking</a></li>
+                    <li><a href="#">Shop</a></li>
+                    <li><a href="#">Tournaments</a></li>
+                </ul>
+            </div>
+            <div class="footer_section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="footer_section">
+                <h4>Contact</h4>
+                <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
+            </div>
+        </div>
+        <div class="footer_bottom">
+            <p>&copy; 2026 BreakRoom. All rights reserved.</p>
+        </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

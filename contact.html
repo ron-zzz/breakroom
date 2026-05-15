@@ -1,106 +1,183 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>BreakRoom</title>
+        <title>BreakRoom — Contact Us</title>
         <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="index_assets/8ball.png">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
     </head>
     <body>
+
+        <!-- ── Navbar ── -->
         <nav class="navbar">
             <div class="navcontent">
-                <div class="logo">MySite</div>
+                <div class="logo">
+                    <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+                </div>
                 <ul class="nav-links">
-                    <li><a href="#">Home</a></li>
-                    <li><a href="#">Booking</a></li>
-                    <li><a href="#">Shop</a></li>
-                    <li><a href="#">About</a></li>
-                    <li><a href="#">Contact</a></li>
-                    <li class="account-item"><a href="#"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="tables.html">Tables</a></li>
+                            <li><a href="tournaments.html">Tournaments</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="shop_pages/shop.html">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
+                            <li><a href="shop_pages/shop_other.html">Other</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html" class="active">Contact</a></li>
+                    <li class="account-item">
+                        <a href="profile.html">
+                            <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        </a>
+                    </li>
                 </ul>
             </div>
             <div class="navline">
                 <hr class="nav_divider" />
             </div>
         </nav>
-        <header>
-            <h1>Never miss a break.</h1>
-            <h5>Everything a billiards player needs, in one place.</h5>
-            <div class="header_buttons">
-                <button class="header_login">Log In</button>
-                <button class="header_signup">Sign Up</button>
-            </div>
+
+        <!-- ── Page Header ── -->
+        <header class="contact_header">
+            <div class="contact_header-badge">🎱 Contact</div>
+            <h1>Get in touch.</h1>
+            <h5>We'd love to hear from you — questions, bookings, or feedback.</h5>
         </header>
-        <div class="offer">
-            <div class="offer_title">
-                <p>OUR FEATURES</p>
-                <h2>Built for Billiards Players</h2>
-            </div>
-            <div class="offer_content">
-                <div class="offer_item1">
-                    <div class="offer_img1">
-                        <img src="index_assets/table_booking.png" alt="8ball" class="offer_img1">
+
+        <!-- ── Body ── -->
+        <section class="contact_body">
+            <div class="contact_container">
+
+                <!-- Left: Info -->
+                <div class="contact_info">
+                    <div>
+                        <h2 class="contact_info-heading">We're here for you.</h2>
+                        <p class="contact_info-sub">Drop us a message or reach out directly through any of the channels below. Our team typically responds within 24 hours.</p>
                     </div>
-                    <div class="offer_text1">
-                        <h2>Easy Table Booking</h2>
-                        <p>Find and reserve your preferred table at your favorite billiard spot in just a few clicks. No calls, no queues — just pick your time, confirm your booking, and show up ready to play.</p>
+
+                    <div class="contact_info-card">
+                        <div class="contact_info-icon">📍</div>
+                        <div class="contact_info-text">
+                            <h4>Address</h4>
+                            <p>123 Billiard Street, Imus<br>Cavite, Philippines 4103</p>
+                        </div>
+                    </div>
+
+                    <div class="contact_info-card">
+                        <div class="contact_info-icon">📞</div>
+                        <div class="contact_info-text">
+                            <h4>Phone</h4>
+                            <a href="tel:+639171234567">+63 917 123 4567</a>
+                        </div>
+                    </div>
+
+                    <div class="contact_info-card">
+                        <div class="contact_info-icon">✉️</div>
+                        <div class="contact_info-text">
+                            <h4>Email</h4>
+                            <a href="mailto:redacted101@example.com">redacted101@example.com</a>
+                        </div>
+                    </div>
+
+                    <div class="contact_info-card">
+                        <div class="contact_info-icon">🕐</div>
+                        <div class="contact_info-text">
+                            <h4>Hours</h4>
+                            <p>Mon – Fri &nbsp;10:00 AM – 11:00 PM<br>Sat – Sun &nbsp;9:00 AM – 12:00 AM</p>
+                        </div>
+                    </div>
+
+                    <div class="contact_socials">
+                        <h4>Find us online</h4>
+                        <div class="contact_socials-row">
+                            <a href="#" class="contact_social-btn">📘 Facebook</a>
+                            <a href="#" class="contact_social-btn">📸 Instagram</a>
+                            <a href="#" class="contact_social-btn">💬 TikTok</a>
+                        </div>
                     </div>
                 </div>
-                <div class="offer_item2">
-                    <div class="offer_img2">
-                        <img src="index_assets/affordable.png" alt="8ball" class="offer_img2">
-                    </div>
-                    <div class="offer_text2">
-                        <h2>Affordable Prices</h2>
-                        <p>Great billiards shouldn't break the bank. We partner with venues and shops to bring you the best deals on tables, equipment, and more. Save more, play more.</p>
+
+                <!-- Right: Form -->
+                <div class="contact_form-wrap">
+                    <h3 class="contact_form-title">Send us a message</h3>
+                    <p class="contact_form-sub">Fill out the form and we'll get back to you as soon as possible.</p>
+
+                    <div class="contact_form" id="contactForm">
+                        <div class="contact_form-row">
+                            <div class="contact_field">
+                                <label for="firstName">First Name</label>
+                                <input type="text" id="firstName" placeholder="Juan" autocomplete="given-name">
+                            </div>
+                            <div class="contact_field">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" id="lastName" placeholder="dela Cruz" autocomplete="family-name">
+                            </div>
+                        </div>
+
+                        <div class="contact_field">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" placeholder="redacted103@example.com" autocomplete="email">
+                        </div>
+
+                        <div class="contact_field">
+                            <label for="phone">Phone Number (optional)</label>
+                            <input type="tel" id="phone" placeholder="+63 9XX XXX XXXX" autocomplete="tel">
+                        </div>
+
+                        <div class="contact_field">
+                            <label for="subject">Subject</label>
+                            <select id="subject">
+                                <option value="" disabled selected>Select a topic…</option>
+                                <option value="booking">Table Booking</option>
+                                <option value="tournament">Tournament Inquiry</option>
+                                <option value="shop">Shop / Orders</option>
+                                <option value="feedback">Feedback</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="contact_field">
+                            <label for="message">Message</label>
+                            <textarea id="message" placeholder="Tell us how we can help…"></textarea>
+                        </div>
+
+                        <button class="contact_submit" onclick="handleSubmit()">Send Message →</button>
                     </div>
                 </div>
-                <div class="offer_item3">
-                    <div class="offer_img3">
-                        <img src="index_assets/easy_service.png" alt="8ball" class="offer_img3">
-                    </div>
-                    <div class="offer_text3">
-                        <h2>Fast and Reliable Service</h2>
-                        <p>From instant table bookings to real-time game tracking, everything on our platform is built to be quick, smooth, and hassle-free. Because waiting is the only thing you should never do at the table.</p>
-                    </div>
+
+            </div>
+        </section>
+
+        <!-- ── Map ── -->
+        <section class="contact_map-section">
+            <div class="contact_map-wrap">
+                <p class="contact_map-label">📍 Find us</p>
+                <div class="contact_map">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d123988.01584484282!2d120.8893!3d14.4297!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x33bd8a1abc738bf5%3A0x1be54e9f54e5b3d8!2sImus%2C%20Cavite!5e0!3m2!1sen!2sph!4v1699999999999"
+                        width="100%"
+                        height="100%"
+                        style="border:0; display:block;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
                 </div>
             </div>
-        </div>
-        <div class="mid_divider">
-            <span>GET STARTED</span>
-        </div>
-        <div class="book_now">
-            <div class="book_now_left">
-                <h2>Book a Table Now</h2>
-                <p>Ready to break? Find your nearest billiard spot and reserve your table in seconds. Browse available tables, check real-time availability, and book your preferred time slot, all without making a single phone call. Your next game is just a few clicks away.</p>
-                <button class="book_button">Book Now</button>
-                <div class="book_button_text">✓ No credit card required • Instant confirmation</div>
-            </div>
-            <div class="book_now_right">
-                <img src="index_assets/booking.png" alt="8ball" class="book_now_img">
-            </div>
-        </div>
-        <div class="shop_now">
-            <div class="shop_now_left">
-                <img src="index_assets/shop.png" alt="8ball" class="shop_now_img">
-            </div>
-            <div class="shop_now_right">
-                <h2>Shop for Billiards Gear</h2>
-                <p>From cues to chalk, we've got everything you need to up your game. Explore our curated selection of billiards equipment and accessories, all available at competitive prices. Whether you're a beginner or a pro, find the perfect gear to suit your style and skill level.</p>
-                <button class="shop_button">Shop Now</button>
-                <div class="shop_button_text">✓ Free shipping on orders over ₱5,000 • Easy returns</div>
-            </div>
-        </div>
-        <div class="tournament_now">
-            <div class="tournament_now_left">
-                <h2>Join a Tournament</h2>
-                <p>Compete with players from your area and beyond. Participate in exciting billiards tournaments with great prizes, networking opportunities, and the chance to showcase your skills. From casual leagues to competitive championships, find the perfect tournament for your level.</p>
-                <button class="tournament_button">Join Now</button>
-                <div class="tournament_button_text">✓ Multiple tournaments monthly • Win prizes & recognition</div>
-            </div>
-            <div class="tournament_now_right">
-                <img src="index_assets/tournament.jpg" alt="tournament" class="tournament_now_img">
-            </div>
-        </div>
+        </section>
+
+        <!-- ── Footer ── -->
         <footer class="footer">
             <div class="footer_content">
                 <div class="footer_section">
@@ -147,5 +224,58 @@
                 <p>&copy; 2026 BreakRoom. All rights reserved.</p>
             </div>
         </footer>
+
+        <!-- ── Toast ── -->
+        <div class="contact_toast" id="contactToast">
+            ✅ &nbsp;Message sent! We'll be in touch soon.
+        </div>
+
+        <script>
+            // Dropdown toggle (mirrors existing pages)
+            document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+                dropdown.addEventListener('mouseenter', function() {
+                    this.classList.add('open');
+                });
+                dropdown.addEventListener('mouseleave', function() {
+                    this.classList.remove('open');
+                });
+            });
+
+            // Form submission
+            function handleSubmit() {
+                const firstName = document.getElementById('firstName').value.trim();
+                const email     = document.getElementById('email').value.trim();
+                const subject   = document.getElementById('subject').value;
+                const message   = document.getElementById('message').value.trim();
+
+                if (!firstName || !email || !subject || !message) {
+                    // Simple shake on empty required fields
+                    ['firstName','email','subject','message'].forEach(function(id) {
+                        const el = document.getElementById(id);
+                        if (!el.value.trim()) {
+                            el.style.borderColor = '#e53e3e';
+                            el.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                            setTimeout(function() {
+                                el.style.borderColor = '';
+                                el.style.boxShadow   = '';
+                            }, 2000);
+                        }
+                    });
+                    return;
+                }
+
+                // Show toast
+                const toast = document.getElementById('contactToast');
+                toast.classList.add('show');
+                setTimeout(function() { toast.classList.remove('show'); }, 3500);
+
+                // Reset form
+                ['firstName','lastName','email','phone','message'].forEach(function(id) {
+                    document.getElementById(id).value = '';
+                });
+                document.getElementById('subject').selectedIndex = 0;
+            }
+        </script>
+
     </body>
 </html>
