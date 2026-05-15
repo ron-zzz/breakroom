@@ -9,7 +9,7 @@
         <nav class="navbar">
             <div class="navcontent">
                 <div class="logo">
-                    <img class="logo-icon" src="index_assets/breakroomlogo.png" alt="BreakRoom Logo">
+                    <img src="../index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
                 </div>
                 <ul class="nav-links">
                     <li><a href="../index.html">Home</a></li>
@@ -20,10 +20,20 @@
                                 <li><a href="../tournaments.html">Tournaments</a></li>
                             </ul>
                     </li>
-                    <li><a href="../shop.html">Shop</a></li>
+                    <li class="dropdown">
+                        <a href="shop_pages/shop.html">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
+                            <li><a href="shop_pages/shop_other.html">Other</a></li>
+                        </ul>
+                    </li>
                     <li><a href="../about.html">About</a></li>
                     <li><a href="../contact.html">Contact</a></li>
-                    <li class="account-item"><a href="../profile.html"><img src="../index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+                    <li class="account-item"><a href="../index_assets/profile.jpg"><img src="../index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
                 </ul>
             </div>
             <div class="navline">
@@ -179,6 +189,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class A</span>
                                 </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
+                                </div>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -215,6 +229,10 @@
                                 <div class="tc-meta-item">
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class B</span>
+                                </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                                 </div>
                             </div>
                         </div>
@@ -253,6 +271,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class A</span>
                                 </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
+                                </div>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -289,6 +311,10 @@
                                 <div class="tc-meta-item">
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class C</span>
+                                </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                                 </div>
                             </div>
                         </div>
@@ -327,6 +353,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class A</span>
                                 </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
+                                </div>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -364,6 +394,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class B</span>
                                 </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
+                                </div>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -400,6 +434,10 @@
                                 <div class="tc-meta-item">
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class B</span>
+                                </div>
+                                <div class="tc-meta-item tc-meta-item--venue">
+                                    <span class="tc-meta-label">📍 Venue</span>
+                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                                 </div>
                             </div>
                         </div>
@@ -458,6 +496,101 @@
                 <p>&copy; 2026 BreakRoom. All rights reserved.</p>
             </div>
         </footer>
+
+        <!-- ── Registration Modal ── -->
+        <div class="reg-overlay" id="regOverlay" role="dialog" aria-modal="true" aria-labelledby="regModalTitle">
+            <div class="reg-modal" id="regModal">
+                <button class="reg-close" id="regClose" aria-label="Close">&times;</button>
+
+                <div class="reg-header">
+                    <div class="reg-header-badge" id="regFormat">8-Ball</div>
+                    <h2 class="reg-title" id="regModalTitle">Tournament Registration</h2>
+                    <p class="reg-subtitle" id="regName">BreakRoom Open Championship</p>
+                </div>
+
+                <!-- Tournament meta — same style as card -->
+                <div class="reg-meta">
+                    <div class="tc-meta-item">
+                        <span class="tc-meta-label">📅 Date</span>
+                        <span class="tc-meta-value" id="regDate">—</span>
+                    </div>
+                    <div class="tc-meta-item">
+                        <span class="tc-meta-label">🏆 Prize</span>
+                        <span class="tc-meta-value prize" id="regPrize">—</span>
+                    </div>
+                    <div class="tc-meta-item">
+                        <span class="tc-meta-label">🎟 Entry Fee</span>
+                        <span class="tc-meta-value" id="regFee">—</span>
+                    </div>
+                    <div class="tc-meta-item">
+                        <span class="tc-meta-label">👥 Slots Left</span>
+                        <span class="tc-meta-value" id="regSlots">—</span>
+                    </div>
+                    <div class="tc-meta-item">
+                        <span class="tc-meta-label">🎱 Class</span>
+                        <span class="tc-meta-value" id="regClass">—</span>
+                    </div>
+                    <div class="tc-meta-item tc-meta-item--venue">
+                        <span class="tc-meta-label">📍 Venue</span>
+                        <span class="tc-meta-value tc-venue-name" id="regVenue">BreakRoom</span>
+                    </div>
+                </div>
+
+                <!-- User info — read-only, same tile style -->
+                <div class="reg-user-section">
+                    <p class="reg-section-label">Registrant</p>
+                    <div class="reg-user-tiles">
+                        <div class="tc-meta-item reg-user-tile">
+                            <span class="tc-meta-label">👤 Username</span>
+                            <span class="tc-meta-value" id="regUsername">juan_delacruz</span>
+                        </div>
+                        <div class="tc-meta-item reg-user-tile">
+                            <span class="tc-meta-label">📧 Email</span>
+                            <span class="tc-meta-value" id="regUserEmail">redacted103@example.com</span>
+                        </div>
+                        <div class="tc-meta-item reg-user-tile reg-user-tile--full">
+                            <span class="tc-meta-label">📞 Phone</span>
+                            <span class="tc-meta-value" id="regUserPhone">+63 912 345 6789</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment — only input -->
+                <div class="reg-form">
+                    <div class="reg-field">
+                        <label class="reg-label" for="regPayment">Payment Method</label>
+                        <select class="reg-input reg-select" id="regPayment">
+                            <option value="">Select payment method</option>
+                            <option>GCash</option>
+                            <option>Maya</option>
+                            <option>Bank Transfer</option>
+                            <option>Cash on Site</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="reg-fee-notice">
+                    <span class="reg-fee-label">Total Due</span>
+                    <span class="reg-fee-amount" id="regFeeTotal">—</span>
+                </div>
+
+                <div class="reg-actions">
+                    <button class="reg-cancel-btn" id="regCancel">Cancel</button>
+                    <button class="reg-confirm-btn" id="regConfirm">Confirm Registration</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Success Modal ── -->
+        <div class="reg-overlay reg-success-overlay" id="regSuccessOverlay">
+            <div class="reg-success-modal">
+                <div class="reg-success-icon">✓</div>
+                <h2 class="reg-success-title">You're Registered!</h2>
+                <p class="reg-success-msg">Your spot has been reserved for <strong id="regSuccessName"></strong>. A confirmation will be sent to your email.</p>
+                <button class="reg-confirm-btn" id="regSuccessDone">Done</button>
+            </div>
+        </div>
+
         <script>
             // ── State ──
             let isGrid = true;
@@ -594,6 +727,103 @@
                 maxPrize = parseInt(this.value);
                 document.getElementById('prize-max').textContent = maxPrize >= 50000 ? '₱50k+' : '₱' + maxPrize.toLocaleString();
                 applyFilters();
+            });
+
+            // ── Registration Modal ──
+            const overlay    = document.getElementById('regOverlay');
+            const successOverlay = document.getElementById('regSuccessOverlay');
+
+            function openRegModal(card) {
+                const name    = card.querySelector('h3').textContent;
+                const format  = card.querySelector('.tc-format').textContent;
+                const items   = card.querySelectorAll('.tc-meta-item');
+                let date = '', prize = '', fee = '', slots = '', cls = '', venue = 'BreakRoom';
+
+                items.forEach(item => {
+                    const lbl = item.querySelector('.tc-meta-label').textContent;
+                    const val = item.querySelector('.tc-meta-value').textContent;
+                    if (lbl.includes('Date'))   date  = val;
+                    if (lbl.includes('Prize'))  prize = val;
+                    if (lbl.includes('Entry'))  fee   = val;
+                    if (lbl.includes('Slots'))  slots = val;
+                    if (lbl.includes('Class'))  cls   = val;
+                    if (lbl.includes('Venue'))  venue = val;
+                });
+
+                document.getElementById('regFormat').textContent   = format;
+                document.getElementById('regModalTitle').textContent = 'Tournament Registration';
+                document.getElementById('regName').textContent     = name;
+                document.getElementById('regDate').textContent     = date;
+                document.getElementById('regPrize').textContent    = prize;
+                document.getElementById('regFee').textContent      = fee;
+                document.getElementById('regSlots').textContent    = slots;
+                document.getElementById('regClass').textContent    = cls;
+                document.getElementById('regVenue').textContent    = venue;
+                document.getElementById('regFeeTotal').textContent = fee;
+
+                // Reset payment
+                document.getElementById('regPayment').value = '';
+
+                overlay.classList.add('active');
+                document.body.classList.add('modal-open');
+            }
+
+            function closeRegModal() {
+                overlay.classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+
+            // Attach to all Register Now buttons
+            document.querySelectorAll('.tc-register-btn:not(:disabled)').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('.tournament-card');
+                    openRegModal(card);
+                });
+            });
+
+            document.getElementById('regClose').addEventListener('click', closeRegModal);
+            document.getElementById('regCancel').addEventListener('click', closeRegModal);
+
+            // Close on backdrop click
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) closeRegModal(); });
+
+            // Confirm registration
+            document.getElementById('regConfirm').addEventListener('click', () => {
+                const payment = document.getElementById('regPayment').value;
+
+                if (!payment) {
+                    const el = document.getElementById('regPayment');
+                    el.classList.add('reg-input-error');
+                    setTimeout(() => el.classList.remove('reg-input-error'), 600);
+                    return;
+                }
+
+                const tournName = document.getElementById('regName').textContent;
+                closeRegModal();
+                document.getElementById('regSuccessName').textContent = tournName;
+                successOverlay.classList.add('active');
+                document.body.classList.add('modal-open');
+            });
+
+            document.getElementById('regSuccessDone').addEventListener('click', () => {
+                successOverlay.classList.remove('active');
+                document.body.classList.remove('modal-open');
+            });
+
+            successOverlay.addEventListener('click', (e) => {
+                if (e.target === successOverlay) {
+                    successOverlay.classList.remove('active');
+                    document.body.classList.remove('modal-open');
+                }
+            });
+
+            // Esc key closes modals
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeRegModal();
+                    successOverlay.classList.remove('active');
+                    document.body.classList.remove('modal-open');
+                }
             });
         </script>
     </body>

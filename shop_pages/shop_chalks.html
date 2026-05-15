@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chalks — BreakRoom</title>
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="icon" type="image/png" href="../index_assets/8ball.png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    </head>
+    <body>
+
+        <!-- ── Navbar ── -->
+        <nav class="navbar">
+            <div class="navcontent">
+                <div class="logo">
+                    <img src="../index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+                </div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="../tables.html">Tables</a></li>
+                            <li><a href="../tournaments.html">Tournaments</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="shop.html" class="active">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_cue_cases.html">Cue Cases</a></li>
+                            <li><a href="shop_other.html">Other</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="../about.html">About</a></li>
+                    <li><a href="../contact.html">Contact</a></li>
+                    <li class="account-item">
+                        <a href="../index_assets/profile.jpg">
+                            <img src="../index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="navline"><hr class="nav_divider" /></div>
+        </nav>
+
+        <!-- ── Page Header ── -->
+        <header class="cs_header">
+            <div class="cs_header-inner">
+                <a href="../shop.html" class="cs_breadcrumb">← Back to Shop</a>
+                <div class="shop_header-badge">🟦 CHALK</div>
+                <h1>Never miscue again.</h1>
+                <h5>Premium billiard chalk for maximum tip adhesion, consistent spin, and fewer miscues.</h5>
+            </div>
+        </header>
+
+        <!-- ── Announcement Bar ── -->
+        <div class="shop_announce">
+            <span class="shop_announce-dot"></span>
+            🏷️ 3 for 2 on all chalk packs &nbsp;·&nbsp; 🚚 Free delivery on orders over ₱999 &nbsp;·&nbsp; ⚡ Kamui 0.98β back in stock
+            <span class="shop_announce-dot"></span>
+        </div>
+
+        <!-- ── Main layout: sidebar + product grid ── -->
+        <div class="cs_layout">
+
+            <!-- ── Left Sidebar ── -->
+            <aside class="cs_sidebar">
+
+                <!-- Filter by Type -->
+                <div class="cs_filter-group">
+                    <div class="cs_filter-label">Filter by Type</div>
+                    <div class="cs_filter-options">
+                        <label class="cs_filter-chip active"><input type="checkbox" checked> All</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Standard Chalk</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Layered Chalk</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Liquid Chalk</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Snooker Chalk</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Value Packs</label>
+                    </div>
+                </div>
+
+                <div class="cs_filter-divider"></div>
+
+                <!-- Filter by Brand -->
+                <div class="cs_filter-group">
+                    <div class="cs_filter-label">Brand</div>
+                    <div class="cs_filter-options">
+                        <label class="cs_filter-chip"><input type="checkbox"> Kamui</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Master</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Blue Diamond</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Predator</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Triangle</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> BreakRoom</label>
+                    </div>
+                </div>
+
+                <div class="cs_filter-divider"></div>
+
+                <!-- Price Range -->
+                <div class="cs_filter-group">
+                    <div class="cs_filter-label">Price Range</div>
+                    <div class="cs_price-range">
+                        <div class="cs_price-inputs">
+                            <div class="cs_price-input-wrap">
+                                <span class="cs_price-symbol">₱</span>
+                                <input type="number" placeholder="Min" class="cs_price-input" value="50">
+                            </div>
+                            <span class="cs_price-dash">—</span>
+                            <div class="cs_price-input-wrap">
+                                <span class="cs_price-symbol">₱</span>
+                                <input type="number" placeholder="Max" class="cs_price-input" value="5000">
+                            </div>
+                        </div>
+                        <input type="range" min="50" max="5000" value="5000" class="cs_range-slider">
+                    </div>
+                </div>
+
+                <div class="cs_filter-divider"></div>
+
+                <!-- Game Type -->
+                <div class="cs_filter-group">
+                    <div class="cs_filter-label">Game Type</div>
+                    <div class="cs_filter-options">
+                        <label class="cs_filter-chip"><input type="checkbox"> Pool / 8-Ball</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> 9-Ball / 10-Ball</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Snooker</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Carom</label>
+                        <label class="cs_filter-chip"><input type="checkbox"> Universal</label>
+                    </div>
+                </div>
+
+                <div class="cs_filter-divider"></div>
+
+                <!-- Sort -->
+                <div class="cs_filter-group">
+                    <div class="cs_filter-label">Sort By</div>
+                    <select class="cs_sort-select">
+                        <option>Featured</option>
+                        <option>Price: Low to High</option>
+                        <option>Price: High to Low</option>
+                        <option>Newest Arrivals</option>
+                        <option>Best Sellers</option>
+                    </select>
+                </div>
+
+                <button class="cs_apply-btn">Apply Filters</button>
+
+            </aside>
+
+            <!-- ── Product Grid ── -->
+            <main class="cs_products">
+
+                <div class="cs_products-header">
+                    <div>
+                        <div class="shop_section-label">Chalk</div>
+                        <h2 class="shop_section-title">All Products <span class="cs_count">12 items</span></h2>
+                    </div>
+                    <div class="cs_view-toggle">
+                        <button class="cs_view-btn active" title="Grid view">⊞</button>
+                        <button class="cs_view-btn" title="List view">☰</button>
+                    </div>
+                </div>
+
+                <div class="cs_grid">
+
+                    <!-- Card 1 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/kamui_098_beta.jpg" alt="Kamui 0.98β Chalk"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge top">Top Pick</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Kamui · Layered Chalk</span>
+                            <h3>Kamui 0.98β Chalk</h3>
+                            <p>The gold standard in performance chalk. Proprietary layered formula grips the tip for miscue-free play.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱1,450</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 2 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/blue_diamond.jpg" alt="Blue Diamond Chalk"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge top">Top Pick</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Blue Diamond · Standard</span>
+                            <h3>Blue Diamond Pool Chalk — 12-Pack</h3>
+                            <p>The pro-tour staple. Used in WPA and BCA events. Consistent, smooth application with minimal residue.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱980</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 3 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/predator_chalk.jpg" alt="Predator 1080 Pure Chalk"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge new">New</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Predator · Layered Chalk</span>
+                            <h3>Predator 1080 Pure Chalk</h3>
+                            <p>1080 micro-pores per sq. inch for superior tip retention. Consistent coverage in every stroke.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱1,200</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 4 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/master_chalk_144.jpg" alt="Master Chalk 144-Pack"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge sale">Club Deal</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Master · Value Pack</span>
+                            <h3>Master Billiard Chalk — 144-Pack</h3>
+                            <p>The reliable club and house chalk. Economical 144-cube case perfect for billiard halls and teams.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-old">₱3,200</span>
+                                    <span class="shop_prod-price-now">₱2,600</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 5 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/triangle_chalk.jpg" alt="Triangle Chalk"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Triangle · Standard</span>
+                            <h3>Triangle Pool Chalk — 12-Pack</h3>
+                            <p>Firm, long-lasting chalk that distributes evenly. A trusty go-to for recreational and league players.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱420</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 6 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/kamui_chalk_5pack.jpg" alt="Kamui Chalk 5-Pack"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge sale">Bundle Deal</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Kamui · Bundle</span>
+                            <h3>Kamui 0.98β Chalk — 5-Pack</h3>
+                            <p>Stock up on the best chalk in the game. Five cubes at a discounted bundle price.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-old">₱7,250</span>
+                                    <span class="shop_prod-price-now">₱5,800</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 7 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/master_snooker_chalk.jpg" alt="Master Snooker Chalk"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge new">New</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Master · Snooker</span>
+                            <h3>Master Green Snooker Chalk — 12-Pack</h3>
+                            <p>Specially formulated for snooker tips. Fine-grain texture blends with traditional green cloth.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱560</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 8 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/predator_liquid_chalk.jpg" alt="Predator Liquid Chalk"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Predator · Liquid</span>
+                            <h3>Predator Liquid Chalk</h3>
+                            <p>Brush-on liquid formula that dries fast and grips tight. No cube mess, no chalk marks on the felt.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱890</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 9 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/breakroom_chalk_12.jpg" alt="BreakRoom Chalk 12-Pack"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge sale">20% OFF</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">BreakRoom · Standard</span>
+                            <h3>BreakRoom House Chalk — 12-Pack</h3>
+                            <p>Our in-house chalk built for daily club use. Reliable adhesion at an unbeatable everyday price.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-old">₱350</span>
+                                    <span class="shop_prod-price-now">₱280</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 10 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/blue_diamond_single.jpg" alt="Blue Diamond Single Cube"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge new">New</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Blue Diamond · Single</span>
+                            <h3>Blue Diamond Single Cube</h3>
+                            <p>Try before you buy. A single cube of the world-famous Blue Diamond chalk for first-timers.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱95</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 11 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/triangle_48pack.jpg" alt="Triangle Chalk 48-Pack"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Triangle · Value Pack</span>
+                            <h3>Triangle Pool Chalk — 48-Pack</h3>
+                            <p>Bulk 48-cube box at a club-friendly price. Great for keeping tables stocked without breaking the budget.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱1,100</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Card 12 -->
+                    <a href="#" class="shop_prod-card">
+                        <div class="shop_prod-img">
+                            <img src="../shop_assets/chalks/kamui_chalk_single.jpg" alt="Kamui Chalk Single"
+                                 onerror="this.parentElement.style.background='#1a2235'">
+                            <span class="shop_prod-badge top">Best Value</span>
+                        </div>
+                        <div class="shop_prod-info">
+                            <span class="shop_prod-cat">Kamui · Single</span>
+                            <h3>Kamui 0.98β Chalk — Single Cube</h3>
+                            <p>One cube of the legendary Kamui chalk. Ideal for players who want to test the best before committing.</p>
+                            <div class="shop_prod-footer">
+                                <div class="shop_prod-price">
+                                    <span class="shop_prod-price-now">₱1,450</span>
+                                </div>
+                                <button class="shop_prod-btn">Add to Cart</button>
+                            </div>
+                        </div>
+                    </a>
+
+                </div><!-- end .cs_grid -->
+
+                <!-- Pagination -->
+                <div class="cs_pagination">
+                    <button class="cs_page-btn active">1</button>
+                    <button class="cs_page-btn">2</button>
+                    <button class="cs_page-btn">3</button>
+                    <span class="cs_page-dots">···</span>
+                    <button class="cs_page-btn">7</button>
+                </div>
+
+            </main>
+
+        </div><!-- end .cs_layout -->
+
+        <!-- ── Footer ── -->
+        <footer class="footer">
+            <div class="footer_content">
+                <div class="footer_section">
+                    <h3>BreakRoom</h3>
+                    <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
+                    <div class="footer_social">
+                        <a href="#" class="social_link" title="Facebook">
+                            <img src="../index_assets/facebook-icon.png" alt="Facebook">
+                        </a>
+                        <a href="#" class="social_link" title="Instagram">
+                            <img src="../index_assets/instagram-icon.png" alt="Instagram">
+                        </a>
+                        <a href="#" class="social_link" title="Twitter">
+                            <img src="../index_assets/twitter-icon.png" alt="Twitter">
+                        </a>
+                    </div>
+                </div>
+                <div class="footer_section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Booking</a></li>
+                        <li><a href="#">Shop</a></li>
+                        <li><a href="#">Tournaments</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Contact</h4>
+                    <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                    <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                    <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
+                </div>
+            </div>
+            <div class="footer_bottom">
+                <p>&copy; 2026 BreakRoom. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <style>
+            .cs_header {
+                background-image:
+                    linear-gradient(135deg, rgba(5, 15, 30, 0.93) 0%, rgba(8, 30, 48, 0.85) 60%, rgba(5, 15, 30, 0.90) 100%),
+                    url('../shop_assets/chalks/header_bg.jpg');
+                background-position: center;
+                background-size: cover;
+                background-color: #0a1628;
+                color: white;
+                height: 38vh;
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+            }
+
+            .cs_header::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(ellipse 60% 80% at 80% 50%, rgba(34, 197, 94, 0.10) 0%, transparent 70%),
+                    radial-gradient(ellipse 30% 50% at 15% 80%, rgba(10, 160, 80, 0.10) 0%, transparent 60%);
+                pointer-events: none;
+            }
+
+            .cs_header-inner {
+                position: relative;
+                z-index: 1;
+                padding: 0 80px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .cs_breadcrumb {
+                font-family: 'Inter', sans-serif;
+                font-size: 0.85rem;
+                font-weight: 500;
+                color: rgba(255,255,255,0.6);
+                text-decoration: none;
+                letter-spacing: 0.3px;
+                transition: color 0.2s ease;
+            }
+            .cs_breadcrumb:hover { color: rgba(255,255,255,0.9); }
+
+            .shop_header-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: rgba(255,255,255,0.10);
+                border: 1px solid rgba(255,255,255,0.18);
+                border-radius: 999px;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.7rem;
+                font-weight: 700;
+                letter-spacing: 1.8px;
+                text-transform: uppercase;
+                color: rgba(255,255,255,0.85);
+                padding: 5px 14px;
+                width: fit-content;
+            }
+
+            .cs_header-inner h1 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 2.8rem;
+                font-weight: 800;
+                letter-spacing: -0.5px;
+                line-height: 1.1;
+                color: #ffffff;
+                margin: 0;
+            }
+
+            .cs_header-inner h5 {
+                font-family: 'Inter', sans-serif;
+                font-size: 1rem;
+                font-weight: 400;
+                color: rgba(255,255,255,0.6);
+                margin: 0;
+            }
+
+            .shop_announce {
+                background: linear-gradient(90deg, #0f1f38 0%, #1a2e50 50%, #0f1f38 100%);
+                color: rgba(255,255,255,0.85);
+                font-family: 'Inter', sans-serif;
+                font-size: 0.8rem;
+                font-weight: 500;
+                letter-spacing: 0.3px;
+                padding: 10px 24px;
+                text-align: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .shop_announce-dot {
+                width: 5px; height: 5px;
+                border-radius: 50%;
+                background: #22c55e;
+                flex-shrink: 0;
+                animation: announcePulse 2.5s ease-in-out infinite;
+            }
+
+            @keyframes announcePulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.5; transform: scale(0.7); }
+            }
+
+            .cs_layout {
+                display: flex;
+                align-items: flex-start;
+                min-height: 70vh;
+                background: #f5f7fb;
+            }
+
+            .cs_sidebar {
+                flex: 0 0 270px;
+                width: 270px;
+                background: #ffffff;
+                border-right: 1px solid #e0e3ec;
+                padding: 40px 24px 60px 36px;
+                position: sticky;
+                top: 70px;
+                max-height: calc(100vh - 70px);
+                overflow-y: auto;
+            }
+
+            .cs_filter-group { display: flex; flex-direction: column; gap: 10px; }
+            .cs_filter-label {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: #3a4560;
+            }
+
+            .cs_filter-options { display: flex; flex-direction: column; gap: 6px; }
+
+            .cs_filter-chip {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.85rem;
+                color: #4a5470;
+                cursor: pointer;
+                padding: 6px 10px;
+                border-radius: 8px;
+                transition: background 0.15s ease, color 0.15s ease;
+                user-select: none;
+            }
+            .cs_filter-chip input { accent-color: #22c55e; cursor: pointer; }
+            .cs_filter-chip:hover { background: #f0fdf4; color: #1a2235; }
+            .cs_filter-chip.active { background: #f0fdf4; color: #15803d; font-weight: 600; }
+
+            .cs_filter-divider {
+                height: 1px;
+                background: #e8eaf0;
+                margin: 8px 0;
+            }
+
+            .cs_price-range { display: flex; flex-direction: column; gap: 12px; }
+            .cs_price-inputs { display: flex; align-items: center; gap: 8px; }
+            .cs_price-input-wrap {
+                display: flex; align-items: center; gap: 4px;
+                background: #f5f7fb; border: 1px solid #e0e3ec;
+                border-radius: 8px; padding: 6px 10px; flex: 1;
+            }
+            .cs_price-symbol { font-size: 0.8rem; color: #9ba3b2; font-family: 'Inter', sans-serif; }
+            .cs_price-input {
+                border: none; background: transparent; width: 100%;
+                font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #1a2235;
+                outline: none;
+            }
+            .cs_price-dash { font-size: 0.85rem; color: #9ba3b2; }
+            .cs_range-slider { width: 100%; accent-color: #22c55e; cursor: pointer; }
+
+            .cs_sort-select {
+                width: 100%; padding: 8px 12px;
+                border: 1px solid #e0e3ec; border-radius: 8px;
+                background: #fff; font-family: 'Inter', sans-serif;
+                font-size: 0.85rem; color: #3a4560; cursor: pointer;
+                outline: none; appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239ba3b2' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+                padding-right: 32px;
+            }
+
+            .cs_apply-btn {
+                width: 100%; margin-top: 20px;
+                background: #1a2235; color: #fff; border: none;
+                border-radius: 10px; padding: 12px 0;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.88rem; font-weight: 700;
+                letter-spacing: 0.5px; cursor: pointer;
+                transition: background 0.2s ease, transform 0.15s ease;
+            }
+            .cs_apply-btn:hover { background: #2a3a5c; transform: translateY(-1px); }
+
+            .cs_products {
+                flex: 1;
+                padding: 40px 48px 60px 40px;
+                min-width: 0;
+            }
+
+            .cs_products-header {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                margin-bottom: 28px;
+            }
+
+            .shop_section-label {
+                font-family: 'Inter', sans-serif;
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                color: #22c55e;
+                margin-bottom: 4px;
+            }
+
+            .shop_section-title {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.6rem;
+                font-weight: 800;
+                color: #1a2235;
+                letter-spacing: -0.3px;
+                margin: 0;
+            }
+
+            .cs_count {
+                font-size: 1rem;
+                font-weight: 500;
+                color: #9ba3b2;
+                letter-spacing: 0;
+            }
+
+            .cs_view-toggle { display: flex; gap: 6px; }
+            .cs_view-btn {
+                width: 36px; height: 36px;
+                border: 1px solid #e0e3ec; border-radius: 8px;
+                background: #fff; font-size: 1.1rem; cursor: pointer;
+                color: #9ba3b2; transition: all 0.18s ease;
+                display: flex; align-items: center; justify-content: center;
+            }
+            .cs_view-btn:hover { background: #f5f7fb; color: #3a4560; }
+            .cs_view-btn.active { background: #1a2235; color: #fff; border-color: #1a2235; }
+
+            .cs_grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+                margin-bottom: 40px;
+            }
+
+            .shop_prod-card {
+                background: #fff;
+                border-radius: 14px;
+                border: 1px solid #e8eaf0;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                text-decoration: none;
+                color: inherit;
+                transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+                cursor: pointer;
+            }
+
+            .shop_prod-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 16px 36px rgba(31, 42, 68, 0.12);
+                border-color: rgba(74, 222, 128, 0.35);
+            }
+
+            .shop_prod-img {
+                position: relative;
+                width: 100%;
+                height: 180px;
+                background: #1a2235;
+                overflow: hidden;
+            }
+
+            .shop_prod-img img {
+                width: 100%; height: 100%;
+                object-fit: cover;
+                transition: transform 0.35s ease;
+                display: block;
+            }
+
+            .shop_prod-card:hover .shop_prod-img img { transform: scale(1.05); }
+
+            .shop_prod-img::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to bottom, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.45) 100%);
+                pointer-events: none;
+                z-index: 1;
+            }
+
+            .shop_prod-badge {
+                position: absolute;
+                top: 12px; left: 12px;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                padding: 4px 10px;
+                border-radius: 6px;
+                text-transform: uppercase;
+                z-index: 2;
+            }
+
+            .shop_prod-badge.sale  { background: #ef4444; color: #fff; }
+            .shop_prod-badge.new   { background: #38bdd8; color: #fff; }
+            .shop_prod-badge.top   { background: #22c55e; color: #fff; }
+
+            .shop_prod-info {
+                padding: 18px 18px 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                flex: 1;
+            }
+
+            .shop_prod-cat {
+                font-family: 'Inter', sans-serif;
+                font-size: 0.7rem;
+                font-weight: 600;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                color: #9ba3b2;
+            }
+
+            .shop_prod-info h3 {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.98rem;
+                font-weight: 700;
+                color: #1a2235;
+                margin: 0;
+                line-height: 1.3;
+            }
+
+            .shop_prod-info p {
+                font-size: 0.8rem;
+                color: #6b7280;
+                line-height: 1.45;
+                margin: 0;
+                flex: 1;
+            }
+
+            .shop_prod-footer {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 12px;
+                gap: 8px;
+            }
+
+            .shop_prod-price { display: flex; flex-direction: column; gap: 1px; }
+
+            .shop_prod-price-old {
+                font-size: 0.75rem;
+                color: #9ba3b2;
+                text-decoration: line-through;
+                font-family: 'Inter', sans-serif;
+            }
+
+            .shop_prod-price-now {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1rem;
+                font-weight: 700;
+                color: #1a2235;
+            }
+
+            .shop_prod-btn {
+                background: #1a2235;
+                color: #fff;
+                border: none;
+                border-radius: 8px;
+                padding: 8px 14px;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.76rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background 0.2s ease, transform 0.15s ease;
+            }
+
+            .shop_prod-btn:hover {
+                background: #2a3a5c;
+                transform: translateY(-1px);
+            }
+
+            .cs_pagination {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding-top: 8px;
+            }
+
+            .cs_page-btn {
+                width: 38px;
+                height: 38px;
+                border: 1px solid #e0e3ec;
+                border-radius: 10px;
+                background: #fff;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.9rem;
+                font-weight: 700;
+                color: #3a4560;
+                cursor: pointer;
+                transition: all 0.18s ease;
+            }
+
+            .cs_page-btn:hover { background: #1a2235; color: #fff; border-color: #1a2235; }
+            .cs_page-btn.active { background: #22c55e; color: #fff; border-color: #22c55e; }
+            .cs_page-dots { font-size: 0.9rem; color: #9ba3b2; padding: 0 4px; }
+
+            @media (max-width: 1200px) {
+                .cs_header-inner { padding: 0 60px; }
+                .cs_sidebar { padding: 40px 20px 60px 32px; }
+                .cs_products { padding: 40px 32px 60px 32px; }
+                .cs_grid { grid-template-columns: repeat(2, 1fr); }
+            }
+
+            @media (max-width: 900px) {
+                .cs_layout { flex-direction: column; }
+                .cs_sidebar {
+                    flex: unset; width: 100%; position: static;
+                    max-height: none; border-right: none;
+                    border-bottom: 1px solid #e0e3ec; padding: 32px 24px;
+                }
+                .cs_products { padding: 32px 24px; }
+                .cs_header-inner { padding: 0 32px; }
+            }
+
+            @media (max-width: 600px) {
+                .cs_header-inner { padding: 0 20px; }
+                .cs_header-inner h1 { font-size: 2rem; }
+                .cs_products { padding: 24px 16px; }
+                .cs_grid { grid-template-columns: 1fr; }
+            }
+        </style>
+
+    </body>
+</html>
