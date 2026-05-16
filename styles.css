@@ -14,7 +14,7 @@ h1, h2, h3 {
   letter-spacing: 1px;
 }
 
-.navbar {
+.page-index .navbar {
   background-color: transparent;
   height: 90px;
   position: fixed;
@@ -25,16 +25,103 @@ h1, h2, h3 {
   transition: background-color 0.3s ease;
 }
 
-.navbar.scrolled {
+.page-index .navbar.scrolled {
   background-color: #1f2a44;
+}
+
+.page-index .navline {
+  display: none;
+}
+
+.page-index .navbar.scrolled .navline {
+  display: block;
+}
+
+.page-index .navcontent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 90px;
+  padding: 0 55px;
+}
+
+.page-index .nav_divider {
+  width: 100%;
+  height: 1px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.25);
+  margin: 0;
+}
+
+.page-index .logo {
+  display: flex;
+  align-items: center;
+}
+
+.page-index .logo-icon {
+  width: 260px;
+  height: auto;
+  object-fit: contain;
+  margin-left: 40px;
+}
+.page-index .index-header {
+  padding-top: 70px;
+}
+
+
+.page-index .nav-auth-btns {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-right: 60px;
+}
+
+.page-index .navbar.scrolled .nav-auth-btns {
+  display: flex;
+}
+
+.page-index .nav-login-btn {
+  background: transparent;
+  border: 2px solid white;
+  color: white;
+  padding: 11px 28px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.page-index .nav-login-btn:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.page-index .nav-signup-btn {
+  background: white;
+  border: 2px solid white;
+  color: #1f2a44;
+  padding: 11px 28px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.page-index .nav-signup-btn:hover {
+  background: #e8e8e8;
+}
+
+.navbar {
+  background-color: #1f2a44;
+  height: 90px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
 .navline {
   display: none;
-}
-
-.navbar.scrolled .navline {
-  display: block;
 }
 
 .navcontent {
@@ -64,51 +151,134 @@ h1, h2, h3 {
   object-fit: contain;
   margin-left: 40px;
 }
-.index-header {
-  padding-top: 70px;
-}
 
-.nav-auth-btns {
-  display: none;
-  align-items: center;
-  gap: 12px;
-  margin-right: 60px;
-}
-
-.navbar.scrolled .nav-auth-btns {
+.nav-links {
   display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
 }
 
-.nav-login-btn {
-  background: transparent;
-  border: 2px solid white;
-  color: white;
-  padding: 11px 28px;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 600;
+.nav-links > li {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 70px;
+}
+
+.nav-links > li > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
   text-decoration: none;
-  transition: background 0.2s ease;
+  font-size: 1.2rem;
+  line-height: 1;
+  white-space: nowrap;
+  position: relative;
+  cursor: pointer;
 }
 
-.nav-login-btn:hover {
-  background: rgba(255,255,255,0.1);
+.nav-links > li > a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 0;
+  height: 2px;
+  background-color: #ffffff;
+  transform: translateX(-50%);
+  transition: width 0.25s ease;
 }
 
-.nav-signup-btn {
-  background: white;
-  border: 2px solid white;
+.nav-links > li > a:hover::after,
+.nav-links > li > a:focus::after,
+.nav-links > li > a.active::after {
+  width: 100%;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown > a {
+  gap: 6px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  min-width: 180px;
+  background-color: #1f2a44;
+  border-radius: 0 0 12px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  z-index: 1001;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.dropdown:hover .dropdown-menu,
+.dropdown.open .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-menu li {
+  margin: 0;
+  padding: 0;
+  height: auto;
+}
+
+.dropdown-menu li a {
+  display: block;
+  padding: 10px 16px;
+  color: #ffffff;
+  background-color: #1f2a44;
+  text-decoration: none;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu li a:hover,
+.dropdown-menu li a:focus {
+  background-color: #ffffff;
   color: #1f2a44;
-  padding: 11px 28px;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s ease;
 }
 
-.nav-signup-btn:hover {
-  background: #e8e8e8;
+.dropdown-menu li:last-child a {
+  border-radius: 0 0 12px 12px;
+}
+
+.account-item {
+  display: flex;
+  align-items: center;
+  height: 70px;
+}
+
+.profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  filter: brightness(1);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.profile-pic:hover,
+.profile-pic:focus {
+  filter: brightness(0.7);
+  transform: scale(1.05);
 }
 
 /* INDEX SECTION */
