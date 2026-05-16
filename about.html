@@ -7,7 +7,13 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-   </head>
+       <style>
+        .nav-user-name { font-size: 0.9rem; font-weight: 600; color: #fff; margin-right: 8px; white-space: nowrap; }
+        .nav-logout-btn { background: transparent; border: 1px solid rgba(255,255,255,0.5); color: #fff; border-radius: 20px; padding: 4px 14px; font-size: 0.8rem; cursor: pointer; transition: background 0.2s; }
+        .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
+        #nav-account { display: flex; align-items: center; }
+    </style>
+</head>
    <body>
        <nav class="navbar">
             <div class="navcontent">
@@ -36,7 +42,7 @@
                     </li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+                    <li class="account-item" id="nav-account"></li>
                 </ul>
             </div>
             <div class="navline">
@@ -267,5 +273,28 @@
                 <p>&copy; 2026 BreakRoom. All rights reserved.</p>
             </div>
         </footer>
-   </body>
+       <script>
+        (function () {
+            const userId   = localStorage.getItem('user_id');
+            const userName = localStorage.getItem('user_name');
+            const navItem  = document.getElementById('nav-account');
+            if (!navItem) return;
+            if (userId && userName) {
+                const role = localStorage.getItem('user_role');
+                const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
+                navItem.innerHTML =
+                    '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
+                    '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
+            } else {
+                navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+            }
+        })();
+        function authLogout() {
+            localStorage.removeItem('user_id');
+            localStorage.removeItem('user_name');
+            localStorage.removeItem('user_role');
+            window.location.href = 'index.html';
+        }
+    </script>
+    </body>
 </html>
