@@ -126,13 +126,31 @@
 
             // ✅ FIX: Only save data when the user clicks the button
             button.addEventListener('click', () => {
+                const password        = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+
+                // ── Password match check ──────────────────────────────────
+                if (password !== confirmPassword) {
+                    const confirmInput = document.getElementById('confirm-password');
+                    confirmInput.style.borderColor = '#e53e3e';
+                    confirmInput.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                    confirmInput.placeholder = 'Passwords do not match!';
+                    confirmInput.value = '';
+                    setTimeout(() => {
+                        confirmInput.style.borderColor = '';
+                        confirmInput.style.boxShadow   = '';
+                        confirmInput.placeholder = '••••••••';
+                    }, 3000);
+                    return; 
+                }
+
                 const signupData = {
                     firstName: document.getElementById('first-name').value,
                     lastName: document.getElementById('last-name').value,
                     dob: document.getElementById('dob').value,
                     username: document.getElementById('username').value,
                     email: document.getElementById('email').value,
-                    password: document.getElementById('password').value,
+                    password: password,
                     ranking: document.getElementById('ranking').value,
                     role: 'Customer'
                 };
