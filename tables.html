@@ -55,14 +55,14 @@
         <div class="controls-bar">
             <div class="sort-toggle">
                 <span>Sort by:</span>
-                <button class="sort-btn active" onclick="sortCards('rating')">Top Rated</button>
-                <button class="sort-btn" onclick="sortCards('price')">Price</button>
-                <button class="sort-btn" onclick="sortCards('name')">Name</button>
+                <button class="sort-btn active" onclick="sortCards('rating', this)">Top Rated</button>
+                <button class="sort-btn" onclick="sortCards('price', this)">Price</button>
+                <button class="sort-btn" onclick="sortCards('name', this)">Name</button>
             </div>
-            <button class="pill" id="tog" onclick="toggleView()" aria-label="Switch view">
-                <span class="pill-thumb" id="thumb"></span>
-                <span class="pill-icon on" id="ic1">⊞</span>
-                <span class="pill-icon" id="ic2">☰</span>
+            <button class="view-toggle" id="tog" onclick="toggleView()" aria-label="Switch view">
+                <span class="view-toggle-thumb" id="thumb"></span>
+                <span class="view-toggle-icon on" id="ic1">⊞</span>
+                <span class="view-toggle-icon" id="ic2">☰</span>
             </button>
         </div>
         <div class="tables_space"> 
@@ -248,8 +248,8 @@
             function toggleView() {
                 isGrid = !isGrid;
                 document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
-                document.getElementById('ic1').className = 'pill-icon' + (isGrid ? ' on' : '');
-                document.getElementById('ic2').className = 'pill-icon' + (!isGrid ? ' on' : '');
+                document.getElementById('ic1').className = 'view-toggle-icon' + (isGrid ? ' on' : '');
+                document.getElementById('ic2').className = 'view-toggle-icon' + (!isGrid ? ' on' : '');
 
                 const grid = document.querySelector('.tables_space');
                 const cards = document.querySelectorAll('.table-card');
@@ -273,9 +273,9 @@
                 }, 300);
             }
             
-            function sortCards(type) {
+            function sortCards(type, btn) {
                 document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-                event.target.classList.add('active');
+                btn.classList.add('active');
 
                 const grid = document.querySelector('.tables_space');
                 const cards = [...grid.querySelectorAll('.table-card')];

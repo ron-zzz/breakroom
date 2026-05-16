@@ -94,10 +94,10 @@
                 <div class="sidebar-section">
                     <h4 class="sidebar-heading">Sort By</h4>
                     <div class="sidebar-options">
-                        <button class="filter-chip active" onclick="sortTournaments('date')">Date</button>
-                        <button class="filter-chip" onclick="sortTournaments('prize')">Prize</button>
-                        <button class="filter-chip" onclick="sortTournaments('fee')">Entry Fee</button>
-                        <button class="filter-chip" onclick="sortTournaments('slots')">Slots Left</button>
+                        <button class="filter-chip active" onclick="sortTournaments('date', this)">Date</button>
+                        <button class="filter-chip" onclick="sortTournaments('prize', this)">Prize</button>
+                        <button class="filter-chip" onclick="sortTournaments('fee', this)">Entry Fee</button>
+                        <button class="filter-chip" onclick="sortTournaments('slots', this)">Slots Left</button>
                     </div>
                 </div>
                 <div class="sidebar-section">
@@ -154,10 +154,10 @@
                         <span class="search-icon"><img src="booking_assets/search_icon.png" alt="Search"></span>
                         <input type="text" placeholder="Search tournaments…" id="tournamentSearch">
                     </div>
-                    <button class="pill" id="tog" onclick="toggleView()" aria-label="Switch view">
-                        <span class="pill-thumb" id="thumb"></span>
-                        <span class="pill-icon on" id="ic1">⊞</span>
-                        <span class="pill-icon" id="ic2">☰</span>
+                    <button class="view-toggle" id="tog" onclick="toggleView()" aria-label="Switch view">
+                        <span class="view-toggle-thumb" id="thumb"></span>
+                        <span class="view-toggle-icon on" id="ic1">⊞</span>
+                        <span class="view-toggle-icon" id="ic2">☰</span>
                     </button>
                 </div>
 
@@ -192,10 +192,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class A</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -233,10 +233,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class B</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -274,10 +274,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class A</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -315,10 +315,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class C</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -356,10 +356,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class A</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -397,10 +397,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class B</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -438,10 +438,10 @@
                                     <span class="tc-meta-label">🎱 Class</span>
                                     <span class="tc-meta-value">Class B</span>
                                 </div>
-                                <div class="tc-meta-item tc-meta-item--venue">
-                                    <span class="tc-meta-label">📍 Venue</span>
-                                    <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                                </div>
+                            </div>
+                            <div class="tc-meta-item tc-meta-item--venue">
+                                <span class="tc-meta-label">📍 Venue</span>
+                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
                             </div>
                         </div>
                         <div class="tc-footer">
@@ -606,8 +606,8 @@
             function toggleView() {
                 isGrid = !isGrid;
                 document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
-                document.getElementById('ic1').className = 'pill-icon' + (isGrid ? ' on' : '');
-                document.getElementById('ic2').className = 'pill-icon' + (!isGrid ? ' on' : '');
+                document.getElementById('ic1').className = 'view-toggle-icon' + (isGrid ? ' on' : '');
+                document.getElementById('ic2').className = 'view-toggle-icon' + (!isGrid ? ' on' : '');
                 const grid = document.getElementById('tournamentsGrid');
                 // Fade out
                 grid.style.transition = 'opacity 0.22s ease';
@@ -659,9 +659,9 @@
             }
 
             // ── Sort ──
-            function sortTournaments(type) {
+            function sortTournaments(type, btn) {
                 document.querySelectorAll('.sidebar-options .filter-chip[onclick]').forEach(b => b.classList.remove('active'));
-                event.target.classList.add('active');
+                btn.classList.add('active');
                 const grid = document.getElementById('tournamentsGrid');
                 const cards = [...grid.querySelectorAll('.tournament-card')];
                 cards.forEach(c => { c.style.transition = 'opacity 0.2s, transform 0.2s'; c.style.opacity = '0'; c.style.transform = 'translateY(8px)'; });

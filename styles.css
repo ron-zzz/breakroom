@@ -2093,7 +2093,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     border-color: #1f2a44;
 }
 
-.pill {
+.view-toggle {
     display: flex; align-items: center;
     background: #1f2a44;
     border-radius: 50px;
@@ -2103,7 +2103,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     cursor: pointer; border: none;
 }
 
-.pill-thumb {
+.view-toggle-thumb {
     position: absolute;
     left: 4px; top: 4px;
     width: 40px; height: 32px;
@@ -2112,7 +2112,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 0;
 }
-.pill-icon {
+.view-toggle-icon {
     width: 40px; height: 32px;
     display: flex; align-items: center; justify-content: center;
     font-size: 16px; z-index: 1; position: relative;
@@ -2120,7 +2120,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     transition: color 0.3s ease;
 }
 
-.pill-icon.on { 
+.view-toggle-icon.on { 
   color: #1f2a44; 
 }
 
