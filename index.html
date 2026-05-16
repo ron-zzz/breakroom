@@ -27,33 +27,10 @@
                 <div class="logo">
                     <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
                 </div>
-                <ul class="nav-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li class="dropdown">
-                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
-                            <ul class="dropdown-menu">
-                                <li><a href="tables.html">Tables</a></li>
-                                <li><a href="tournaments.html">Tournaments</a></li>
-                            </ul>
-                    </li>
-                    <li class="dropdown">
-                        <a href="shop_pages/shop.html">Shop ▾</a>
-                        <ul class="dropdown-menu">
-                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
-                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
-                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
-                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
-                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
-                            <li><a href="shop_pages/shop_other.html">Other</a></li>
-                        </ul>
-                    </li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item" id="nav-account"></li>
-                </ul>
-            </div>
-            <div class="navline">
-                <hr class="nav_divider" />
+                <div class="nav-auth-btns" id="nav-auth-btns">
+                    <a href="login.html" class="nav-login-btn">Log In</a>
+                    <a href="signup_pages/signup-choice.html" class="nav-signup-btn">Sign Up</a>
+                </div>
             </div>
         </nav>
         <header class="index-header">
@@ -402,6 +379,21 @@
             </div>
         </footer>
         <script>
+            (function () {
+                const navbar = document.querySelector('.navbar');
+                const trigger = document.getElementById('header-auth-btns');
+
+                function onScroll() {
+                    const triggerBottom = trigger.getBoundingClientRect().bottom;
+                    if (triggerBottom < 0) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                }
+
+                window.addEventListener('scroll', onScroll, { passive: true });
+            })();
             // FAQ accordion
             function toggleFaq(btn) {
                 const item = btn.closest('.faq-item');
@@ -435,17 +427,6 @@
                 localStorage.removeItem('user_role');
                 window.location.href = 'index.html';
             }
-
-            // Hide Log In / Sign Up buttons if already logged in
-            (function () {
-                const userId = localStorage.getItem('user_id');
-                const role   = localStorage.getItem('user_role');
-                const btns   = document.getElementById('header-auth-btns');
-                if (userId && btns) {
-                    const hub = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
-                    btns.innerHTML = '<a href="' + hub + '" class="index_header_signup">Go to My Hub</a>';
-                }
-            })();
         </script>
 
     </body>
