@@ -19,10 +19,16 @@
         }
         .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
         #nav-account { display: flex; align-items: center; }
+        
+        /* Ensures the new links keep their button aesthetics and alignment */
+        .book_button, .shop_button, .tournament_button, .owner_button {
+            display: inline-block;
+            text-decoration: none;
+            text-align: center;
+        }
     </style>
 </head>
-    <body>
-        <body class = "page-index">
+    <body class = "page-index">
         <nav class="navbar">
             <div class="navcontent">
                 <div class="logo">
@@ -42,7 +48,7 @@
                 <a href="signup_pages/signup-choice.html" class="index_header_signup">Sign Up</a>
             </div>
         </header>
-        </body>
+        
         <div class="offer">
             <div class="offer_title">
                 <p>OUR FEATURES</p>
@@ -78,17 +84,20 @@
                 </div>
             </div>
         </div>
+        
         <div class="book_now">
             <div class="book_now_left">
                 <h2>Book a Table Now</h2>
                 <p>Ready to break? Find your nearest billiard spot and reserve your table in seconds. Browse available tables, check real-time availability, and book your preferred time slot, all without making a single phone call. Your next game is just a few clicks away.</p>
-                <button class="book_button">Book Now</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="book_button">Book Now</a>
                 <div class="book_button_text">✓ No credit card required • Instant confirmation</div>
             </div>
             <div class="book_now_right">
                 <img src="index_assets/booking.png" alt="8ball" class="book_now_img">
             </div>
         </div>
+        
         <div class="shop_now">
             <div class="shop_now_left">
                 <img src="index_assets/shop.png" alt="8ball" class="shop_now_img">
@@ -96,21 +105,25 @@
             <div class="shop_now_right">
                 <h2>Shop for Billiards Gear</h2>
                 <p>From cues to chalk, we've got everything you need to up your game. Explore our curated selection of billiards equipment and accessories, all available at competitive prices. Whether you're a beginner or a pro, find the perfect gear to suit your style and skill level.</p>
-                <button class="shop_button">Shop Now</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="shop_button">Shop Now</a>
                 <div class="shop_button_text">✓ Free shipping on orders over ₱5,000 • Easy returns</div>
             </div>
         </div>
+        
         <div class="tournament_now">
             <div class="tournament_now_left">
                 <h2>Join a Tournament</h2>
                 <p>Compete with players from your area and beyond. Participate in exciting billiards tournaments with great prizes, networking opportunities, and the chance to showcase your skills. From casual leagues to competitive championships, find the perfect tournament for your level.</p>
-                <button class="tournament_button">Join Now</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="tournament_button">Join Now</a>
                 <div class="tournament_button_text">✓ Multiple tournaments monthly • Win prizes & recognition</div>
             </div>
             <div class="tournament_now_right">
                 <img src="index_assets/tournament.jpg" alt="tournament" class="tournament_now_img">
             </div>
         </div>
+        
         <div class="owner_now">
             <div class="owner_now_left">
                 <img src="index_assets/owner.jpeg" alt="owner" class="owner_now_img">
@@ -118,10 +131,12 @@
             <div class="owner_now_right">
                 <h2>Own a Billiard Hall?</h2>
                 <p>List your venue on BreakRoom and reach hundreds of players looking to book tables near them. Manage your tables, set your own rates, track bookings, and grow your business — all from one easy-to-use dashboard.</p>
-                <button class="owner_button">List Your Venue</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="owner_button">List Your Venue</a>
                 <div class="owner_button_text">✓ Free to list • Full control over your schedule & pricing</div>
             </div>
         </div>
+        
         <!-- ── How It Works ── -->
         <section class="how-it-works">
             <div class="how-it-works-header">

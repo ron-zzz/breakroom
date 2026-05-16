@@ -79,13 +79,14 @@
                 </div>
             </div>
         </div>
-            <script>
-            const input = document.getElementById('avatar-input');
+
+        <script>
+            // ── Avatar preview (unchanged) ────────────────────
+            const input   = document.getElementById('avatar-input');
             const preview = document.getElementById('avatar-preview');
             const editBtn = document.getElementById('avatar-edit-btn');
-            const hint = document.querySelector('.avatar-hint');
+            const hint    = document.querySelector('.avatar-hint');
 
-            // 1. Preview Logic
             editBtn.addEventListener('click', () => input.click());
             preview.addEventListener('click', () => input.click());
 
@@ -95,48 +96,88 @@
                 const reader = new FileReader();
                 reader.onload = e => {
                     preview.innerHTML = `<img src="${e.target.result}" alt="Profile picture">`;
-                    hint.textContent = 'Looking good!';
+                    hint.textContent  = 'Looking good!';
                 };
                 reader.readAsDataURL(file);
             });
 
-            // 2. Database Submission Function
-                async function finalizeSignup() {
+            // ── Two-step finalise ─────────────────────────────
+            // Step 1: POST /signup  → get user_id back
+            // Step 2: POST /upload-picture  → save photo (if any)
+            async function finalizeSignup() {
+                const finishBtn = document.getElementById('finish-btn');
+                const skipBtn   = document.getElementById('skip-btn');
+                finishBtn.disabled = true;
+                skipBtn.disabled   = true;
+                finishBtn.textContent = 'Saving…';
+
+                // ── Grab form data saved by signup-player/owner ──
                 const finalData = JSON.parse(localStorage.getItem('tempSignupData'));
-                
                 if (!finalData) {
-                    alert("Signup data missing. Please go back to Step 2.");
+                    alert('Signup data missing. Please go back to Step 2.');
+                    finishBtn.disabled    = false;
+                    skipBtn.disabled      = false;
+                    finishBtn.textContent = 'FINISH →';
                     return;
                 }
 
                 try {
-                    const response = await fetch('http://127.0.0.1:5000/signup', {
-                        method: 'POST',
+                    // ── Step 1: create the user account ──────────
+                    const signupRes = await fetch('http://127.0.0.1:5000/signup', {
+                        method:  'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(finalData)
+                        body:    JSON.stringify(finalData)
                     });
+                    const signupResult = await signupRes.json();
 
-                    const result = await response.json();
-                    if (result.success) {
-                        alert("Account Created! ✅");
-                        localStorage.removeItem('tempSignupData'); 
-                        window.location.href = '../login.html';
-                    } else {
-                        alert("Error: " + result.message);
+                    if (!signupResult.success) {
+                        alert('Error: ' + signupResult.message);
+                        finishBtn.disabled    = false;
+                        skipBtn.disabled      = false;
+                        finishBtn.textContent = 'FINISH →';
+                        return;
                     }
-                } catch (error) {
-                    // This alert shows if login.py isn't running
-                    alert("Connection failed. Is login.py running in your terminal?");
+
+                    const userId = signupResult.user_id;
+
+                    // ── Step 2: upload picture (if one was chosen) ─
+                    const picFile = input.files[0];
+                    if (picFile) {
+                        const formData = new FormData();
+                        formData.append('user_id', userId);
+                        formData.append('picture', picFile);
+
+                        const picRes    = await fetch('http://127.0.0.1:5000/upload-picture', {
+                            method: 'POST',
+                            body:   formData     // multipart — no Content-Type header
+                        });
+                        const picResult = await picRes.json();
+
+                        if (!picResult.success) {
+                            // Non-fatal: account was created, picture just didn't save
+                            console.warn('Picture upload failed:', picResult.message);
+                        }
+                    }
+
+                    // ── Done ──────────────────────────────────────
+                    localStorage.removeItem('tempSignupData');
+                    alert('Account Created! ✅');
+                    window.location.href = '../login.html';
+
+                } catch (err) {
+                    alert('Connection failed. Is login.py running in your terminal?');
+                    finishBtn.disabled    = false;
+                    skipBtn.disabled      = false;
+                    finishBtn.textContent = 'FINISH →';
                 }
             }
 
-            // Attach to Finish button
             document.getElementById('finish-btn').addEventListener('click', finalizeSignup);
-            
-            // ✅ FIX: Attach to Skip button so it saves even without a photo
+
+            // Skip also finalises — just without a picture file selected
             document.getElementById('skip-btn').addEventListener('click', (e) => {
                 e.preventDefault();
-                finalizeSignup(); 
+                finalizeSignup();
             });
         </script>
     </body>

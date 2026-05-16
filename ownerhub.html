@@ -936,61 +936,192 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   </div>
 </div>
 
-<script>
-  const overlay    = document.getElementById('settingsOverlay');
-  const settingsBtn = document.getElementById('settingsBtn');
-  const closeBtn   = document.getElementById('settingsClose');
-  const cancelBtn  = document.getElementById('settingsCancel');
-
-  function openSettings()  { overlay.classList.add('open');    document.body.style.overflow = 'hidden'; }
-  function closeSettings() { overlay.classList.remove('open'); document.body.style.overflow = ''; }
-
-  settingsBtn.addEventListener('click', openSettings);
-  closeBtn.addEventListener('click', closeSettings);
-  cancelBtn.addEventListener('click', closeSettings);
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeSettings(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
-</script>
-
-<script>
-            // ── Auth-aware navbar ──────────────────────────────────────────
-            (function () {
-                const userId   = localStorage.getItem('user_id');
-                const userName = localStorage.getItem('user_name');
-                const navItem  = document.getElementById('nav-account');
-                if (!navItem) return;
-                if (userId && userName) {
-                    const role = localStorage.getItem('user_role');
-                    const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
-                    navItem.innerHTML =
-                        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
-                        '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
-                } else {
-                    navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
-                }
-            })();
-
-            function authLogout() {
-                localStorage.removeItem('user_id');
-                localStorage.removeItem('user_name');
-                localStorage.removeItem('user_role');
-                window.location.href = 'index.html';
+      <script>
+        // ── Settings modal (unchanged) ──────────────────────────
+        const overlay     = document.getElementById('settingsOverlay');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const closeBtn    = document.getElementById('settingsClose');
+        const cancelBtn   = document.getElementById('settingsCancel');
+      
+        function openSettings()  { overlay.classList.add('open');    document.body.style.overflow = 'hidden'; }
+        function closeSettings() { overlay.classList.remove('open'); document.body.style.overflow = ''; }
+      
+        settingsBtn.addEventListener('click', openSettings);
+        closeBtn.addEventListener('click', closeSettings);
+        cancelBtn.addEventListener('click', closeSettings);
+        overlay.addEventListener('click', e => { if (e.target === overlay) closeSettings(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+      
+        // ── Auth-aware navbar ───────────────────────────────────
+        (function () {
+          const userId   = localStorage.getItem('user_id');
+          const userName = localStorage.getItem('user_name');
+          const navItem  = document.getElementById('nav-account');
+          if (!navItem) return;
+          if (userId && userName) {
+            const role    = localStorage.getItem('user_role');
+            const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
+            navItem.innerHTML =
+              '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
+              '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
+          } else {
+            navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+          }
+        })();
+      
+        function authLogout() {
+          localStorage.removeItem('user_id');
+          localStorage.removeItem('user_name');
+          localStorage.removeItem('user_role');
+          window.location.href = 'index.html';
+        }
+      
+        // ── Owner hub auth + greeting ───────────────────────────
+        const OWNER_ID = (function () {
+          const userId   = localStorage.getItem('user_id');
+          const userName = localStorage.getItem('user_name');
+          const role     = localStorage.getItem('user_role');
+          if (!userId)              { window.location.href = 'login.html';    return null; }
+          if (role === 'Customer')  { window.location.href = 'playerhub.html'; return null; }
+          const first = userName ? userName.split(' ')[0] : 'Owner';
+          const el = document.getElementById('hub-greeting');
+          if (el) el.textContent = first;
+          const av = document.getElementById('hub-avatar');
+          if (av) av.textContent = first.substring(0, 2).toUpperCase();
+          return userId;
+        })();
+      
+        // ── Hosted Tournaments — live from DB ──────────────────
+        // Maps DB status → pill colour class
+        const STATUS_PILL = {
+          open:      'pill-open',
+          closed:    'pill-closed',
+          ongoing:   'pill-revenue',
+          cancelled: 'pill-closed'
+        };
+      
+        // Banner colour per game mode (matches tournaments.html aesthetic)
+        const MODE_BANNER = {
+          '8-ball':           '#1f2a44',
+          '9-ball':           '#b85c00',
+          '10-ball':          '#1a4a6e',
+          'snooker':          '#14532d',
+          'straight ball':    '#4a1d1d',
+          '15-ball rotation': '#3b0764'
+        };
+      
+        async function loadOwnerTournaments() {
+          if (!OWNER_ID) return;
+          const container = document.querySelector('.panel.panel-light .tournament-row')
+            ?.closest('.panel.panel-light');
+          if (!container) return;
+      
+          try {
+            const res  = await fetch(`http://127.0.0.1:5001/tournaments?owner_id=${OWNER_ID}`);
+            const data = await res.json();
+            if (!data.success || !data.tournaments.length) {
+              container.innerHTML = '<p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;">No tournaments yet — host one from the Tournaments page.</p>';
+              return;
             }
-            // ── Owner Hub auth ────────────────────────────────────────────
-            (function () {
-                const userId   = localStorage.getItem('user_id');
-                const userName = localStorage.getItem('user_name');
-                const role     = localStorage.getItem('user_role');
-                // Redirect if not logged in or wrong role
-                if (!userId) { window.location.href = 'login.html'; return; }
-                if (role === 'Customer') { window.location.href = 'playerhub.html'; return; }
-                // Set greeting
-                const first = userName ? userName.split(' ')[0] : 'Owner';
-                const el = document.getElementById('hub-greeting');
-                if (el) el.textContent = first;
-                const av = document.getElementById('hub-avatar');
-                if (av) av.textContent = first.substring(0,2).toUpperCase();
-            })();
-        </script>
+      
+            container.innerHTML = data.tournaments.map(t => {
+              const date       = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+              const slotsLeft  = t.slots - (t.registered_count || 0);
+              const pillClass  = STATUS_PILL[t.tournament_status] || 'pill-revenue';
+              const modeColor  = MODE_BANNER[t.game_mode] || '#1f2a44';
+              const statusLabel = t.tournament_status.charAt(0).toUpperCase() + t.tournament_status.slice(1);
+      
+              return `
+              <div class="tournament-row" data-id="${t.tournament_id}">
+                <div class="tournament-info">
+                  <span class="tournament-icon" style="background:${modeColor};color:#fff;
+                    border-radius:8px;padding:4px 10px;font-size:0.75rem;font-weight:700;
+                    text-transform:uppercase;letter-spacing:.05em;">
+                    ${t.game_mode}
+                  </span>
+                  <div>
+                    <div class="tournament-name">${t.tournament_name}</div>
+                    <div class="tournament-date">
+                      ${date} &nbsp;·&nbsp; ${t.hall_name}
+                      &nbsp;·&nbsp; ${t.registered_count}/${t.slots} registered
+                      &nbsp;·&nbsp; Class ${t.allowed_class}
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                  <span class="pill ${pillClass}" style="font-size:0.75rem;padding:4px 12px;border-radius:99px;font-weight:600;">
+                    ${statusLabel}
+                  </span>
+                  <div class="tournament-prize">
+                    <div class="tournament-prize-label">Prize Pool</div>
+                    <div class="tournament-prize-amount">₱${Number(t.prize_amount).toLocaleString()}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn-mini" onclick="editTournament(${t.tournament_id})">Edit</button>
+                    <button class="btn-mini" onclick="toggleStatus(${t.tournament_id}, '${t.tournament_status}')">
+                      ${t.tournament_status === 'open' ? 'Close' : 'Reopen'}
+                    </button>
+                    <button class="btn-mini" style="color:#e55;"
+                      onclick="deleteTournament(${t.tournament_id}, '${t.tournament_name.replace(/'/g,"\\'")}')">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>`;
+            }).join('');
+      
+          } catch (err) {
+            container.innerHTML = '<p style="color:#e55;font-size:0.88rem;padding:12px 0;">Could not load tournaments — is tournaments.py running on port 5001?</p>';
+          }
+        }
+      
+        // ── Toggle open ↔ closed ────────────────────────────────
+        async function toggleStatus(tournamentId, currentStatus) {
+          const newStatus = currentStatus === 'open' ? 'closed' : 'open';
+          try {
+            const res  = await fetch(`http://127.0.0.1:5001/tournaments/${tournamentId}/status`, {
+              method:  'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body:    JSON.stringify({ organizer_id: OWNER_ID, status: newStatus })
+            });
+            const data = await res.json();
+            if (data.success) { loadOwnerTournaments(); }
+            else              { alert(data.message); }
+          } catch (err) { alert('Connection error — is tournaments.py running?'); }
+        }
+      
+        // ── Delete ──────────────────────────────────────────────
+        async function deleteTournament(tournamentId, name) {
+          if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+          try {
+            const res  = await fetch(`http://127.0.0.1:5001/tournaments/${tournamentId}`, {
+              method:  'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body:    JSON.stringify({ organizer_id: OWNER_ID })
+            });
+            const data = await res.json();
+            if (data.success) { loadOwnerTournaments(); }
+            else              { alert(data.message); }
+          } catch (err) { alert('Connection error — is tournaments.py running?'); }
+        }
+      
+        // ── Edit (pre-fills the Host modal on tournaments.html) ─
+        // We redirect to tournaments.html with the tournament id,
+        // and tournaments.html will open its edit modal.
+        function editTournament(tournamentId) {
+          window.location.href = `tournaments.html?edit=${tournamentId}`;
+        }
+      
+        // ── "Host Tournament" quick-action card ─────────────────
+        // The quick action card already links to tournaments.html —
+        // attach a flag so tournaments.html knows to open the modal.
+        document.querySelector('a[href="tournaments.html"].quick-card')
+          ?.addEventListener('click', () => {
+            sessionStorage.setItem('open_host_modal', '1');
+          });
+      
+        // Init
+        loadOwnerTournaments();
+      </script>
     </body>
 </html>
