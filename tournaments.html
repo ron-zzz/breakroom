@@ -199,7 +199,7 @@
                     </li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
+                    <li class="account-item"><a href="playerhub.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
                 </ul>
             </div>
             <div class="navline">
@@ -707,7 +707,7 @@
                     <p class="reg-section-label">Registrant</p>
                     <div class="reg-user-tiles">
                         <div class="tc-meta-item reg-user-tile">
-                            <span class="tc-meta-label">👤 Username</span>
+                            <span class="tc-meta-label">👤 Name</span>
                             <span class="tc-meta-value" id="regUsername">juan_delacruz</span>
                         </div>
                         <div class="tc-meta-item reg-user-tile">
@@ -826,7 +826,7 @@
   // ════════════════════════════════════════════════════════
   //  CONSTANTS
   // ════════════════════════════════════════════════════════
-  const API = 'http://127.0.0.1:5001';
+  const API = 'http://127.0.0.1:5002';
   const userId   = localStorage.getItem('user_id');
   const userRole = localStorage.getItem('user_role');   // 'Owner' or 'Customer'
   const isOwner  = userRole === 'Owner';
@@ -891,6 +891,7 @@
  
       // Re-attach modal listeners for new Register buttons
       attachRegisterListeners();
+      applyFilters();
     } catch (_) {
       // Tournaments backend not running — static cards still show fine
     }
@@ -1077,7 +1078,7 @@
         alert(data.message);
       }
     } catch (err) {
-      alert('Could not reach the backend — is tournaments.py running on port 5001?');
+      alert('Could not reach the backend — is tournaments.py running on port 5002?');
     } finally {
       btn.disabled    = false;
       btn.textContent = editingId ? 'Save Changes →' : 'Create Tournament →';

@@ -230,11 +230,30 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   color: #1f2a44;
   background: #f8fafc;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
   width: 100%;
 }
-.settings-field input:focus,
-.settings-field select:focus { border-color: #1f2a44; background: #fff; }
+.settings-field input:disabled,
+.settings-field select:disabled {
+  background: #f0f3f8;
+  color: #6b7a99;
+  cursor: default;
+  border-color: #e2e8f0;
+}
+.settings-field input:not(:disabled):focus,
+.settings-field select:not(:disabled):focus {
+  border-color: #1f2a44;
+  background: #fff;
+}
+.field-hint {
+  font-size: 0.78rem;
+  min-height: 18px;
+  display: block;
+  margin-top: 2px;
+}
+.field-hint.error { color: #c0392b; }
+.field-hint.ok    { color: #27ae60; }
+
 .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .settings-toggle-row {
   display: flex;
@@ -270,7 +289,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .toggle input:checked + .toggle-track::after { transform: translateX(18px); }
 .settings-actions { display: flex; gap: 12px; margin-top: 28px; }
-.settings-btn-save {
+.settings-btn-edit {
   flex: 1;
   background: #1f2a44;
   color: #fff;
@@ -283,7 +302,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   cursor: pointer;
   transition: background 0.15s;
 }
-.settings-btn-save:hover { background: #2d3f68; }
+.settings-btn-edit:hover:not(:disabled) { background: #2d3f68; }
+.settings-btn-edit:disabled { background: #94a3b8; cursor: not-allowed; }
 .settings-btn-cancel {
   flex: 1;
   background: #f4f6fb;
@@ -298,20 +318,80 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   transition: background 0.15s;
 }
 .settings-btn-cancel:hover { background: #e8eaf2; }
+
+/* ── Logout Confirm Modal ── */
+.logout-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15,22,40,0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+}
+.logout-overlay.open { display: flex; }
+.logout-modal {
+  background: #fff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 380px;
+  padding: 36px 32px 28px;
+  box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+  text-align: center;
+}
+.logout-icon { font-size: 2.4rem; margin-bottom: 16px; }
+.logout-modal h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem;
+  color: #1f2a44;
+  margin-bottom: 8px;
+}
+.logout-modal p {
+  font-size: 0.88rem;
+  color: #6b7a99;
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+.logout-actions { display: flex; gap: 12px; }
+.logout-btn-cancel {
+  flex: 1;
+  background: #f4f6fb;
+  color: #4a5568;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.logout-btn-cancel:hover { background: #e8eaf2; }
+.logout-btn-confirm {
+  flex: 1;
+  background: #c0392b;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.logout-btn-confirm:hover { background: #a93226; }
 </style>
-    <style>
-        .nav-user-name {
-            font-size: 0.9rem; font-weight: 600; color: #fff;
-            margin-right: 8px; white-space: nowrap;
-        }
-        .nav-logout-btn {
-            background: transparent; border: 1px solid rgba(255,255,255,0.5);
-            color: #fff; border-radius: 20px; padding: 4px 14px;
-            font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
-        }
-        .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
-        #nav-account { display: flex; align-items: center; }
-    </style>
+
+<style>
+  .nav-user-name {
+    font-size: 0.9rem; font-weight: 600; color: #fff;
+    margin-right: 8px; white-space: nowrap;
+  }
+  #nav-account { display: flex; align-items: center; }
+</style>
 </head>
 
 <body>
@@ -359,12 +439,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <div>
         <span class="hub-badge">🏢 Owner Hub</span>
         <h1>Welcome, <span id="hub-greeting">Owner</span></h1>
-        <p>15 Reyes St., Bacoor, Cavite &nbsp;·&nbsp; Owner since 2022</p>
+        <p id="hub-subline">Owner since 2022</p>
       </div>
     </div>
     <div class="hub-actions">
       <button class="btn btn-outline" id="settingsBtn">⚙ Hall Settings</button>
-      <button class="btn btn-primary" onclick="authLogout()">↪ Sign Out</button>
+      <button class="btn btn-primary" id="logoutBtn">↪ Sign Out</button>
     </div>
   </div>
 </header>
@@ -444,7 +524,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <a href="tables.html" class="link-action">Manage all →</a>
     </div>
     <div class="table-overview-grid">
-
       <div class="table-tile available">
         <div class="table-tile-head">
           <span class="table-badge-num">T1</span>
@@ -454,7 +533,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="table-tile-sub">Available · 9-Ball</div>
         <div class="table-tile-revenue">₱1,200 today</div>
       </div>
-
       <div class="table-tile available">
         <div class="table-tile-head">
           <span class="table-badge-num">T2</span>
@@ -464,7 +542,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="table-tile-sub">Available · 8-Ball</div>
         <div class="table-tile-revenue">₱900 today</div>
       </div>
-
       <div class="table-tile occupied">
         <div class="table-tile-head">
           <span class="table-badge-num">T3</span>
@@ -474,7 +551,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="table-tile-sub">Reserved until 9 PM</div>
         <div class="table-tile-revenue">₱1,500 today</div>
       </div>
-
       <div class="table-tile available">
         <div class="table-tile-head">
           <span class="table-badge-num">T4</span>
@@ -484,7 +560,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="table-tile-sub">Available · 9-Ball</div>
         <div class="table-tile-revenue">₱750 today</div>
       </div>
-
       <div class="table-tile available">
         <div class="table-tile-head">
           <span class="table-badge-num">T5</span>
@@ -494,7 +569,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="table-tile-sub">Available · 8-Ball</div>
         <div class="table-tile-revenue">₱600 today</div>
       </div>
-
     </div>
   </div>
 
@@ -508,7 +582,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <a href="#" class="link-action">Full schedule →</a>
     </div>
     <div class="list-card">
-
       <div class="booking-row">
         <div class="booking-info">
           <div class="booking-icon">🎱</div>
@@ -517,15 +590,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-table">Table 3 — 9-Ball</div>
           </div>
         </div>
-        <div class="booking-time">
-          Today, 4:00 PM <span class="muted">– 6:00 PM</span>
-        </div>
+        <div class="booking-time">Today, 4:00 PM <span class="muted">– 6:00 PM</span></div>
         <div class="booking-meta">
           <span class="pill pill-confirmed">Confirmed</span>
           <button class="btn-mini">Details</button>
         </div>
       </div>
-
       <div class="booking-row">
         <div class="booking-info">
           <div class="booking-icon">🎱</div>
@@ -534,15 +604,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-table">Table 1 — 9-Ball</div>
           </div>
         </div>
-        <div class="booking-time">
-          Today, 6:30 PM <span class="muted">– 8:30 PM</span>
-        </div>
+        <div class="booking-time">Today, 6:30 PM <span class="muted">– 8:30 PM</span></div>
         <div class="booking-meta">
           <span class="pill pill-confirmed">Confirmed</span>
           <button class="btn-mini">Details</button>
         </div>
       </div>
-
       <div class="booking-row">
         <div class="booking-info">
           <div class="booking-icon">🎱</div>
@@ -551,15 +618,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-table">Table 3 — 8-Ball</div>
           </div>
         </div>
-        <div class="booking-time">
-          Today, 7:00 PM <span class="muted">– 9:00 PM</span>
-        </div>
+        <div class="booking-time">Today, 7:00 PM <span class="muted">– 9:00 PM</span></div>
         <div class="booking-meta">
           <span class="pill pill-pending">Pending</span>
           <button class="btn-mini">Details</button>
         </div>
       </div>
-
       <div class="booking-row">
         <div class="booking-info">
           <div class="booking-icon">🏆</div>
@@ -568,22 +632,17 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-table">Tournament · All tables reserved</div>
           </div>
         </div>
-        <div class="booking-time">
-          May 18, 10:00 AM <span class="muted">– All day</span>
-        </div>
+        <div class="booking-time">May 18, 10:00 AM <span class="muted">– All day</span></div>
         <div class="booking-meta">
           <span class="pill pill-confirmed">Confirmed</span>
           <button class="btn-mini">Details</button>
         </div>
       </div>
-
     </div>
   </div>
 
   <!-- SPLIT: Revenue + This Month -->
   <div class="split">
-
-    <!-- Revenue Breakdown -->
     <div class="section-block">
       <div class="section-head">
         <div>
@@ -632,7 +691,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </div>
     </div>
 
-    <!-- This Month Panel -->
     <div class="section-block">
       <div class="section-head">
         <div>
@@ -660,7 +718,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <button class="btn-block">Full Report →</button>
       </div>
     </div>
-
   </div>
 
   <!-- UPCOMING TOURNAMENTS -->
@@ -672,8 +729,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </div>
       <a href="tournaments.html" class="link-action">Manage events →</a>
     </div>
-    <div class="panel panel-light">
-
+    <div class="panel panel-light" id="tournaments-panel">
       <div class="tournament-row">
         <div class="tournament-info">
           <span class="tournament-icon">🏆</span>
@@ -687,7 +743,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           <div class="tournament-prize-amount">₱15,000</div>
         </div>
       </div>
-
       <div class="tournament-row">
         <div class="tournament-info">
           <span class="tournament-icon">🎱</span>
@@ -701,7 +756,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           <div class="tournament-prize-amount">₱8,500</div>
         </div>
       </div>
-
       <div class="tournament-row">
         <div class="tournament-info">
           <span class="tournament-icon">⭐</span>
@@ -715,7 +769,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           <div class="tournament-prize-amount">₱30,000</div>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -735,7 +788,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <span>Date</span>
         <span>Amount</span>
       </div>
-
       <div class="order-row">
         <div class="order-id">#BK-9041</div>
         <div class="order-item">
@@ -748,7 +800,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 15, 2026</div>
         <div class="order-price">₱300</div>
       </div>
-
       <div class="order-row">
         <div class="order-id">#BK-9039</div>
         <div class="order-item">
@@ -761,7 +812,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 14, 2026</div>
         <div class="order-price">₱450</div>
       </div>
-
       <div class="order-row">
         <div class="order-id">#TN-2210</div>
         <div class="order-item">
@@ -774,7 +824,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 10, 2026</div>
         <div class="order-price">₱8,000</div>
       </div>
-
       <div class="order-row">
         <div class="order-id">#BK-9021</div>
         <div class="order-item">
@@ -787,7 +836,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 9, 2026</div>
         <div class="order-price">₱600</div>
       </div>
-
     </div>
   </div>
 
@@ -799,15 +847,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <h3>BreakRoom</h3>
       <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
       <div class="footer_social">
-        <a href="#" class="social_link" title="Facebook">
-          <img src="index_assets/facebook-icon.png" alt="Facebook">
-        </a>
-        <a href="#" class="social_link" title="Instagram">
-          <img src="index_assets/instagram-icon.png" alt="Instagram">
-        </a>
-        <a href="#" class="social_link" title="Twitter">
-          <img src="index_assets/twitter-icon.png" alt="Twitter">
-        </a>
+        <a href="#" class="social_link" title="Facebook"><img src="index_assets/facebook-icon.png" alt="Facebook"></a>
+        <a href="#" class="social_link" title="Instagram"><img src="index_assets/instagram-icon.png" alt="Instagram"></a>
+        <a href="#" class="social_link" title="Twitter"><img src="index_assets/twitter-icon.png" alt="Twitter"></a>
       </div>
     </div>
     <div class="footer_section">
@@ -853,25 +895,31 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <p class="settings-section-title">Hall Information</p>
     <div class="settings-field">
       <label for="s-hallname">Hall Name</label>
-      <input type="text" id="s-hallname" value="Cuespot Billiards Hall">
+      <input type="text" id="s-hallname" disabled>
     </div>
     <div class="settings-field">
-      <label for="s-address">Address</label>
-      <input type="text" id="s-address" value="15 Reyes St., Bacoor, Cavite">
+      <label for="s-address">Street Address</label>
+      <input type="text" id="s-address" disabled>
     </div>
     <div class="settings-row">
       <div class="settings-field">
-        <label for="s-open">Opening Time</label>
-        <input type="time" id="s-open" value="09:00">
+        <label for="s-city">City</label>
+        <input type="text" id="s-city" disabled>
       </div>
       <div class="settings-field">
-        <label for="s-close">Closing Time</label>
-        <input type="time" id="s-close" value="00:00">
+        <label for="s-province">Province</label>
+        <input type="text" id="s-province" disabled>
       </div>
     </div>
-    <div class="settings-field">
-      <label for="s-rate">Hourly Rate (₱)</label>
-      <input type="number" id="s-rate" value="150">
+    <div class="settings-row">
+      <div class="settings-field">
+        <label for="s-postal">Postal Code</label>
+        <input type="text" id="s-postal" disabled>
+      </div>
+      <div class="settings-field">
+        <label for="s-contact">Contact Number</label>
+        <input type="text" id="s-contact" disabled>
+      </div>
     </div>
 
     <!-- Owner Account -->
@@ -879,20 +927,33 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <div class="settings-row">
       <div class="settings-field">
         <label for="s-firstname">First Name</label>
-        <input type="text" id="s-firstname" value="Carlo">
+        <input type="text" id="s-firstname" disabled>
       </div>
       <div class="settings-field">
         <label for="s-lastname">Last Name</label>
-        <input type="text" id="s-lastname" value="Reyes">
+        <input type="text" id="s-lastname" disabled>
       </div>
     </div>
     <div class="settings-field">
       <label for="s-email">Email Address</label>
-      <input type="email" id="s-email" value="redacted100@example.com">
+      <input type="email" id="s-email" disabled>
+    </div>
+
+    <!-- Change Password -->
+    <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
+    <div class="settings-field">
+      <label for="s-old-password">Old Password</label>
+      <input type="password" id="s-old-password" placeholder="Enter current password" disabled>
+      <span class="field-hint" id="hint-old-pw"></span>
     </div>
     <div class="settings-field">
-      <label for="s-password">Password</label>
-      <input type="password" id="s-password" placeholder="Enter new password">
+      <label for="s-new-password">New Password</label>
+      <input type="password" id="s-new-password" placeholder="Min. 8 characters" disabled>
+    </div>
+    <div class="settings-field">
+      <label for="s-confirm-password">Confirm New Password</label>
+      <input type="password" id="s-confirm-password" placeholder="Re-enter new password" disabled>
+      <span class="field-hint" id="hint-confirm-pw"></span>
     </div>
 
     <!-- Notifications -->
@@ -902,226 +963,532 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <span>New Booking Alerts</span>
         <small>Get notified when a player books a table</small>
       </div>
-      <label class="toggle">
-        <input type="checkbox" checked>
-        <span class="toggle-track"></span>
-      </label>
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
     </div>
     <div class="settings-toggle-row">
       <div class="settings-toggle-info">
         <span>Cancellation Alerts</span>
         <small>Notify when a booking is cancelled</small>
       </div>
-      <label class="toggle">
-        <input type="checkbox" checked>
-        <span class="toggle-track"></span>
-      </label>
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
     </div>
     <div class="settings-toggle-row">
       <div class="settings-toggle-info">
         <span>Daily Revenue Summary</span>
         <small>End-of-day revenue report via email</small>
       </div>
-      <label class="toggle">
-        <input type="checkbox">
-        <span class="toggle-track"></span>
-      </label>
+      <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
     </div>
 
     <div class="settings-actions">
       <button class="settings-btn-cancel" id="settingsCancel">Cancel</button>
-      <button class="settings-btn-save">Save Changes</button>
+      <button class="settings-btn-edit" id="settingsActionBtn">Edit Profile</button>
     </div>
 
   </div>
 </div>
 
-      <script>
-        // ── Settings modal (unchanged) ──────────────────────────
-        const overlay     = document.getElementById('settingsOverlay');
-        const settingsBtn = document.getElementById('settingsBtn');
-        const closeBtn    = document.getElementById('settingsClose');
-        const cancelBtn   = document.getElementById('settingsCancel');
-      
-        function openSettings()  { overlay.classList.add('open');    document.body.style.overflow = 'hidden'; }
-        function closeSettings() { overlay.classList.remove('open'); document.body.style.overflow = ''; }
-      
-        settingsBtn.addEventListener('click', openSettings);
-        closeBtn.addEventListener('click', closeSettings);
-        cancelBtn.addEventListener('click', closeSettings);
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeSettings(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
-      
-        // ── Auth-aware navbar ───────────────────────────────────
-        (function () {
-          const userId   = localStorage.getItem('user_id');
-          const userName = localStorage.getItem('user_name');
-          const navItem  = document.getElementById('nav-account');
-          if (!navItem) return;
-          if (userId && userName) {
-            const role    = localStorage.getItem('user_role');
-            const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
-            navItem.innerHTML =
-              '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
-              '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
+<!-- ═══ LOGOUT CONFIRM MODAL ═══ -->
+<div class="logout-overlay" id="logoutOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true" aria-label="Confirm Sign Out">
+    <div class="logout-icon">👋</div>
+    <h3>Sign out of BreakRoom?</h3>
+    <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="logoutCancel">Stay</button>
+      <button class="logout-btn-confirm" id="logoutConfirm">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_USER = 'http://127.0.0.1:5003';
+
+  // ── DOM refs ──────────────────────────────────────────────
+  const settingsOverlay = document.getElementById('settingsOverlay');
+  const settingsBtn     = document.getElementById('settingsBtn');
+  const settingsClose   = document.getElementById('settingsClose');
+  const settingsCancel  = document.getElementById('settingsCancel');
+  const actionBtn       = document.getElementById('settingsActionBtn');
+
+  // Hall fields
+  const fHallName  = document.getElementById('s-hallname');
+  const fAddress   = document.getElementById('s-address');
+  const fCity      = document.getElementById('s-city');
+  const fProvince  = document.getElementById('s-province');
+  const fPostal    = document.getElementById('s-postal');
+  const fContact   = document.getElementById('s-contact');
+
+  // Owner account fields
+  const fFirstName = document.getElementById('s-firstname');
+  const fLastName  = document.getElementById('s-lastname');
+  const fEmail     = document.getElementById('s-email');
+
+  // Password fields
+  const fOldPw     = document.getElementById('s-old-password');
+  const fNewPw     = document.getElementById('s-new-password');
+  const fConfirmPw = document.getElementById('s-confirm-password');
+  const hintOldPw  = document.getElementById('hint-old-pw');
+  const hintConPw  = document.getElementById('hint-confirm-pw');
+
+  const hallFields    = [fHallName, fAddress, fCity, fProvince, fPostal, fContact];
+  const profileFields = [fFirstName, fLastName, fEmail];
+  const passwordFields = [fOldPw, fNewPw, fConfirmPw];
+  const allInputs     = [...hallFields, ...profileFields, ...passwordFields];
+
+  let isEditing      = false;
+  let originalHall   = {};
+  let originalOwner  = {};
+  let currentHallId  = null;
+  let oldPwVerified  = true;
+  let confirmPwMatch = true;
+
+  // ── Settings open / close ─────────────────────────────────
+  async function openSettings() {
+    setEditing(false);
+    clearPasswordFields();
+    await fetchAndFill();
+    settingsOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSettings() {
+    settingsOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    setEditing(false);
+    clearPasswordFields();
+  }
+
+  settingsBtn.addEventListener('click', openSettings);
+  settingsClose.addEventListener('click', closeSettings);
+  settingsCancel.addEventListener('click', closeSettings);
+  settingsOverlay.addEventListener('click', e => { if (e.target === settingsOverlay) closeSettings(); });
+
+  // ── Fetch hall + owner data from DB ──────────────────────
+  async function fetchAndFill() {
+    const userId = localStorage.getItem('user_id');
+    if (!userId) return;
+
+    // Fetch owner profile
+    try {
+      const res  = await fetch(`${API_USER}/user/${userId}`);
+      const data = await res.json();
+      if (data.success) {
+        const u      = data.user;
+        const parts  = (u.full_name || '').split(' ');
+        const first  = parts[0] || '';
+        const last   = parts.slice(1).join(' ') || '';
+        fFirstName.value = first;
+        fLastName.value  = last;
+        fEmail.value     = u.email || '';
+        originalOwner = { first, last, email: u.email || '' };
+      }
+    } catch (_) {
+      const name = localStorage.getItem('user_name') || '';
+      const parts = name.split(' ');
+      fFirstName.value = parts[0] || '';
+      fLastName.value  = parts.slice(1).join(' ') || '';
+      fEmail.value     = '';
+      originalOwner = { first: fFirstName.value, last: fLastName.value, email: '' };
+    }
+
+    // Fetch hall info
+    try {
+      const res  = await fetch(`${API_USER}/hall/${userId}`);
+      const data = await res.json();
+      if (data.success) {
+        const h = data.hall;
+        // Safely coerce null/undefined to empty string for all fields
+        const str = v => (v == null ? '' : String(v));
+        currentHallId    = h.hall_id;
+        fHallName.value  = str(h.hall_name);
+        fAddress.value   = str(h.street_address);
+        fCity.value      = str(h.city);
+        fProvince.value  = str(h.province);
+        fPostal.value    = str(h.postal_code);
+        fContact.value   = str(h.contact_number);
+        originalHall = {
+          hall_name:      str(h.hall_name),
+          street_address: str(h.street_address),
+          city:           str(h.city),
+          province:       str(h.province),
+          postal_code:    str(h.postal_code),
+          contact_number: str(h.contact_number)
+        };
+      } else {
+        console.warn('Hall fetch returned failure:', data.message);
+      }
+    } catch (err) {
+      console.error('Hall fetch error:', err);
+      // Backend unreachable — fields stay blank
+    }
+  }
+
+  // ── Toggle locked ↔ edit mode ─────────────────────────────
+  function setEditing(editing) {
+    isEditing = editing;
+    allInputs.forEach(input => { input.disabled = !editing; });
+    actionBtn.textContent = editing ? 'Save Changes' : 'Edit Profile';
+  }
+
+  function clearPasswordFields() {
+    [fOldPw, fNewPw, fConfirmPw].forEach(f => { f.value = ''; });
+    hintOldPw.textContent = '';
+    hintOldPw.className   = 'field-hint';
+    hintConPw.textContent = '';
+    hintConPw.className   = 'field-hint';
+    oldPwVerified  = true;
+    confirmPwMatch = true;
+  }
+
+  // ── Password live validation ──────────────────────────────
+  fOldPw.addEventListener('blur', async () => {
+    const val = fOldPw.value;
+    if (!val) {
+      hintOldPw.textContent = '';
+      hintOldPw.className   = 'field-hint';
+      oldPwVerified         = true;
+      return;
+    }
+    const userId = localStorage.getItem('user_id');
+    try {
+      const res  = await fetch(`${API_USER}/user/${userId}/password`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ old_password: val, new_password: '__CHECK_ONLY__' })
+      });
+      if (res.status === 401) {
+        hintOldPw.textContent = '✗ Incorrect password';
+        hintOldPw.className   = 'field-hint error';
+        oldPwVerified         = false;
+      } else {
+        hintOldPw.textContent = '✓ Password confirmed';
+        hintOldPw.className   = 'field-hint ok';
+        oldPwVerified         = true;
+      }
+    } catch (_) {
+      oldPwVerified = true;
+    }
+  });
+
+  fConfirmPw.addEventListener('input', () => {
+    const confirmVal = fConfirmPw.value;
+    if (!confirmVal) {
+      hintConPw.textContent = '';
+      hintConPw.className   = 'field-hint';
+      confirmPwMatch        = true;
+      return;
+    }
+    if (confirmVal !== fNewPw.value) {
+      hintConPw.textContent = '✗ Passwords do not match';
+      hintConPw.className   = 'field-hint error';
+      confirmPwMatch        = false;
+    } else {
+      hintConPw.textContent = '✓ Passwords match';
+      hintConPw.className   = 'field-hint ok';
+      confirmPwMatch        = true;
+    }
+  });
+
+  // ── Action button: Edit Profile → Save Changes ────────────
+  actionBtn.addEventListener('click', async () => {
+    if (!isEditing) { setEditing(true); return; }
+
+    const userId = localStorage.getItem('user_id');
+
+    // Gather values
+    const newHall = {
+      hall_name:      fHallName.value.trim(),
+      street_address: fAddress.value.trim(),
+      city:           fCity.value.trim(),
+      province:       fProvince.value.trim(),
+      postal_code:    fPostal.value.trim(),
+      contact_number: fContact.value.trim()
+    };
+    const newFirst  = fFirstName.value.trim();
+    const newLast   = fLastName.value.trim();
+    const newEmail  = fEmail.value.trim();
+    const oldPw     = fOldPw.value;
+    const newPw     = fNewPw.value;
+    const confirmPw = fConfirmPw.value;
+
+    // Detect what changed
+    const hallChanged = Object.keys(newHall).some(k => newHall[k] !== originalHall[k]);
+    const profileChanged =
+      newFirst !== originalOwner.first ||
+      newLast  !== originalOwner.last  ||
+      newEmail !== originalOwner.email;
+    const passwordAttempted = oldPw || newPw || confirmPw;
+
+    if (!hallChanged && !profileChanged && !passwordAttempted) {
+      closeSettings();
+      return;
+    }
+
+    // Validate password if attempted
+    if (passwordAttempted) {
+      if (!oldPw) {
+        hintOldPw.textContent = '✗ Please enter your current password';
+        hintOldPw.className   = 'field-hint error';
+        return;
+      }
+      if (!newPw) { alert('Please enter a new password.'); return; }
+      if (newPw.length < 8) { alert('New password must be at least 8 characters.'); return; }
+      if (!confirmPwMatch) {
+        hintConPw.textContent = '✗ Passwords do not match';
+        hintConPw.className   = 'field-hint error';
+        return;
+      }
+      if (!oldPwVerified) {
+        hintOldPw.textContent = '✗ Incorrect password — please check and try again';
+        hintOldPw.className   = 'field-hint error';
+        return;
+      }
+    }
+
+    actionBtn.disabled    = true;
+    actionBtn.textContent = 'Saving…';
+
+    let hallOk    = true;
+    let profileOk = true;
+    let passwordOk = true;
+
+    // ── Save hall changes ─────────────────────────────────
+    if (hallChanged && currentHallId) {
+      try {
+        const res  = await fetch(`${API_USER}/hall/${currentHallId}/info`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(newHall)
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alert('Hall update failed: ' + data.message);
+          hallOk = false;
+        }
+      } catch (_) {
+        alert('Could not reach the server. Is UserInfo.py running on port 5003?');
+        hallOk = false;
+      }
+    }
+
+    // ── Save owner profile ────────────────────────────────
+    if (profileChanged && hallOk) {
+      try {
+        const res  = await fetch(`${API_USER}/user/${userId}/profile`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ first_name: newFirst, last_name: newLast, email: newEmail })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('user_name', data.full_name);
+          const greetEl = document.getElementById('hub-greeting');
+          if (greetEl) greetEl.textContent = data.full_name.split(' ')[0];
+          const avEl = document.getElementById('hub-avatar');
+          if (avEl) avEl.textContent = data.full_name.substring(0, 2).toUpperCase();
+          buildNavAccount();
+        } else {
+          alert('Profile update failed: ' + data.message);
+          profileOk = false;
+        }
+      } catch (_) {
+        alert('Could not reach the server. Is UserInfo.py running on port 5003?');
+        profileOk = false;
+      }
+    }
+
+    // ── Save password ─────────────────────────────────────
+    if (passwordAttempted && hallOk && profileOk) {
+      try {
+        const res  = await fetch(`${API_USER}/user/${userId}/password`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ old_password: oldPw, new_password: newPw })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          if (res.status === 401) {
+            hintOldPw.textContent = '✗ Incorrect old password';
+            hintOldPw.className   = 'field-hint error';
+            oldPwVerified         = false;
           } else {
-            navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+            alert('Password update failed: ' + data.message);
           }
-        })();
-      
-        function authLogout() {
-          localStorage.removeItem('user_id');
-          localStorage.removeItem('user_name');
-          localStorage.removeItem('user_role');
-          window.location.href = 'index.html';
+          passwordOk = false;
         }
-      
-        // ── Owner hub auth + greeting ───────────────────────────
-        const OWNER_ID = (function () {
-          const userId   = localStorage.getItem('user_id');
-          const userName = localStorage.getItem('user_name');
-          const role     = localStorage.getItem('user_role');
-          if (!userId)              { window.location.href = 'login.html';    return null; }
-          if (role === 'Customer')  { window.location.href = 'playerhub.html'; return null; }
-          const first = userName ? userName.split(' ')[0] : 'Owner';
-          const el = document.getElementById('hub-greeting');
-          if (el) el.textContent = first;
-          const av = document.getElementById('hub-avatar');
-          if (av) av.textContent = first.substring(0, 2).toUpperCase();
-          return userId;
-        })();
-      
-        // ── Hosted Tournaments — live from DB ──────────────────
-        // Maps DB status → pill colour class
-        const STATUS_PILL = {
-          open:      'pill-open',
-          closed:    'pill-closed',
-          ongoing:   'pill-revenue',
-          cancelled: 'pill-closed'
-        };
-      
-        // Banner colour per game mode (matches tournaments.html aesthetic)
-        const MODE_BANNER = {
-          '8-ball':           '#1f2a44',
-          '9-ball':           '#b85c00',
-          '10-ball':          '#1a4a6e',
-          'snooker':          '#14532d',
-          'straight ball':    '#4a1d1d',
-          '15-ball rotation': '#3b0764'
-        };
-      
-        async function loadOwnerTournaments() {
-          if (!OWNER_ID) return;
-          const container = document.querySelector('.panel.panel-light .tournament-row')
-            ?.closest('.panel.panel-light');
-          if (!container) return;
-      
-          try {
-            const res  = await fetch(`http://127.0.0.1:5001/tournaments?owner_id=${OWNER_ID}`);
-            const data = await res.json();
-            if (!data.success || !data.tournaments.length) {
-              container.innerHTML = '<p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;">No tournaments yet — host one from the Tournaments page.</p>';
-              return;
-            }
-      
-            container.innerHTML = data.tournaments.map(t => {
-              const date       = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
-              const slotsLeft  = t.slots - (t.registered_count || 0);
-              const pillClass  = STATUS_PILL[t.tournament_status] || 'pill-revenue';
-              const modeColor  = MODE_BANNER[t.game_mode] || '#1f2a44';
-              const statusLabel = t.tournament_status.charAt(0).toUpperCase() + t.tournament_status.slice(1);
-      
-              return `
-              <div class="tournament-row" data-id="${t.tournament_id}">
-                <div class="tournament-info">
-                  <span class="tournament-icon" style="background:${modeColor};color:#fff;
-                    border-radius:8px;padding:4px 10px;font-size:0.75rem;font-weight:700;
-                    text-transform:uppercase;letter-spacing:.05em;">
-                    ${t.game_mode}
-                  </span>
-                  <div>
-                    <div class="tournament-name">${t.tournament_name}</div>
-                    <div class="tournament-date">
-                      ${date} &nbsp;·&nbsp; ${t.hall_name}
-                      &nbsp;·&nbsp; ${t.registered_count}/${t.slots} registered
-                      &nbsp;·&nbsp; Class ${t.allowed_class}
-                    </div>
-                  </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-                  <span class="pill ${pillClass}" style="font-size:0.75rem;padding:4px 12px;border-radius:99px;font-weight:600;">
-                    ${statusLabel}
-                  </span>
-                  <div class="tournament-prize">
-                    <div class="tournament-prize-label">Prize Pool</div>
-                    <div class="tournament-prize-amount">₱${Number(t.prize_amount).toLocaleString()}</div>
-                  </div>
-                  <div style="display:flex;gap:6px;">
-                    <button class="btn-mini" onclick="editTournament(${t.tournament_id})">Edit</button>
-                    <button class="btn-mini" onclick="toggleStatus(${t.tournament_id}, '${t.tournament_status}')">
-                      ${t.tournament_status === 'open' ? 'Close' : 'Reopen'}
-                    </button>
-                    <button class="btn-mini" style="color:#e55;"
-                      onclick="deleteTournament(${t.tournament_id}, '${t.tournament_name.replace(/'/g,"\\'")}')">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </div>`;
-            }).join('');
-      
-          } catch (err) {
-            container.innerHTML = '<p style="color:#e55;font-size:0.88rem;padding:12px 0;">Could not load tournaments — is tournaments.py running on port 5001?</p>';
-          }
-        }
-      
-        // ── Toggle open ↔ closed ────────────────────────────────
-        async function toggleStatus(tournamentId, currentStatus) {
-          const newStatus = currentStatus === 'open' ? 'closed' : 'open';
-          try {
-            const res  = await fetch(`http://127.0.0.1:5001/tournaments/${tournamentId}/status`, {
-              method:  'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body:    JSON.stringify({ organizer_id: OWNER_ID, status: newStatus })
-            });
-            const data = await res.json();
-            if (data.success) { loadOwnerTournaments(); }
-            else              { alert(data.message); }
-          } catch (err) { alert('Connection error — is tournaments.py running?'); }
-        }
-      
-        // ── Delete ──────────────────────────────────────────────
-        async function deleteTournament(tournamentId, name) {
-          if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
-          try {
-            const res  = await fetch(`http://127.0.0.1:5001/tournaments/${tournamentId}`, {
-              method:  'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body:    JSON.stringify({ organizer_id: OWNER_ID })
-            });
-            const data = await res.json();
-            if (data.success) { loadOwnerTournaments(); }
-            else              { alert(data.message); }
-          } catch (err) { alert('Connection error — is tournaments.py running?'); }
-        }
-      
-        // ── Edit (pre-fills the Host modal on tournaments.html) ─
-        // We redirect to tournaments.html with the tournament id,
-        // and tournaments.html will open its edit modal.
-        function editTournament(tournamentId) {
-          window.location.href = `tournaments.html?edit=${tournamentId}`;
-        }
-      
-        // ── "Host Tournament" quick-action card ─────────────────
-        // The quick action card already links to tournaments.html —
-        // attach a flag so tournaments.html knows to open the modal.
-        document.querySelector('a[href="tournaments.html"].quick-card')
-          ?.addEventListener('click', () => {
-            sessionStorage.setItem('open_host_modal', '1');
-          });
-      
-        // Init
-        loadOwnerTournaments();
-      </script>
-    </body>
+      } catch (_) {
+        alert('Could not reach the server. Is UserInfo.py running on port 5003?');
+        passwordOk = false;
+      }
+    }
+
+    actionBtn.disabled = false;
+
+    if (hallOk && profileOk && passwordOk) {
+      closeSettings();
+    } else {
+      actionBtn.textContent = 'Save Changes';
+    }
+  });
+
+  // ── Build navbar (name only, no logout button) ─────────
+  function buildNavAccount() {
+    const userId   = localStorage.getItem('user_id');
+    const userName = localStorage.getItem('user_name');
+    const navItem  = document.getElementById('nav-account');
+    if (!navItem) return;
+    if (userId && userName) {
+      const role    = localStorage.getItem('user_role');
+      const hubLink = role === 'owner' ? 'ownerhub.html' : 'playerhub.html';
+      navItem.innerHTML =
+        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>';
+    } else {
+      navItem.innerHTML =
+        '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+    }
+  }
+
+  // ── Logout confirm modal ──────────────────────────────────
+  const logoutOverlay = document.getElementById('logoutOverlay');
+  const logoutBtn     = document.getElementById('logoutBtn');
+  const logoutCancel  = document.getElementById('logoutCancel');
+  const logoutConfirm = document.getElementById('logoutConfirm');
+
+  function openLogout()  { logoutOverlay.classList.add('open');    document.body.style.overflow = 'hidden'; }
+  function closeLogout() { logoutOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+
+  logoutBtn.addEventListener('click', openLogout);
+  logoutCancel.addEventListener('click', closeLogout);
+  logoutOverlay.addEventListener('click', e => { if (e.target === logoutOverlay) closeLogout(); });
+
+  logoutConfirm.addEventListener('click', () => {
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('user_role');
+    window.location.href = 'index.html';
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSettings(); closeLogout(); }
+  });
+
+  // ── Owner hub auth + greeting ─────────────────────────────
+  const OWNER_ID = (function () {
+    const userId   = localStorage.getItem('user_id');
+    const userName = localStorage.getItem('user_name');
+    const role     = localStorage.getItem('user_role');
+    if (!userId)             { window.location.href = 'login.html';     return null; }
+    if (role === 'customer') { window.location.href = 'playerhub.html'; return null; }
+    const first = userName ? userName.split(' ')[0] : 'Owner';
+    const el = document.getElementById('hub-greeting');
+    if (el) el.textContent = first;
+    const av = document.getElementById('hub-avatar');
+    if (av) av.textContent = first.substring(0, 2).toUpperCase();
+    buildNavAccount();
+    return userId;
+  })();
+
+  // ── Status pill / banner maps ─────────────────────────────
+  const STATUS_PILL = {
+    open:      'pill-open',
+    closed:    'pill-closed',
+    ongoing:   'pill-revenue',
+    cancelled: 'pill-closed'
+  };
+  const MODE_BANNER = {
+    '8-ball':           '#1f2a44',
+    '9-ball':           '#b85c00',
+    '10-ball':          '#1a4a6e',
+    'snooker':          '#14532d',
+    'straight ball':    '#4a1d1d',
+    '15-ball rotation': '#3b0764'
+  };
+
+  // ── Load hosted tournaments from DB ──────────────────────
+  async function loadOwnerTournaments() {
+    if (!OWNER_ID) return;
+    const container = document.getElementById('tournaments-panel');
+    if (!container) return;
+    try {
+      const res  = await fetch(`http://127.0.0.1:5002/tournaments?owner_id=${OWNER_ID}`);
+      const data = await res.json();
+      if (!data.success || !data.tournaments.length) {
+        container.innerHTML = '<p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;">No tournaments yet — host one from the Tournaments page.</p>';
+        return;
+      }
+      container.innerHTML = data.tournaments.map(t => {
+        const date       = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+        const pillClass  = STATUS_PILL[t.tournament_status] || 'pill-revenue';
+        const modeColor  = MODE_BANNER[t.game_mode] || '#1f2a44';
+        const statusLabel = t.tournament_status.charAt(0).toUpperCase() + t.tournament_status.slice(1);
+        return `
+        <div class="tournament-row" data-id="${t.tournament_id}">
+          <div class="tournament-info">
+            <span class="tournament-icon" style="background:${modeColor};color:#fff;
+              border-radius:8px;padding:4px 10px;font-size:0.75rem;font-weight:700;
+              text-transform:uppercase;letter-spacing:.05em;">${t.game_mode}</span>
+            <div>
+              <div class="tournament-name">${t.tournament_name}</div>
+              <div class="tournament-date">${date} &nbsp;·&nbsp; ${t.hall_name}
+                &nbsp;·&nbsp; ${t.registered_count}/${t.slots} registered
+                &nbsp;·&nbsp; Class ${t.allowed_class}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="pill ${pillClass}" style="font-size:0.75rem;padding:4px 12px;border-radius:99px;font-weight:600;">${statusLabel}</span>
+            <div class="tournament-prize">
+              <div class="tournament-prize-label">Prize Pool</div>
+              <div class="tournament-prize-amount">₱${Number(t.prize_amount).toLocaleString()}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-mini" onclick="editTournament(${t.tournament_id})">Edit</button>
+              <button class="btn-mini" onclick="toggleStatus(${t.tournament_id}, '${t.tournament_status}')">
+                ${t.tournament_status === 'open' ? 'Close' : 'Reopen'}
+              </button>
+              <button class="btn-mini" style="color:#e55;"
+                onclick="deleteTournament(${t.tournament_id}, '${t.tournament_name.replace(/'/g,"\\'")}')">Delete</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    } catch (err) {
+      container.innerHTML = '<p style="color:#e55;font-size:0.88rem;padding:12px 0;">Could not load tournaments — is tournaments.py running on port 5002?</p>';
+    }
+  }
+
+  async function toggleStatus(tournamentId, currentStatus) {
+    const newStatus = currentStatus === 'open' ? 'closed' : 'open';
+    try {
+      const res  = await fetch(`http://127.0.0.1:5002/tournaments/${tournamentId}/status`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ organizer_id: OWNER_ID, status: newStatus })
+      });
+      const data = await res.json();
+      if (data.success) loadOwnerTournaments(); else alert(data.message);
+    } catch (err) { alert('Connection error — is tournaments.py running?'); }
+  }
+
+  async function deleteTournament(tournamentId, name) {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    try {
+      const res  = await fetch(`http://127.0.0.1:5002/tournaments/${tournamentId}`, {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ organizer_id: OWNER_ID })
+      });
+      const data = await res.json();
+      if (data.success) loadOwnerTournaments(); else alert(data.message);
+    } catch (err) { alert('Connection error — is tournaments.py running?'); }
+  }
+
+  function editTournament(tournamentId) {
+    window.location.href = `tournaments.html?edit=${tournamentId}`;
+  }
+
+  document.querySelector('a[href="tournaments.html"].quick-card')
+    ?.addEventListener('click', () => { sessionStorage.setItem('open_host_modal', '1'); });
+
+  loadOwnerTournaments();
+</script>
+</body>
 </html>
