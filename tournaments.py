@@ -5,6 +5,10 @@ import mysql.connector
 app = Flask(__name__)
 CORS(app)
 
+# Class hierarchy — A is highest, E is lowest
+CLASS_RANK = {"A": 1, "B": 2, "C": 3, "D": 4, "E": 5}
+
+
 def get_db():
     return mysql.connector.connect(
         host="localhost",
@@ -16,8 +20,6 @@ def get_db():
 
 # ════════════════════════════════════════════════════════════
 #  GET /tournaments
-#  Returns all tournaments with hall name + organizer name.
-#  Optional query param: ?owner_id=X  to filter by owner.
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments", methods=["GET"])
 def get_tournaments():
@@ -53,12 +55,11 @@ def get_tournaments():
 
         rows = cursor.fetchall()
 
-        # Convert datetime/decimal fields to JSON-safe types
         for r in rows:
             for k, v in r.items():
-                if hasattr(v, 'isoformat'):        # datetime / date
+                if hasattr(v, 'isoformat'):
                     r[k] = v.isoformat()
-                elif hasattr(v, '__float__'):      # Decimal
+                elif hasattr(v, '__float__'):
                     r[k] = float(v)
 
         return jsonify({"success": True, "tournaments": rows})
@@ -71,12 +72,6 @@ def get_tournaments():
 
 # ════════════════════════════════════════════════════════════
 #  POST /tournaments
-#  Create a new tournament.
-#  Payload (JSON):
-#    organizer_id, tournament_name, tournament_date,
-#    registration_deadline, registration_fee, allowed_class,
-#    game_mode, slots, prize_amount
-#  The hall_id is resolved from the owner's billiard_hall row.
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments", methods=["POST"])
 def create_tournament():
@@ -92,7 +87,6 @@ def create_tournament():
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
-        # Resolve the owner's hall
         cursor.execute(
             "SELECT hall_id FROM billiard_hall WHERE owner_id = %s LIMIT 1",
             (data["organizer_id"],)
@@ -135,8 +129,6 @@ def create_tournament():
 
 # ════════════════════════════════════════════════════════════
 #  PUT /tournaments/<id>
-#  Edit an existing tournament (owner only).
-#  Accepts same fields as POST; all optional (PATCH-style).
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>", methods=["PUT"])
 def update_tournament(tournament_id):
@@ -157,7 +149,6 @@ def update_tournament(tournament_id):
     db     = get_db()
     cursor = db.cursor()
     try:
-        # Verify ownership
         cursor.execute(
             "SELECT organizer_id FROM tournament WHERE tournament_id = %s",
             (tournament_id,)
@@ -184,8 +175,6 @@ def update_tournament(tournament_id):
 
 # ════════════════════════════════════════════════════════════
 #  DELETE /tournaments/<id>
-#  Permanently delete a tournament (owner only).
-#  Also cascades to tournament_registration via FK.
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>", methods=["DELETE"])
 def delete_tournament(tournament_id):
@@ -206,7 +195,6 @@ def delete_tournament(tournament_id):
         if str(row[0]) != str(organizer):
             return jsonify({"success": False, "message": "Not authorised"}), 403
 
-        # Remove registrations first (in case FK doesn't cascade)
         cursor.execute(
             "DELETE FROM tournament_registration WHERE tournament_id = %s",
             (tournament_id,)
@@ -227,8 +215,6 @@ def delete_tournament(tournament_id):
 
 # ════════════════════════════════════════════════════════════
 #  PATCH /tournaments/<id>/status
-#  Quick status toggle: open ↔ closed / cancelled / ongoing
-#  Payload: { organizer_id, status }
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>/status", methods=["PATCH"])
 def set_status(tournament_id):
@@ -271,13 +257,13 @@ def set_status(tournament_id):
 # ════════════════════════════════════════════════════════════
 #  POST /tournaments/<id>/register
 #  Player registers for a tournament.
-#  Payload: { customer_id, billiard_class, payment_method }
+#  Server-side validates the player's billiard_class against
+#  the tournament's allowed_class.
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>/register", methods=["POST"])
 def register_player(tournament_id):
     data        = request.json
     customer_id = data.get("customer_id")
-    bil_class   = data.get("billiard_class", "")
     payment     = data.get("payment_method", "")
 
     if not customer_id or not payment:
@@ -287,9 +273,10 @@ def register_player(tournament_id):
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
-        # Check tournament exists and is open
+        # ── Fetch tournament info ─────────────────────────
         cursor.execute(
-            "SELECT slots, tournament_status FROM tournament WHERE tournament_id = %s",
+            "SELECT slots, tournament_status, allowed_class "
+            "FROM tournament WHERE tournament_id = %s",
             (tournament_id,)
         )
         t = cursor.fetchone()
@@ -299,17 +286,48 @@ def register_player(tournament_id):
             return jsonify({"success": False,
                             "message": "Registration is not open for this tournament"}), 409
 
-        # Count current registrations
+        # ── Fetch player's stored billiard_class from DB ──
+        cursor.execute(
+            "SELECT billiard_class FROM users WHERE user_id = %s",
+            (customer_id,)
+        )
+        user = cursor.fetchone()
+        if not user:
+            return jsonify({"success": False, "message": "Player not found"}), 404
+
+        player_class  = (user.get("billiard_class") or "").upper().strip()
+        allowed_class = (t.get("allowed_class") or "").strip()
+
+        # ── Class eligibility check (skip when "Open") ────
+        if allowed_class and allowed_class != "Open":
+            if not player_class:
+                return jsonify({"success": False,
+                                "message": "You haven't set your billiard class yet. "
+                                           "Please set it in your Player Hub settings before joining a tournament."}), 400
+
+            p_rank = CLASS_RANK.get(player_class)
+            a_rank = CLASS_RANK.get(allowed_class.upper())
+
+            if p_rank and a_rank:
+                if p_rank < a_rank:
+                    return jsonify({"success": False,
+                                    "message": f"Your class ({player_class}) is too high for this event. "
+                                               f"This tournament only allows Class {allowed_class} players."}), 400
+                if p_rank > a_rank:
+                    return jsonify({"success": False,
+                                    "message": f"Your class ({player_class}) is too low for this event. "
+                                               f"This tournament requires Class {allowed_class} players."}), 400
+
+        # ── Slot count check ──────────────────────────────
         cursor.execute(
             "SELECT COUNT(*) AS cnt FROM tournament_registration WHERE tournament_id = %s",
             (tournament_id,)
         )
         filled = cursor.fetchone()["cnt"]
         if filled >= t["slots"]:
-            return jsonify({"success": False,
-                            "message": "This tournament is full"}), 409
+            return jsonify({"success": False, "message": "This tournament is full"}), 409
 
-        # Prevent duplicate
+        # ── Duplicate check ───────────────────────────────
         cursor.execute(
             "SELECT 1 FROM tournament_registration "
             "WHERE tournament_id = %s AND customer_id = %s",
@@ -319,18 +337,18 @@ def register_player(tournament_id):
             return jsonify({"success": False,
                             "message": "You are already registered for this tournament"}), 409
 
+        # ── Insert registration ───────────────────────────
         cursor.execute("""
             INSERT INTO tournament_registration
                 (tournament_id, customer_id, billiard_class)
             VALUES (%s, %s, %s)
-        """, (tournament_id, customer_id, bil_class))
+        """, (tournament_id, customer_id, player_class))
         db.commit()
         return jsonify({"success": True, "message": "Registration confirmed ✅"})
 
     except mysql.connector.IntegrityError:
         db.rollback()
-        return jsonify({"success": False,
-                        "message": "Already registered"}), 409
+        return jsonify({"success": False, "message": "Already registered"}), 409
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500

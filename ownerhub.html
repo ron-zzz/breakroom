@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -155,7 +155,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 999;
+  z-index: 1100;
   background: rgba(15, 22, 40, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -174,7 +174,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   padding: 36px 36px 32px;
   position: relative;
   font-family: 'Inter', sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d0e0 transparent;
 }
+.settings-modal::-webkit-scrollbar { width: 6px; }
+.settings-modal::-webkit-scrollbar-track { background: transparent; }
+.settings-modal::-webkit-scrollbar-thumb {
+  background: #c8d0e0;
+  border-radius: 99px;
+}
+.settings-modal::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
 .settings-modal-header {
   display: flex;
   align-items: center;
@@ -223,7 +232,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 .settings-field input,
 .settings-field select {
   border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 10px 14px;
   font-size: 0.9rem;
   font-family: 'Inter', sans-serif;
@@ -1490,5 +1499,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   loadOwnerTournaments();
 </script>
+    <script src="navbar.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -34,7 +34,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 999;
+    z-index: 1100;
     background: rgba(15,22,40,0.55);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
@@ -53,7 +53,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     padding: 36px 36px 32px;
     position: relative;
     font-family: 'Inter', sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: #c8d0e0 transparent;
 }
+.settings-modal::-webkit-scrollbar { width: 6px; }
+.settings-modal::-webkit-scrollbar-track { background: transparent; }
+.settings-modal::-webkit-scrollbar-thumb {
+    background: #c8d0e0;
+    border-radius: 99px;
+}
+.settings-modal::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
 .settings-modal-header {
     display: flex;
     align-items: center;
@@ -99,9 +108,10 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     font-weight: 600;
     color: #1f2a44;
 }
-.settings-field input {
+.settings-field input,
+.settings-field select {
     border: 1.5px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 10px 14px;
     font-size: 0.9rem;
     font-family: 'Inter', sans-serif;
@@ -111,18 +121,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     transition: border-color 0.15s, background 0.15s;
     width: 100%;
 }
-/* Locked state — fields not editable */
-.settings-field input:disabled {
+.settings-field input:disabled,
+.settings-field select:disabled {
     background: #f0f3f8;
     color: #6b7a99;
     cursor: default;
     border-color: #e2e8f0;
 }
-.settings-field input:not(:disabled):focus {
+.settings-field input:not(:disabled):focus,
+.settings-field select:not(:disabled):focus {
     border-color: #1f2a44;
     background: #fff;
 }
-/* Inline validation hint under a field */
+.field-helper {
+    font-size: 0.76rem;
+    color: #8a94a6;
+    margin-top: 2px;
+}
 .field-hint {
     font-size: 0.78rem;
     min-height: 18px;
@@ -200,6 +215,18 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .settings-btn-cancel:hover { background: #e8eaf2; }
 
+/* Highlight pulse to draw attention when settings auto-open */
+@keyframes highlight-pulse {
+    0%   { box-shadow: 0 0 0 0   rgba(192,57,43,0.45); }
+    100% { box-shadow: 0 0 0 12px rgba(192,57,43,0);    }
+}
+.settings-field.highlight input,
+.settings-field.highlight select {
+    border-color: #c0392b !important;
+    background: #fff8f8 !important;
+    animation: highlight-pulse 1.4s ease-out 2;
+}
+
 /* ── Logout Confirm Modal ── */
 .logout-overlay {
     display: none;
@@ -264,6 +291,19 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     transition: background 0.15s;
 }
 .logout-btn-confirm:hover { background: #a93226; }
+
+/* Empty state for upcoming tournaments panel */
+.empty-tournaments-mini {
+    text-align: center;
+    padding: 28px 16px;
+    color: #8a94a6;
+    font-size: 0.9rem;
+}
+.empty-tournaments-mini-icon {
+    font-size: 1.8rem;
+    opacity: 0.5;
+    margin-bottom: 8px;
+}
 </style>
 
 <style>
@@ -452,45 +492,11 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         </div>
         <a href="tournaments.html" class="link-action">All events →</a>
       </div>
-      <div class="panel panel-light">
-        <div class="tournament-row">
-          <div class="tournament-info">
-            <span class="tournament-icon">🏆</span>
-            <div>
-              <div class="tournament-name">BGC Open</div>
-              <div class="tournament-date">May 18 · 9-Ball · BGC Branch</div>
-            </div>
-          </div>
-          <div class="tournament-prize">
-            <div class="tournament-prize-label">Prize Pool</div>
-            <div class="tournament-prize-amount">₱15,000</div>
-          </div>
-        </div>
-        <div class="tournament-row">
-          <div class="tournament-info">
-            <span class="tournament-icon">🎱</span>
-            <div>
-              <div class="tournament-name">Monthly 8-Ball League</div>
-              <div class="tournament-date">May 25 · 8-Ball · Makati Branch</div>
-            </div>
-          </div>
-          <div class="tournament-prize">
-            <div class="tournament-prize-label">Prize Pool</div>
-            <div class="tournament-prize-amount">₱8,500</div>
-          </div>
-        </div>
-        <div class="tournament-row">
-          <div class="tournament-info">
-            <span class="tournament-icon">⭐</span>
-            <div>
-              <div class="tournament-name">Elite Invitational</div>
-              <div class="tournament-date">Jun 7 · 9-Ball · BGC Branch</div>
-            </div>
-          </div>
-          <div class="tournament-prize">
-            <div class="tournament-prize-label">Prize Pool</div>
-            <div class="tournament-prize-amount">₱30,000</div>
-          </div>
+      <!-- Dynamic — loaded from DB -->
+      <div class="panel panel-light" id="player-tournaments-panel">
+        <div class="empty-tournaments-mini">
+          <div class="empty-tournaments-mini-icon">⏳</div>
+          Loading tournaments…
         </div>
       </div>
     </div>
@@ -635,7 +641,22 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <input type="email" id="s-email" disabled>
     </div>
 
-    <!-- Password (collapsed until editing) -->
+    <!-- Player Info -->
+    <p class="settings-section-title">Player Info</p>
+    <div class="settings-field" id="field-bilclass">
+      <label for="s-bilclass">Billiard Class</label>
+      <select id="s-bilclass" disabled>
+        <option value="">— Not set —</option>
+        <option value="A">Class A (Highest)</option>
+        <option value="B">Class B</option>
+        <option value="C">Class C</option>
+        <option value="D">Class D</option>
+        <option value="E">Class E (Lowest)</option>
+      </select>
+      <span class="field-helper">Required to join tournaments. A is highest, E is lowest.</span>
+    </div>
+
+    <!-- Password -->
     <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
     <div class="settings-field">
       <label for="s-old-password">Old Password</label>
@@ -678,7 +699,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
     <div class="settings-actions">
       <button class="settings-btn-cancel" id="settingsCancel">Cancel</button>
-      <!-- Label toggles between "Edit Profile" and "Save Changes" -->
       <button class="settings-btn-edit" id="settingsActionBtn">Edit Profile</button>
     </div>
 
@@ -700,8 +720,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
 <script>
   const API_USER = 'http://127.0.0.1:5003';
+  const API_TOUR = 'http://127.0.0.1:5002';
 
-  // ── Grab DOM refs ─────────────────────────────────────────
+  // ── DOM refs ─────────────────────────────────────────────
   const settingsOverlay  = document.getElementById('settingsOverlay');
   const settingsBtn      = document.getElementById('settingsBtn');
   const settingsClose    = document.getElementById('settingsClose');
@@ -711,31 +732,42 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const fFirstName       = document.getElementById('s-firstname');
   const fLastName        = document.getElementById('s-lastname');
   const fEmail           = document.getElementById('s-email');
+  const fBilClass        = document.getElementById('s-bilclass');
   const fOldPw           = document.getElementById('s-old-password');
   const fNewPw           = document.getElementById('s-new-password');
   const fConfirmPw       = document.getElementById('s-confirm-password');
   const hintOldPw        = document.getElementById('hint-old-pw');
   const hintConfirmPw    = document.getElementById('hint-confirm-pw');
 
-  // All editable inputs (excluding password fields — handled separately)
-  const profileInputs    = [fFirstName, fLastName, fEmail];
+  const profileInputs    = [fFirstName, fLastName, fEmail, fBilClass];
   const passwordInputs   = [fOldPw, fNewPw, fConfirmPw];
   const allInputs        = [...profileInputs, ...passwordInputs];
 
-  // Track editing mode and original values
-  let isEditing   = false;
-  let originalData = {};         // snapshot when settings opens
-  let oldPwVerified = true;      // true = no error blocking save
-  let confirmPwMatch = true;     // true = no error blocking save
+  let isEditing      = false;
+  let originalData   = {};
+  let oldPwVerified  = true;
+  let confirmPwMatch = true;
 
-  // ── Settings open / close ─────────────────────────────────
-  async function openSettings() {
-    // Always reset to locked/read-only view when opening
+  // ── Settings open / close ────────────────────────────────
+  async function openSettings({ highlightClass = false } = {}) {
     setEditing(false);
     clearPasswordFields();
     await fetchAndFillUser();
     settingsOverlay.classList.add('open');
     document.body.style.overflow = 'hidden';
+
+    if (highlightClass) {
+      // Auto-edit mode + highlight billiard class field
+      setEditing(true);
+      const field = document.getElementById('field-bilclass');
+      field.classList.add('highlight');
+      setTimeout(() => field.classList.remove('highlight'), 3500);
+      // Scroll into view inside the modal
+      setTimeout(() => {
+        fBilClass.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        fBilClass.focus();
+      }, 200);
+    }
   }
 
   function closeSettings() {
@@ -745,12 +777,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     clearPasswordFields();
   }
 
-  settingsBtn.addEventListener('click', openSettings);
+  settingsBtn.addEventListener('click', () => openSettings());
   settingsClose.addEventListener('click', closeSettings);
   settingsCancel.addEventListener('click', closeSettings);
   settingsOverlay.addEventListener('click', e => { if (e.target === settingsOverlay) closeSettings(); });
 
-  // ── Fetch real user data from DB ──────────────────────────
+  // ── Fetch real user data from DB ─────────────────────────
   async function fetchAndFillUser() {
     const userId = localStorage.getItem('user_id');
     if (!userId) return;
@@ -763,26 +795,36 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       const parts  = (u.full_name || '').split(' ');
       const first  = parts[0] || '';
       const last   = parts.slice(1).join(' ') || '';
+      const cls    = (u.billiard_class || '').toUpperCase();
 
       fFirstName.value = first;
       fLastName.value  = last;
       fEmail.value     = u.email || '';
+      fBilClass.value  = cls;
 
-      // Snapshot for dirty-check
-      originalData = { first, last, email: u.email || '' };
+      // Keep localStorage in sync
+      if (cls) localStorage.setItem('user_billiard_class', cls);
+      else     localStorage.removeItem('user_billiard_class');
+
+      originalData = { first, last, email: u.email || '', billiard_class: cls };
 
     } catch (_) {
-      // Backend not reachable — fall back to localStorage name
       const name   = localStorage.getItem('user_name') || '';
       const parts  = name.split(' ');
       fFirstName.value = parts[0] || '';
       fLastName.value  = parts.slice(1).join(' ') || '';
       fEmail.value     = '';
-      originalData = { first: fFirstName.value, last: fLastName.value, email: '' };
+      fBilClass.value  = localStorage.getItem('user_billiard_class') || '';
+      originalData = {
+        first:  fFirstName.value,
+        last:   fLastName.value,
+        email:  '',
+        billiard_class: fBilClass.value
+      };
     }
   }
 
-  // ── Toggle locked ↔ edit mode ─────────────────────────────
+  // ── Toggle locked ↔ edit mode ────────────────────────────
   function setEditing(editing) {
     isEditing = editing;
     allInputs.forEach(input => { input.disabled = !editing; });
@@ -799,8 +841,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     confirmPwMatch = true;
   }
 
-  // ── Password live validation ──────────────────────────────
-  // Old password: verify against DB on blur
+  // ── Password live validation ─────────────────────────────
   fOldPw.addEventListener('blur', async () => {
     const val = fOldPw.value;
     if (!val) {
@@ -809,18 +850,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       oldPwVerified         = true;
       return;
     }
-    // Quick check: send to backend
     const userId = localStorage.getItem('user_id');
     try {
       const res  = await fetch(`${API_USER}/user/${userId}/password`, {
         method:  'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        // Send a dummy new_password — backend returns 401 if old is wrong
-        // We use a special sentinel new_password value the backend accepts
-        // Actually: we'll add a /verify-password route; for now we rely on
-        // the save attempt. So just do inline check at save time.
-        // Reset flag optimistically here; it's re-checked on save.
-        body: JSON.stringify({ old_password: val, new_password: '__CHECK_ONLY__' })
+        body:    JSON.stringify({ old_password: val, new_password: '__CHECK_ONLY__' })
       });
       const data = await res.json();
       if (!data.success && res.status === 401) {
@@ -828,19 +863,15 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         hintOldPw.className   = 'field-hint error';
         oldPwVerified         = false;
       } else {
-        // Either verified (200) or the sentinel was rejected for length (400)
-        // In both non-401 cases the old password itself was accepted
         hintOldPw.textContent = '✓ Password confirmed';
         hintOldPw.className   = 'field-hint ok';
         oldPwVerified         = true;
       }
     } catch (_) {
-      // Backend unreachable — let save handle it
       oldPwVerified = true;
     }
   });
 
-  // Confirm new password: match check on input
   fConfirmPw.addEventListener('input', () => {
     const newVal     = fNewPw.value;
     const confirmVal = fConfirmPw.value;
@@ -861,39 +892,30 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     }
   });
 
-  // ── Action button: Edit Profile → Save Changes ────────────
+  // ── Action button: Edit Profile → Save Changes ───────────
   actionBtn.addEventListener('click', async () => {
-    if (!isEditing) {
-      // Switch to edit mode
-      setEditing(true);
-      return;
-    }
+    if (!isEditing) { setEditing(true); return; }
 
-    // ── SAVE MODE ─────────────────────────────────────────
     const userId = localStorage.getItem('user_id');
 
-    const newFirst   = fFirstName.value.trim();
-    const newLast    = fLastName.value.trim();
-    const newEmail   = fEmail.value.trim();
-    const oldPw      = fOldPw.value;
-    const newPw      = fNewPw.value;
-    const confirmPw  = fConfirmPw.value;
+    const newFirst    = fFirstName.value.trim();
+    const newLast     = fLastName.value.trim();
+    const newEmail    = fEmail.value.trim();
+    const newBilClass = fBilClass.value;
+    const oldPw       = fOldPw.value;
+    const newPw       = fNewPw.value;
+    const confirmPw   = fConfirmPw.value;
 
-    // Check if anything actually changed
     const profileChanged =
-      newFirst !== originalData.first ||
-      newLast  !== originalData.last  ||
-      newEmail !== originalData.email;
+      newFirst    !== originalData.first ||
+      newLast     !== originalData.last  ||
+      newEmail    !== originalData.email ||
+      newBilClass !== (originalData.billiard_class || '');
 
     const passwordAttempted = oldPw || newPw || confirmPw;
 
-    // Nothing changed and no password attempt — silently close
-    if (!profileChanged && !passwordAttempted) {
-      closeSettings();
-      return;
-    }
+    if (!profileChanged && !passwordAttempted) { closeSettings(); return; }
 
-    // ── Validate password fields if attempted ─────────────
     if (passwordAttempted) {
       if (!oldPw) {
         hintOldPw.textContent = '✗ Please enter your current password';
@@ -901,11 +923,13 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         return;
       }
       if (!newPw) {
-        alert('Please enter a new password.');
+        hintOldPw.textContent = '✗ Please enter a new password';
+        hintOldPw.className   = 'field-hint error';
         return;
       }
       if (newPw.length < 8) {
-        alert('New password must be at least 8 characters.');
+        hintOldPw.textContent = '✗ New password must be at least 8 characters';
+        hintOldPw.className   = 'field-hint error';
         return;
       }
       if (!confirmPwMatch) {
@@ -926,40 +950,39 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     let profileOk  = true;
     let passwordOk = true;
 
-    // ── Save profile changes ──────────────────────────────
     if (profileChanged) {
       try {
         const res  = await fetch(`${API_USER}/user/${userId}/profile`, {
           method:  'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({
-            first_name: newFirst,
-            last_name:  newLast,
-            email:      newEmail
+            first_name:     newFirst,
+            last_name:      newLast,
+            email:          newEmail,
+            billiard_class: newBilClass
           })
         });
         const data = await res.json();
         if (data.success) {
-          // Update localStorage so navbar reflects new name instantly
           localStorage.setItem('user_name', data.full_name);
-          // Refresh greeting
+          if (newBilClass) localStorage.setItem('user_billiard_class', newBilClass);
+          else             localStorage.removeItem('user_billiard_class');
+
           const greetEl = document.getElementById('hub-greeting');
           if (greetEl) greetEl.textContent = data.full_name.split(' ')[0];
           const avEl = document.getElementById('hub-avatar');
           if (avEl) avEl.textContent = data.full_name.substring(0, 2).toUpperCase();
-          // Refresh navbar
           buildNavAccount();
         } else {
-          alert('Profile update failed: ' + data.message);
+          showQuickError('Profile update failed: ' + data.message);
           profileOk = false;
         }
       } catch (_) {
-        alert('Could not reach the server. Is UserInfo.py running on port 5003?');
+        showQuickError('Could not reach the server. Is UserInfo.py running on port 5003?');
         profileOk = false;
       }
     }
 
-    // ── Save password change ──────────────────────────────
     if (passwordAttempted && profileOk) {
       try {
         const res  = await fetch(`${API_USER}/user/${userId}/password`, {
@@ -974,12 +997,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             hintOldPw.className   = 'field-hint error';
             oldPwVerified         = false;
           } else {
-            alert('Password update failed: ' + data.message);
+            showQuickError('Password update failed: ' + data.message);
           }
           passwordOk = false;
         }
       } catch (_) {
-        alert('Could not reach the server. Is UserInfo.py running on port 5002?');
+        showQuickError('Could not reach the server.');
         passwordOk = false;
       }
     }
@@ -989,12 +1012,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     if (profileOk && passwordOk) {
       closeSettings();
     } else {
-      // Stay in edit mode so user can correct errors
       actionBtn.textContent = 'Save Changes';
     }
   });
 
-  // ── Build navbar account area (name only, no logout btn) ─
+  // Lightweight error toast (since we want to avoid raw alerts)
+  function showQuickError(msg) {
+    const existing = document.getElementById('quick-error');
+    if (existing) existing.remove();
+    const el = document.createElement('div');
+    el.id = 'quick-error';
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;padding:12px 22px;border-radius:10px;font-weight:600;font-size:0.9rem;font-family:Inter,sans-serif;z-index:5000;box-shadow:0 8px 20px rgba(0,0,0,0.2);';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  // ── Build navbar account ─────────────────────────────────
   function buildNavAccount() {
     const userId   = localStorage.getItem('user_id');
     const userName = localStorage.getItem('user_name');
@@ -1011,7 +1045,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     }
   }
 
-  // ── Logout confirm modal ──────────────────────────────────
+  // ── Logout confirm modal ─────────────────────────────────
   const logoutOverlay = document.getElementById('logoutOverlay');
   const logoutBtn     = document.getElementById('logoutBtn');
   const logoutCancel  = document.getElementById('logoutCancel');
@@ -1028,6 +1062,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     localStorage.removeItem('user_id');
     localStorage.removeItem('user_name');
     localStorage.removeItem('user_role');
+    localStorage.removeItem('user_billiard_class');
     window.location.href = 'index.html';
   });
 
@@ -1035,7 +1070,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     if (e.key === 'Escape') { closeSettings(); closeLogout(); }
   });
 
-  // ── Player hub auth + greeting ────────────────────────────
+  // ── Player hub auth + greeting ───────────────────────────
   (function () {
     const userId   = localStorage.getItem('user_id');
     const userName = localStorage.getItem('user_name');
@@ -1049,6 +1084,75 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     if (av) av.textContent = first.substring(0, 2).toUpperCase();
     buildNavAccount();
   })();
+
+  // ── Auto-open settings via ?open_settings=1 ──────────────
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('open_settings') === '1') {
+      // Clean URL so refresh doesn't re-trigger
+      history.replaceState({}, document.title, window.location.pathname);
+      setTimeout(() => openSettings({ highlightClass: true }), 300);
+    }
+  })();
+
+  // ── Load upcoming tournaments from DB ────────────────────
+  const MODE_ICON = {
+    '8-ball': '🎱', '9-ball': '🎱', '10-ball': '🎱',
+    'straight ball': '🎱', '15-ball rotation': '🎱', 'snooker': '⭐'
+  };
+
+  async function loadPlayerTournaments() {
+    const panel = document.getElementById('player-tournaments-panel');
+    if (!panel) return;
+
+    try {
+      const res  = await fetch(`${API_TOUR}/tournaments`);
+      const data = await res.json();
+
+      // Only show open + upcoming tournaments, limit to first 3
+      const upcoming = (data.tournaments || [])
+        .filter(t => t.tournament_status === 'open')
+        .slice(0, 3);
+
+      if (!upcoming.length) {
+        panel.innerHTML = `
+          <div class="empty-tournaments-mini">
+            <div class="empty-tournaments-mini-icon">🏆</div>
+            No upcoming tournaments right now.
+          </div>`;
+        return;
+      }
+
+      panel.innerHTML = upcoming.map(t => {
+        const date = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+        const mode = t.game_mode.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        const icon = MODE_ICON[t.game_mode] || '🏆';
+        return `
+          <div class="tournament-row">
+            <div class="tournament-info">
+              <span class="tournament-icon">${icon}</span>
+              <div>
+                <div class="tournament-name">${t.tournament_name}</div>
+                <div class="tournament-date">${date} · ${mode} · ${t.hall_name}</div>
+              </div>
+            </div>
+            <div class="tournament-prize">
+              <div class="tournament-prize-label">Prize Pool</div>
+              <div class="tournament-prize-amount">₱${Number(t.prize_amount).toLocaleString()}</div>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (_) {
+      panel.innerHTML = `
+        <div class="empty-tournaments-mini">
+          <div class="empty-tournaments-mini-icon">🔌</div>
+          Could not load tournaments — is tournaments.py running?
+        </div>`;
+    }
+  }
+
+  loadPlayerTournaments();
 </script>
+    <script src="navbar.js"></script>
 </body>
 </html>

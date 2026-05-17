@@ -17,8 +17,6 @@ def get_db():
 
 # ════════════════════════════════════════════════════════════
 #  GET /user/<user_id>
-#  Returns the user's public profile info to pre-fill the
-#  settings modal. Never returns the password hash.
 # ════════════════════════════════════════════════════════════
 @app.route("/user/<int:user_id>", methods=["GET"])
 def get_user(user_id):
@@ -52,9 +50,7 @@ def get_user(user_id):
 
 # ════════════════════════════════════════════════════════════
 #  PATCH /user/<user_id>/profile
-#  Updates name and/or email.
-#  Payload (JSON) — all fields optional:
-#    first_name, last_name, email
+#  Updates name, email, and/or billiard_class.
 # ════════════════════════════════════════════════════════════
 @app.route("/user/<int:user_id>/profile", methods=["PATCH"])
 def update_profile(user_id):
@@ -63,6 +59,8 @@ def update_profile(user_id):
     first_name = (data.get("first_name") or "").strip()
     last_name  = (data.get("last_name")  or "").strip()
     email      = (data.get("email")      or "").strip()
+    has_class  = "billiard_class" in data
+    bil_class  = (data.get("billiard_class") or "").strip().upper() if has_class else None
 
     updates = {}
     if first_name or last_name:
@@ -87,6 +85,15 @@ def update_profile(user_id):
     if email:
         updates["email"] = email
 
+    if has_class:
+        if bil_class in ("", None):
+            updates["billiard_class"] = None
+        elif bil_class in ("A", "B", "C", "D", "E"):
+            updates["billiard_class"] = bil_class
+        else:
+            return jsonify({"success": False,
+                            "message": "billiard_class must be A, B, C, D, or E"}), 400
+
     if not updates:
         return jsonify({"success": True, "message": "Nothing to update"})
 
@@ -101,13 +108,17 @@ def update_profile(user_id):
         )
         db.commit()
 
-        cursor.execute("SELECT full_name, email FROM users WHERE user_id = %s", (user_id,))
+        cursor.execute(
+            "SELECT full_name, email, billiard_class FROM users WHERE user_id = %s",
+            (user_id,)
+        )
         row = cursor.fetchone()
         return jsonify({
-            "success":   True,
-            "message":   "Profile updated ✅",
-            "full_name": row[0],
-            "email":     row[1]
+            "success":        True,
+            "message":        "Profile updated ✅",
+            "full_name":      row[0],
+            "email":          row[1],
+            "billiard_class": row[2]
         })
 
     except mysql.connector.IntegrityError:
@@ -124,10 +135,6 @@ def update_profile(user_id):
 
 # ════════════════════════════════════════════════════════════
 #  PATCH /user/<user_id>/password
-#  Changes the user's password after verifying the old one.
-#  Payload (JSON):
-#    old_password      — must match current hash in DB
-#    new_password      — the replacement password
 # ════════════════════════════════════════════════════════════
 @app.route("/user/<int:user_id>/password", methods=["PATCH"])
 def update_password(user_id):
@@ -176,8 +183,6 @@ def update_password(user_id):
 
 # ════════════════════════════════════════════════════════════
 #  GET /hall/<owner_id>
-#  Returns the hall info owned by this user to pre-fill the
-#  Hall Settings modal in ownerhub.html.
 # ════════════════════════════════════════════════════════════
 @app.route("/hall/<int:owner_id>", methods=["GET"])
 def get_hall(owner_id):
@@ -198,7 +203,6 @@ def get_hall(owner_id):
         if not hall:
             return jsonify({"success": False, "message": "No hall found for this owner"}), 404
 
-        # Serialise dates and coerce NULL → "" so frontend never sees null
         str_fields = ["hall_name", "street_address", "city", "province",
                       "postal_code", "contact_number"]
         for k, v in hall.items():
@@ -216,11 +220,7 @@ def get_hall(owner_id):
 
 
 # ════════════════════════════════════════════════════════════
-#  PATCH /hall/<hall_id>
-#  Updates hall information.
-#  Payload (JSON) — all fields optional:
-#    hall_name, street_address, city, province,
-#    postal_code, contact_number
+#  PATCH /hall/<hall_id>/info
 # ════════════════════════════════════════════════════════════
 @app.route("/hall/<int:hall_id>/info", methods=["PATCH"])
 def update_hall(hall_id):
@@ -230,7 +230,6 @@ def update_hall(hall_id):
                "postal_code", "contact_number"]
     updates = {}
     for field in allowed:
-        # Include the field as long as it was explicitly sent in the payload
         if field in data:
             val = data[field]
             updates[field] = val.strip() if isinstance(val, str) else (val if val is not None else "")
@@ -249,7 +248,6 @@ def update_hall(hall_id):
         )
         db.commit()
 
-        # Return updated hall so frontend can refresh display
         cursor2 = db.cursor(dictionary=True)
         cursor2.execute(
             "SELECT hall_id, hall_name, street_address, city, province FROM billiard_hall WHERE hall_id = %s",
