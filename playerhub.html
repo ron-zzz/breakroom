@@ -17,33 +17,32 @@ body {
     font-family: 'Inter', sans-serif;
     background: #f4f6fb;
     color: #1f2a44;
-  }
+}
+h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
-  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
-
-  .page-body {
+.page-body {
     max-width: 1200px;
     margin: 0 auto;
     padding: 48px 55px 80px;
     display: flex;
     flex-direction: column;
     gap: 32px;
-  }
+}
 
-  /* ── Settings Overlay ── */
-  .settings-overlay {
+/* ── Settings Overlay ── */
+.settings-overlay {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 999;
-    background: rgba(15, 22, 40, 0.55);
+    background: rgba(15,22,40,0.55);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     align-items: center;
     justify-content: center;
-  }
-  .settings-overlay.open { display: flex; }
-  .settings-modal {
+}
+.settings-overlay.open { display: flex; }
+.settings-modal {
     background: #fff;
     border-radius: 20px;
     width: 100%;
@@ -54,24 +53,23 @@ body {
     padding: 36px 36px 32px;
     position: relative;
     font-family: 'Inter', sans-serif;
-  }
-  .settings-modal-header {
+}
+.settings-modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 28px;
-  }
-  .settings-modal-header h2 {
+}
+.settings-modal-header h2 {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 1.35rem;
     color: #1f2a44;
-  }
-  .settings-close {
+}
+.settings-close {
     background: #f4f6fb;
     border: none;
     border-radius: 50%;
-    width: 36px;
-    height: 36px;
+    width: 36px; height: 36px;
     font-size: 1.1rem;
     cursor: pointer;
     color: #4a5568;
@@ -79,29 +77,29 @@ body {
     align-items: center;
     justify-content: center;
     transition: background 0.15s;
-  }
-  .settings-close:hover { background: #e8eaf2; }
-  .settings-section-title {
+}
+.settings-close:hover { background: #e8eaf2; }
+
+.settings-section-title {
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #8a94a6;
     margin: 24px 0 12px;
-  }
-  .settings-field {
+}
+.settings-field {
     display: flex;
     flex-direction: column;
     gap: 6px;
     margin-bottom: 16px;
-  }
-  .settings-field label {
+}
+.settings-field label {
     font-size: 0.83rem;
     font-weight: 600;
     color: #1f2a44;
-  }
-  .settings-field input,
-  .settings-field select {
+}
+.settings-field input {
     border: 1.5px solid #e2e8f0;
     border-radius: 10px;
     padding: 10px 14px;
@@ -110,35 +108,56 @@ body {
     color: #1f2a44;
     background: #f8fafc;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, background 0.15s;
     width: 100%;
-  }
-  .settings-field input:focus,
-  .settings-field select:focus { border-color: #1f2a44; background: #fff; }
-  .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .settings-toggle-row {
+}
+/* Locked state — fields not editable */
+.settings-field input:disabled {
+    background: #f0f3f8;
+    color: #6b7a99;
+    cursor: default;
+    border-color: #e2e8f0;
+}
+.settings-field input:not(:disabled):focus {
+    border-color: #1f2a44;
+    background: #fff;
+}
+/* Inline validation hint under a field */
+.field-hint {
+    font-size: 0.78rem;
+    min-height: 18px;
+    display: block;
+    margin-top: 2px;
+}
+.field-hint.error { color: #c0392b; }
+.field-hint.ok    { color: #27ae60; }
+
+.settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.settings-toggle-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 12px 0;
     border-bottom: 1px solid #f0f2f7;
-  }
-  .settings-toggle-row:last-of-type { border-bottom: none; }
-  .settings-toggle-info { display: flex; flex-direction: column; gap: 2px; }
-  .settings-toggle-info span { font-size: 0.9rem; font-weight: 500; color: #1f2a44; }
-  .settings-toggle-info small { font-size: 0.78rem; color: #8a94a6; }
-  .toggle { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
-  .toggle input { opacity: 0; width: 0; height: 0; }
-  .toggle-track {
+}
+.settings-toggle-row:last-of-type { border-bottom: none; }
+.settings-toggle-info { display: flex; flex-direction: column; gap: 2px; }
+.settings-toggle-info span { font-size: 0.9rem; font-weight: 500; color: #1f2a44; }
+.settings-toggle-info small { font-size: 0.78rem; color: #8a94a6; }
+
+.toggle { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
     position: absolute;
     inset: 0;
     background: #d1d9e6;
     border-radius: 99px;
     cursor: pointer;
     transition: background 0.2s;
-  }
-  .toggle input:checked + .toggle-track { background: #1f2a44; }
-  .toggle-track::after {
+}
+.toggle input:checked + .toggle-track { background: #1f2a44; }
+.toggle-track::after {
     content: '';
     position: absolute;
     left: 3px; top: 3px;
@@ -147,10 +166,11 @@ body {
     background: #fff;
     transition: transform 0.2s;
     box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-  }
-  .toggle input:checked + .toggle-track::after { transform: translateX(18px); }
-  .settings-actions { display: flex; gap: 12px; margin-top: 28px; }
-  .settings-btn-save {
+}
+.toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+
+.settings-actions { display: flex; gap: 12px; margin-top: 28px; }
+.settings-btn-edit {
     flex: 1;
     background: #1f2a44;
     color: #fff;
@@ -162,9 +182,10 @@ body {
     font-family: 'Inter', sans-serif;
     cursor: pointer;
     transition: background 0.15s;
-  }
-  .settings-btn-save:hover { background: #2d3f68; }
-  .settings-btn-cancel {
+}
+.settings-btn-edit:hover:not(:disabled) { background: #2d3f68; }
+.settings-btn-edit:disabled { background: #94a3b8; cursor: not-allowed; }
+.settings-btn-cancel {
     flex: 1;
     background: #f4f6fb;
     color: #4a5568;
@@ -176,8 +197,81 @@ body {
     font-family: 'Inter', sans-serif;
     cursor: pointer;
     transition: background 0.15s;
-  }
-  .settings-btn-cancel:hover { background: #e8eaf2; }
+}
+.settings-btn-cancel:hover { background: #e8eaf2; }
+
+/* ── Logout Confirm Modal ── */
+.logout-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(15,22,40,0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+}
+.logout-overlay.open { display: flex; }
+.logout-modal {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 380px;
+    padding: 36px 32px 28px;
+    box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+    text-align: center;
+}
+.logout-icon { font-size: 2.4rem; margin-bottom: 16px; }
+.logout-modal h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2rem;
+    color: #1f2a44;
+    margin-bottom: 8px;
+}
+.logout-modal p {
+    font-size: 0.88rem;
+    color: #6b7a99;
+    margin-bottom: 28px;
+    line-height: 1.6;
+}
+.logout-actions { display: flex; gap: 12px; }
+.logout-btn-cancel {
+    flex: 1;
+    background: #f4f6fb;
+    color: #4a5568;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.logout-btn-cancel:hover { background: #e8eaf2; }
+.logout-btn-confirm {
+    flex: 1;
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.logout-btn-confirm:hover { background: #a93226; }
+</style>
+
+<style>
+    .nav-user-name {
+        font-size: 0.9rem; font-weight: 600; color: #fff;
+        margin-right: 8px; white-space: nowrap;
+    }
+    #nav-account { display: flex; align-items: center; }
 </style>
 </head>
 
@@ -185,54 +279,51 @@ body {
 
 <!-- ═══ NAV ═══ -->
 <nav class="navbar">
-    <div class="navcontent">
-        <div class="logo">
-            <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
-        </div>
-        <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li class="dropdown">
-                <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="tables.html">Tables</a></li>
-                        <li><a href="tournaments.html">Tournaments</a></li>
-                    </ul>
-            </li>
-            <li class="dropdown">
-                <a href="shop_pages/shop.html">Shop ▾</a>
-                <ul class="dropdown-menu">
-                    <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
-                    <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
-                    <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
-                    <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
-                    <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
-                    <li><a href="shop_pages/shop_other.html">Other</a></li>
-                </ul>
-            </li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
-            <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
-        </ul>
-    </div>
-    <div class="navline">
-        <hr class="nav_divider" />
-    </div>
+  <div class="navcontent">
+      <div class="logo">
+          <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+      </div>
+      <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li class="dropdown">
+              <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+              <ul class="dropdown-menu">
+                  <li><a href="tables.html">Tables</a></li>
+                  <li><a href="tournaments.html">Tournaments</a></li>
+              </ul>
+          </li>
+          <li class="dropdown">
+              <a href="shop.html">Shop ▾</a>
+              <ul class="dropdown-menu">
+                  <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                  <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                  <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                  <li><a href="shop_pages/shop_billiard-tables.html">Billiard Tables</a></li>
+                  <li><a href="shop_pages/shop_cue-cases.html">Cue Cases</a></li>
+              </ul>
+          </li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li class="account-item" id="nav-account"></li>
+      </ul>
+  </div>
+  <div class="navline"><hr class="nav_divider" /></div>
 </nav>
 
 <!-- ═══ HUB HEADER ═══ -->
 <header class="hub-header">
   <div class="hub-header-inner">
     <div class="hub-profile">
-      <div class="hub-avatar">JD</div>
+      <div class="hub-avatar" id="hub-avatar">👤</div>
       <div>
         <span class="player-hub-badge">🎱 Player Hub</span>
-        <h1>Welcome back, Juan.</h1>
+        <h1>Welcome back, <span id="hub-greeting">Player</span>.</h1>
         <p>Member since 2024 &nbsp;·&nbsp; Manila, PH</p>
       </div>
     </div>
     <div class="hub-actions">
-      <button class="btn player-btn-outline">⚙ Settings</button>
-      <button class="btn player-btn-primary">↪ Sign Out</button>
+      <button class="btn player-btn-outline" id="settingsBtn">⚙ Settings</button>
+      <button class="btn player-btn-primary" id="logoutBtn">↪ Log Out</button>
     </div>
   </div>
 </header>
@@ -314,9 +405,7 @@ body {
             <div class="booking-table">Table 3 — 9-Ball</div>
           </div>
         </div>
-        <div class="booking-time">
-          Today, 4:00 PM <span class="muted">– 6:00 PM</span>
-        </div>
+        <div class="booking-time">Today, 4:00 PM <span class="muted">– 6:00 PM</span></div>
         <div class="booking-meta">
           <span class="pill pill-confirmed">Confirmed</span>
           <button class="btn-mini">View</button>
@@ -330,9 +419,7 @@ body {
             <div class="booking-table">Table 7 — 8-Ball</div>
           </div>
         </div>
-        <div class="booking-time">
-          May 10, 7:00 PM <span class="muted">– 9:00 PM</span>
-        </div>
+        <div class="booking-time">May 10, 7:00 PM <span class="muted">– 9:00 PM</span></div>
         <div class="booking-meta">
           <span class="pill pill-confirmed">Confirmed</span>
           <button class="btn-mini">View</button>
@@ -346,9 +433,7 @@ body {
             <div class="booking-table">Tournament Entry</div>
           </div>
         </div>
-        <div class="booking-time">
-          May 18, 10:00 AM <span class="muted">– All day</span>
-        </div>
+        <div class="booking-time">May 18, 10:00 AM <span class="muted">– All day</span></div>
         <div class="booking-meta">
           <span class="pill pill-pending">Pending</span>
           <button class="btn-mini">View</button>
@@ -357,10 +442,8 @@ body {
     </div>
   </div>
 
-  <!-- SPLIT: Tournaments + Performance -->
+  <!-- SPLIT -->
   <div class="split">
-
-    <!-- Upcoming Tournaments -->
     <div class="section-block">
       <div class="section-head">
         <div>
@@ -412,7 +495,6 @@ body {
       </div>
     </div>
 
-    <!-- This Month Panel -->
     <div class="section-block">
       <div class="section-head">
         <div>
@@ -436,7 +518,6 @@ body {
         <button class="btn-block">Full History →</button>
       </div>
     </div>
-
   </div>
 
   <!-- RECENT ORDERS -->
@@ -450,10 +531,7 @@ body {
     </div>
     <div class="orders-card">
       <div class="orders-head">
-        <span>Order</span>
-        <span>Item</span>
-        <span>Date</span>
-        <span>Total</span>
+        <span>Order</span><span>Item</span><span>Date</span><span>Total</span>
       </div>
       <div class="order-row">
         <div class="order-id">#BR-4821</div>
@@ -494,42 +572,31 @@ body {
     </div>
   </div>
 
-  
-
 </main>
+
 <footer class="footer">
     <div class="footer_content">
         <div class="footer_section">
             <h3>BreakRoom</h3>
-            <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
+            <p>Your one-stop platform for billiards booking,<br>shopping, and tournaments.</p>
             <div class="footer_social">
-                <a href="#" class="social_link" title="Facebook">
-                    <img src="index_assets/facebook-icon.png" alt="Facebook">
-                </a>
-                <a href="#" class="social_link" title="Instagram">
-                    <img src="index_assets/instagram-icon.png" alt="Instagram">
-                </a>
-                <a href="#" class="social_link" title="Twitter">
-                    <img src="index_assets/twitter-icon.png" alt="Twitter">
-                </a>
+                <a href="#" class="social_link" title="Facebook"><img src="index_assets/facebook-icon.png" alt="Facebook"></a>
+                <a href="#" class="social_link" title="Instagram"><img src="index_assets/instagram-icon.png" alt="Instagram"></a>
+                <a href="#" class="social_link" title="Twitter"><img src="index_assets/twitter-icon.png" alt="Twitter"></a>
             </div>
         </div>
         <div class="footer_section">
             <h4>Quick Links</h4>
             <ul>
-                <li><a href="#">Home</a></li>
-                <li><a href="#">Booking</a></li>
-                <li><a href="#">Shop</a></li>
-                <li><a href="#">Tournaments</a></li>
+                <li><a href="#">Home</a></li><li><a href="#">Booking</a></li>
+                <li><a href="#">Shop</a></li><li><a href="#">Tournaments</a></li>
             </ul>
         </div>
         <div class="footer_section">
             <h4>Support</h4>
             <ul>
-                <li><a href="#">About Us</a></li>
-                <li><a href="#">Contact</a></li>
-                <li><a href="#">FAQ</a></li>
-                <li><a href="#">Terms & Conditions</a></li>
+                <li><a href="#">About Us</a></li><li><a href="#">Contact</a></li>
+                <li><a href="#">FAQ</a></li><li><a href="#">Terms & Conditions</a></li>
             </ul>
         </div>
         <div class="footer_section">
@@ -539,9 +606,7 @@ body {
             <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
         </div>
     </div>
-    <div class="footer_bottom">
-        <p>&copy; 2026 BreakRoom. All rights reserved.</p>
-    </div>
+    <div class="footer_bottom"><p>&copy; 2026 BreakRoom. All rights reserved.</p></div>
 </footer>
 
 <!-- ═══ SETTINGS OVERLAY ═══ -->
@@ -558,35 +623,33 @@ body {
     <div class="settings-row">
       <div class="settings-field">
         <label for="s-firstname">First Name</label>
-        <input type="text" id="s-firstname" value="Juan">
+        <input type="text" id="s-firstname" disabled>
       </div>
       <div class="settings-field">
         <label for="s-lastname">Last Name</label>
-        <input type="text" id="s-lastname" value="Dela Cruz">
+        <input type="text" id="s-lastname" disabled>
       </div>
     </div>
     <div class="settings-field">
-      <label for="s-username">Username</label>
-      <input type="text" id="s-username" value="juandc">
-    </div>
-    <div class="settings-field">
-      <label for="s-location">Location</label>
-      <input type="text" id="s-location" value="Manila, PH">
+      <label for="s-email">Email Address</label>
+      <input type="email" id="s-email" disabled>
     </div>
 
-    <!-- Account -->
-    <p class="settings-section-title">Account</p>
+    <!-- Password (collapsed until editing) -->
+    <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
     <div class="settings-field">
-      <label for="s-email">Email Address</label>
-      <input type="email" id="s-email" value="juan@example.com">
+      <label for="s-old-password">Old Password</label>
+      <input type="password" id="s-old-password" placeholder="Enter current password" disabled>
+      <span class="field-hint" id="hint-old-pw"></span>
     </div>
     <div class="settings-field">
-      <label for="s-phone">Phone Number</label>
-      <input type="tel" id="s-phone" value="+63 917 000 0000">
+      <label for="s-new-password">New Password</label>
+      <input type="password" id="s-new-password" placeholder="Min. 8 characters" disabled>
     </div>
     <div class="settings-field">
-      <label for="s-password">Password</label>
-      <input type="password" id="s-password" placeholder="Enter new password">
+      <label for="s-confirm-password">Confirm New Password</label>
+      <input type="password" id="s-confirm-password" placeholder="Re-enter new password" disabled>
+      <span class="field-hint" id="hint-confirm-pw"></span>
     </div>
 
     <!-- Notifications -->
@@ -596,65 +659,396 @@ body {
         <span>Booking Reminders</span>
         <small>Get reminded before your table reservation</small>
       </div>
-      <label class="toggle">
-        <input type="checkbox" checked>
-        <span class="toggle-track"></span>
-      </label>
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
     </div>
     <div class="settings-toggle-row">
       <div class="settings-toggle-info">
         <span>Tournament Alerts</span>
         <small>Updates on upcoming and joined tournaments</small>
       </div>
-      <label class="toggle">
-        <input type="checkbox" checked>
-        <span class="toggle-track"></span>
-      </label>
+      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
     </div>
     <div class="settings-toggle-row">
       <div class="settings-toggle-info">
         <span>Promotions & Offers</span>
         <small>Shop deals and member-exclusive discounts</small>
       </div>
-      <label class="toggle">
-        <input type="checkbox">
-        <span class="toggle-track"></span>
-      </label>
+      <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
     </div>
 
     <div class="settings-actions">
       <button class="settings-btn-cancel" id="settingsCancel">Cancel</button>
-      <button class="settings-btn-save">Save Changes</button>
+      <!-- Label toggles between "Edit Profile" and "Save Changes" -->
+      <button class="settings-btn-edit" id="settingsActionBtn">Edit Profile</button>
     </div>
 
   </div>
 </div>
 
-<script>
-  const overlay = document.getElementById('settingsOverlay');
-  const settingsBtn = document.querySelector('.hub-actions .btn-outline');
-  const closeBtn = document.getElementById('settingsClose');
-  const cancelBtn = document.getElementById('settingsCancel');
+<!-- ═══ LOGOUT CONFIRM MODAL ═══ -->
+<div class="logout-overlay" id="logoutOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true" aria-label="Confirm Log Out">
+    <div class="logout-icon">👋</div>
+    <h3>Log out of BreakRoom?</h3>
+    <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="logoutCancel">Stay</button>
+      <button class="logout-btn-confirm" id="logoutConfirm">Log Out</button>
+    </div>
+  </div>
+</div>
 
-  function openSettings() {
-    overlay.classList.add('open');
+<script>
+  const API_USER = 'http://127.0.0.1:5003';
+
+  // ── Grab DOM refs ─────────────────────────────────────────
+  const settingsOverlay  = document.getElementById('settingsOverlay');
+  const settingsBtn      = document.getElementById('settingsBtn');
+  const settingsClose    = document.getElementById('settingsClose');
+  const settingsCancel   = document.getElementById('settingsCancel');
+  const actionBtn        = document.getElementById('settingsActionBtn');
+
+  const fFirstName       = document.getElementById('s-firstname');
+  const fLastName        = document.getElementById('s-lastname');
+  const fEmail           = document.getElementById('s-email');
+  const fOldPw           = document.getElementById('s-old-password');
+  const fNewPw           = document.getElementById('s-new-password');
+  const fConfirmPw       = document.getElementById('s-confirm-password');
+  const hintOldPw        = document.getElementById('hint-old-pw');
+  const hintConfirmPw    = document.getElementById('hint-confirm-pw');
+
+  // All editable inputs (excluding password fields — handled separately)
+  const profileInputs    = [fFirstName, fLastName, fEmail];
+  const passwordInputs   = [fOldPw, fNewPw, fConfirmPw];
+  const allInputs        = [...profileInputs, ...passwordInputs];
+
+  // Track editing mode and original values
+  let isEditing   = false;
+  let originalData = {};         // snapshot when settings opens
+  let oldPwVerified = true;      // true = no error blocking save
+  let confirmPwMatch = true;     // true = no error blocking save
+
+  // ── Settings open / close ─────────────────────────────────
+  async function openSettings() {
+    // Always reset to locked/read-only view when opening
+    setEditing(false);
+    clearPasswordFields();
+    await fetchAndFillUser();
+    settingsOverlay.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
+
   function closeSettings() {
-    overlay.classList.remove('open');
+    settingsOverlay.classList.remove('open');
     document.body.style.overflow = '';
+    setEditing(false);
+    clearPasswordFields();
   }
 
   settingsBtn.addEventListener('click', openSettings);
-  closeBtn.addEventListener('click', closeSettings);
-  cancelBtn.addEventListener('click', closeSettings);
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeSettings();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSettings();
-  });
-</script>
+  settingsClose.addEventListener('click', closeSettings);
+  settingsCancel.addEventListener('click', closeSettings);
+  settingsOverlay.addEventListener('click', e => { if (e.target === settingsOverlay) closeSettings(); });
 
+  // ── Fetch real user data from DB ──────────────────────────
+  async function fetchAndFillUser() {
+    const userId = localStorage.getItem('user_id');
+    if (!userId) return;
+    try {
+      const res  = await fetch(`${API_USER}/user/${userId}`);
+      const data = await res.json();
+      if (!data.success) return;
+
+      const u      = data.user;
+      const parts  = (u.full_name || '').split(' ');
+      const first  = parts[0] || '';
+      const last   = parts.slice(1).join(' ') || '';
+
+      fFirstName.value = first;
+      fLastName.value  = last;
+      fEmail.value     = u.email || '';
+
+      // Snapshot for dirty-check
+      originalData = { first, last, email: u.email || '' };
+
+    } catch (_) {
+      // Backend not reachable — fall back to localStorage name
+      const name   = localStorage.getItem('user_name') || '';
+      const parts  = name.split(' ');
+      fFirstName.value = parts[0] || '';
+      fLastName.value  = parts.slice(1).join(' ') || '';
+      fEmail.value     = '';
+      originalData = { first: fFirstName.value, last: fLastName.value, email: '' };
+    }
+  }
+
+  // ── Toggle locked ↔ edit mode ─────────────────────────────
+  function setEditing(editing) {
+    isEditing = editing;
+    allInputs.forEach(input => { input.disabled = !editing; });
+    actionBtn.textContent = editing ? 'Save Changes' : 'Edit Profile';
+  }
+
+  function clearPasswordFields() {
+    [fOldPw, fNewPw, fConfirmPw].forEach(f => { f.value = ''; });
+    hintOldPw.textContent    = '';
+    hintOldPw.className      = 'field-hint';
+    hintConfirmPw.textContent = '';
+    hintConfirmPw.className  = 'field-hint';
+    oldPwVerified  = true;
+    confirmPwMatch = true;
+  }
+
+  // ── Password live validation ──────────────────────────────
+  // Old password: verify against DB on blur
+  fOldPw.addEventListener('blur', async () => {
+    const val = fOldPw.value;
+    if (!val) {
+      hintOldPw.textContent = '';
+      hintOldPw.className   = 'field-hint';
+      oldPwVerified         = true;
+      return;
+    }
+    // Quick check: send to backend
+    const userId = localStorage.getItem('user_id');
+    try {
+      const res  = await fetch(`${API_USER}/user/${userId}/password`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        // Send a dummy new_password — backend returns 401 if old is wrong
+        // We use a special sentinel new_password value the backend accepts
+        // Actually: we'll add a /verify-password route; for now we rely on
+        // the save attempt. So just do inline check at save time.
+        // Reset flag optimistically here; it's re-checked on save.
+        body: JSON.stringify({ old_password: val, new_password: '__CHECK_ONLY__' })
+      });
+      const data = await res.json();
+      if (!data.success && res.status === 401) {
+        hintOldPw.textContent = '✗ Incorrect password';
+        hintOldPw.className   = 'field-hint error';
+        oldPwVerified         = false;
+      } else {
+        // Either verified (200) or the sentinel was rejected for length (400)
+        // In both non-401 cases the old password itself was accepted
+        hintOldPw.textContent = '✓ Password confirmed';
+        hintOldPw.className   = 'field-hint ok';
+        oldPwVerified         = true;
+      }
+    } catch (_) {
+      // Backend unreachable — let save handle it
+      oldPwVerified = true;
+    }
+  });
+
+  // Confirm new password: match check on input
+  fConfirmPw.addEventListener('input', () => {
+    const newVal     = fNewPw.value;
+    const confirmVal = fConfirmPw.value;
+    if (!confirmVal) {
+      hintConfirmPw.textContent = '';
+      hintConfirmPw.className   = 'field-hint';
+      confirmPwMatch            = true;
+      return;
+    }
+    if (confirmVal !== newVal) {
+      hintConfirmPw.textContent = '✗ Passwords do not match';
+      hintConfirmPw.className   = 'field-hint error';
+      confirmPwMatch            = false;
+    } else {
+      hintConfirmPw.textContent = '✓ Passwords match';
+      hintConfirmPw.className   = 'field-hint ok';
+      confirmPwMatch            = true;
+    }
+  });
+
+  // ── Action button: Edit Profile → Save Changes ────────────
+  actionBtn.addEventListener('click', async () => {
+    if (!isEditing) {
+      // Switch to edit mode
+      setEditing(true);
+      return;
+    }
+
+    // ── SAVE MODE ─────────────────────────────────────────
+    const userId = localStorage.getItem('user_id');
+
+    const newFirst   = fFirstName.value.trim();
+    const newLast    = fLastName.value.trim();
+    const newEmail   = fEmail.value.trim();
+    const oldPw      = fOldPw.value;
+    const newPw      = fNewPw.value;
+    const confirmPw  = fConfirmPw.value;
+
+    // Check if anything actually changed
+    const profileChanged =
+      newFirst !== originalData.first ||
+      newLast  !== originalData.last  ||
+      newEmail !== originalData.email;
+
+    const passwordAttempted = oldPw || newPw || confirmPw;
+
+    // Nothing changed and no password attempt — silently close
+    if (!profileChanged && !passwordAttempted) {
+      closeSettings();
+      return;
+    }
+
+    // ── Validate password fields if attempted ─────────────
+    if (passwordAttempted) {
+      if (!oldPw) {
+        hintOldPw.textContent = '✗ Please enter your current password';
+        hintOldPw.className   = 'field-hint error';
+        return;
+      }
+      if (!newPw) {
+        alert('Please enter a new password.');
+        return;
+      }
+      if (newPw.length < 8) {
+        alert('New password must be at least 8 characters.');
+        return;
+      }
+      if (!confirmPwMatch) {
+        hintConfirmPw.textContent = '✗ Passwords do not match';
+        hintConfirmPw.className   = 'field-hint error';
+        return;
+      }
+      if (!oldPwVerified) {
+        hintOldPw.textContent = '✗ Incorrect password — please check and try again';
+        hintOldPw.className   = 'field-hint error';
+        return;
+      }
+    }
+
+    actionBtn.disabled    = true;
+    actionBtn.textContent = 'Saving…';
+
+    let profileOk  = true;
+    let passwordOk = true;
+
+    // ── Save profile changes ──────────────────────────────
+    if (profileChanged) {
+      try {
+        const res  = await fetch(`${API_USER}/user/${userId}/profile`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({
+            first_name: newFirst,
+            last_name:  newLast,
+            email:      newEmail
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          // Update localStorage so navbar reflects new name instantly
+          localStorage.setItem('user_name', data.full_name);
+          // Refresh greeting
+          const greetEl = document.getElementById('hub-greeting');
+          if (greetEl) greetEl.textContent = data.full_name.split(' ')[0];
+          const avEl = document.getElementById('hub-avatar');
+          if (avEl) avEl.textContent = data.full_name.substring(0, 2).toUpperCase();
+          // Refresh navbar
+          buildNavAccount();
+        } else {
+          alert('Profile update failed: ' + data.message);
+          profileOk = false;
+        }
+      } catch (_) {
+        alert('Could not reach the server. Is UserInfo.py running on port 5003?');
+        profileOk = false;
+      }
+    }
+
+    // ── Save password change ──────────────────────────────
+    if (passwordAttempted && profileOk) {
+      try {
+        const res  = await fetch(`${API_USER}/user/${userId}/password`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ old_password: oldPw, new_password: newPw })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          if (res.status === 401) {
+            hintOldPw.textContent = '✗ Incorrect old password';
+            hintOldPw.className   = 'field-hint error';
+            oldPwVerified         = false;
+          } else {
+            alert('Password update failed: ' + data.message);
+          }
+          passwordOk = false;
+        }
+      } catch (_) {
+        alert('Could not reach the server. Is UserInfo.py running on port 5002?');
+        passwordOk = false;
+      }
+    }
+
+    actionBtn.disabled = false;
+
+    if (profileOk && passwordOk) {
+      closeSettings();
+    } else {
+      // Stay in edit mode so user can correct errors
+      actionBtn.textContent = 'Save Changes';
+    }
+  });
+
+  // ── Build navbar account area (name only, no logout btn) ─
+  function buildNavAccount() {
+    const userId   = localStorage.getItem('user_id');
+    const userName = localStorage.getItem('user_name');
+    const navItem  = document.getElementById('nav-account');
+    if (!navItem) return;
+    if (userId && userName) {
+      const role    = localStorage.getItem('user_role');
+      const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
+      navItem.innerHTML =
+        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>';
+    } else {
+      navItem.innerHTML =
+        '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+    }
+  }
+
+  // ── Logout confirm modal ──────────────────────────────────
+  const logoutOverlay = document.getElementById('logoutOverlay');
+  const logoutBtn     = document.getElementById('logoutBtn');
+  const logoutCancel  = document.getElementById('logoutCancel');
+  const logoutConfirm = document.getElementById('logoutConfirm');
+
+  function openLogout()  { logoutOverlay.classList.add('open');    document.body.style.overflow = 'hidden'; }
+  function closeLogout() { logoutOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+
+  logoutBtn.addEventListener('click', openLogout);
+  logoutCancel.addEventListener('click', closeLogout);
+  logoutOverlay.addEventListener('click', e => { if (e.target === logoutOverlay) closeLogout(); });
+
+  logoutConfirm.addEventListener('click', () => {
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('user_role');
+    window.location.href = 'index.html';
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSettings(); closeLogout(); }
+  });
+
+  // ── Player hub auth + greeting ────────────────────────────
+  (function () {
+    const userId   = localStorage.getItem('user_id');
+    const userName = localStorage.getItem('user_name');
+    const role     = localStorage.getItem('user_role');
+    if (!userId)          { window.location.href = 'login.html';    return; }
+    if (role === 'Owner') { window.location.href = 'ownerhub.html'; return; }
+    const first = userName ? userName.split(' ')[0] : 'Player';
+    const el = document.getElementById('hub-greeting');
+    if (el) el.textContent = first;
+    const av = document.getElementById('hub-avatar');
+    if (av) av.textContent = first.substring(0, 2).toUpperCase();
+    buildNavAccount();
+  })();
+</script>
 </body>
 </html>

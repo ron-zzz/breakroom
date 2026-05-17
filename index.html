@@ -7,50 +7,48 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    </head>
-    <body>
+        <style>
+        .nav-user-name {
+            font-size: 0.9rem; font-weight: 600; color: #fff;
+            margin-right: 8px; white-space: nowrap;
+        }
+        .nav-logout-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.5);
+            color: #fff; border-radius: 20px; padding: 4px 14px;
+            font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
+        }
+        .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
+        #nav-account { display: flex; align-items: center; }
+        
+        /* Ensures the new links keep their button aesthetics and alignment */
+        .book_button, .shop_button, .tournament_button, .owner_button {
+            display: inline-block;
+            text-decoration: none;
+            text-align: center;
+        }
+    </style>
+</head>
+    <body class = "page-index">
         <nav class="navbar">
             <div class="navcontent">
                 <div class="logo">
                     <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
                 </div>
-                <ul class="nav-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li class="dropdown">
-                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
-                            <ul class="dropdown-menu">
-                                <li><a href="tables.html">Tables</a></li>
-                                <li><a href="tournaments.html">Tournaments</a></li>
-                            </ul>
-                    </li>
-                    <li class="dropdown">
-                        <a href="shop_pages/shop.html">Shop ▾</a>
-                        <ul class="dropdown-menu">
-                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
-                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
-                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
-                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
-                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
-                            <li><a href="shop_pages/shop_other.html">Other</a></li>
-                        </ul>
-                    </li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item"><a href="profile.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
-                </ul>
-            </div>
-            <div class="navline">
-                <hr class="nav_divider" />
+                <div class="nav-auth-btns" id="nav-auth-btns">
+                    <a href="login.html" class="nav-login-btn">Log In</a>
+                    <a href="signup_pages/signup-choice.html" class="nav-signup-btn">Sign Up</a>
+                </div>
             </div>
         </nav>
         <header class="index-header">
             <h1>Never miss a break.</h1>
             <h5>Everything a billiards player needs, in one place.</h5>
-            <div class="index_header_buttons">
+            <div class="index_header_buttons" id="header-auth-btns">
                 <a href="login.html" class="index_header_login">Log In</a>
                 <a href="signup_pages/signup-choice.html" class="index_header_signup">Sign Up</a>
             </div>
         </header>
+        
         <div class="offer">
             <div class="offer_title">
                 <p>OUR FEATURES</p>
@@ -86,17 +84,20 @@
                 </div>
             </div>
         </div>
+        
         <div class="book_now">
             <div class="book_now_left">
                 <h2>Book a Table Now</h2>
                 <p>Ready to break? Find your nearest billiard spot and reserve your table in seconds. Browse available tables, check real-time availability, and book your preferred time slot, all without making a single phone call. Your next game is just a few clicks away.</p>
-                <button class="book_button">Book Now</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="book_button">Book Now</a>
                 <div class="book_button_text">✓ No credit card required • Instant confirmation</div>
             </div>
             <div class="book_now_right">
                 <img src="index_assets/booking.png" alt="8ball" class="book_now_img">
             </div>
         </div>
+        
         <div class="shop_now">
             <div class="shop_now_left">
                 <img src="index_assets/shop.png" alt="8ball" class="shop_now_img">
@@ -104,21 +105,25 @@
             <div class="shop_now_right">
                 <h2>Shop for Billiards Gear</h2>
                 <p>From cues to chalk, we've got everything you need to up your game. Explore our curated selection of billiards equipment and accessories, all available at competitive prices. Whether you're a beginner or a pro, find the perfect gear to suit your style and skill level.</p>
-                <button class="shop_button">Shop Now</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="shop_button">Shop Now</a>
                 <div class="shop_button_text">✓ Free shipping on orders over ₱5,000 • Easy returns</div>
             </div>
         </div>
+        
         <div class="tournament_now">
             <div class="tournament_now_left">
                 <h2>Join a Tournament</h2>
                 <p>Compete with players from your area and beyond. Participate in exciting billiards tournaments with great prizes, networking opportunities, and the chance to showcase your skills. From casual leagues to competitive championships, find the perfect tournament for your level.</p>
-                <button class="tournament_button">Join Now</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="tournament_button">Join Now</a>
                 <div class="tournament_button_text">✓ Multiple tournaments monthly • Win prizes & recognition</div>
             </div>
             <div class="tournament_now_right">
                 <img src="index_assets/tournament.jpg" alt="tournament" class="tournament_now_img">
             </div>
         </div>
+        
         <div class="owner_now">
             <div class="owner_now_left">
                 <img src="index_assets/owner.jpeg" alt="owner" class="owner_now_img">
@@ -126,10 +131,12 @@
             <div class="owner_now_right">
                 <h2>Own a Billiard Hall?</h2>
                 <p>List your venue on BreakRoom and reach hundreds of players looking to book tables near them. Manage your tables, set your own rates, track bookings, and grow your business — all from one easy-to-use dashboard.</p>
-                <button class="owner_button">List Your Venue</button>
+                <!-- Changed to <a> link -->
+                <a href="login.html" class="owner_button">List Your Venue</a>
                 <div class="owner_button_text">✓ Free to list • Full control over your schedule & pricing</div>
             </div>
         </div>
+        
         <!-- ── How It Works ── -->
         <section class="how-it-works">
             <div class="how-it-works-header">
@@ -348,14 +355,14 @@
                     <h3>BreakRoom</h3>
                     <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
                     <div class="footer_social">
-                        <a href="https://www.facebook.com/profile.php?id=61589254512915" class="social_link" title="Facebook">
+                        <a href="https://www.facebook.com/profile.php?id=61589254512915" target="_blank" class="social_link" title="Facebook">
                             <img src="index_assets/facebook-icon.png" alt="Facebook">
                         </a>
-                        <a href="#" class="social_link" title="Instagram">
+                        <a href="https://www.instagram.com/breakroom.official/" target="_blank" class="social_link" title="Instagram">
                             <img src="index_assets/instagram-icon.png" alt="Instagram">
                         </a>
-                        <a href="#" class="social_link" title="Twitter">
-                            <img src="index_assets/twitter-icon.png" alt="Twitter">
+                        <a href="https://www.tiktok.com/@breakroom.official" target="_blank" class="social_link" title="TikTok">
+                            <img src="index_assets/tiktok-logo.png" alt="TikTok">
                         </a>
                     </div>
                 </div>
@@ -389,6 +396,21 @@
             </div>
         </footer>
         <script>
+            (function () {
+                const navbar = document.querySelector('.navbar');
+                const trigger = document.getElementById('header-auth-btns');
+
+                function onScroll() {
+                    const triggerBottom = trigger.getBoundingClientRect().bottom;
+                    if (triggerBottom < 0) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                }
+
+                window.addEventListener('scroll', onScroll, { passive: true });
+            })();
             // FAQ accordion
             function toggleFaq(btn) {
                 const item = btn.closest('.faq-item');
@@ -397,6 +419,30 @@
                     el.classList.remove('open');
                 });
                 if (!isOpen) item.classList.add('open');
+            }
+
+            // ── Auth-aware navbar ──────────────────────────────────────────
+            (function () {
+                const userId   = localStorage.getItem('user_id');
+                const userName = localStorage.getItem('user_name');
+                const navItem  = document.getElementById('nav-account');
+                if (!navItem) return;
+                if (userId && userName) {
+                    const role = localStorage.getItem('user_role');
+                    const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
+                    navItem.innerHTML =
+                        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
+                        '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
+                } else {
+                    navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+                }
+            })();
+
+            function authLogout() {
+                localStorage.removeItem('user_id');
+                localStorage.removeItem('user_name');
+                localStorage.removeItem('user_role');
+                window.location.href = 'index.html';
             }
         </script>
 

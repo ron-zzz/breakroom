@@ -58,10 +58,6 @@
                                 <label for="dob">Date of Birth</label>
                                 <input type="date" id="dob" name="dob" required>
                             </div>
-                            <div class="form-group">
-                                <label for="username">Username</label>
-                                <input type="text" id="username" name="username" placeholder="Choose your username" required>
-                            </div>
                         </div>
 
                         <div class="form-group">
@@ -104,7 +100,7 @@
                         <span>Already have an account?</span>
                     </div>
 
-                    <a href=".../login.html" class="auth-signin-link">LOG IN</a>
+                    <a href="../login.html" class="auth-signin-link">LOG IN</a>
 
                     <p class="auth-footer">
                         By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
@@ -112,10 +108,10 @@
                 </div>
             </div>
         </div>
-            <script>
-            const form = document.querySelector('.auth-form');
-            const button = form.querySelector('.auth-button');
-            const inputs = form.querySelectorAll('input[required], select[required]');
+        <script>
+            const form    = document.querySelector('.auth-form');
+            const button  = document.getElementById('next-btn');
+            const inputs  = form.querySelectorAll('input[required], select[required]');
 
             function checkForm() {
                 const allFilled = [...inputs].every(input => input.value.trim() !== '');
@@ -124,23 +120,35 @@
 
             inputs.forEach(input => input.addEventListener('input', checkForm));
 
-            // ✅ FIX: Only save data when the user clicks the button
             button.addEventListener('click', () => {
+                const password        = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+
+                if (password !== confirmPassword) {
+                    const confirmInput = document.getElementById('confirm-password');
+                    confirmInput.style.borderColor = '#e53e3e';
+                    confirmInput.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                    confirmInput.placeholder = 'Passwords do not match!';
+                    confirmInput.value = '';
+                    setTimeout(() => {
+                        confirmInput.style.borderColor = '';
+                        confirmInput.style.boxShadow   = '';
+                        confirmInput.placeholder = '••••••••';
+                    }, 3000);
+                    return;
+                }
+
                 const signupData = {
                     firstName: document.getElementById('first-name').value,
-                    lastName: document.getElementById('last-name').value,
-                    dob: document.getElementById('dob').value,
-                    username: document.getElementById('username').value,
-                    email: document.getElementById('email').value,
-                    password: document.getElementById('password').value,
-                    ranking: document.getElementById('ranking').value,
-                    role: 'Customer'
+                    lastName:  document.getElementById('last-name').value,
+                    dob:       document.getElementById('dob').value,
+                    email:     document.getElementById('email').value,
+                    password:  password,
+                    ranking:   document.getElementById('ranking').value,
+                    role:      'Customer'
                 };
 
-                // Save to browser memory
                 localStorage.setItem('tempSignupData', JSON.stringify(signupData));
-                
-                // Move to the next page
                 window.location.href = 'signup-picture.html';
             });
 

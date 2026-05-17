@@ -58,10 +58,6 @@
                                 <label for="dob">Date of Birth</label>
                                 <input type="date" id="dob" name="dob" required>
                             </div>
-                            <div class="form-group">
-                                <label for="username">Username</label>
-                                <input type="text" id="username" name="username" placeholder="Choose your username" required>
-                            </div>
                         </div>
 
                         <div class="form-group">
@@ -93,14 +89,14 @@
 
                         <input type="hidden" id="is-owner" name="is-owner" value="true">
 
-                        <button type="button" class="auth-button" onclick="window.location.href='signup-picture.html'">NEXT →</button>
+                        <button type="button" class="auth-button" id="next-btn">NEXT →</button>
                     </form>
 
                     <div class="auth-divider">
                         <span>Already have an account?</span>
                     </div>
 
-                    <a href=".../login.html" class="auth-signin-link">LOG IN</a>
+                    <a href="../login.html" class="auth-signin-link">LOG IN</a>
 
                     <p class="auth-footer">
                         By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
@@ -109,9 +105,8 @@
             </div>
         </div>
         <script>
-            const form = document.querySelector('.auth-form');
-            const nextBtn = form.querySelector('.auth-button');
-            const inputs = form.querySelectorAll('input[required]');
+            const nextBtn = document.getElementById('next-btn');
+            const inputs  = document.querySelectorAll('input[required]');
 
             function checkForm() {
                 const allFilled = [...inputs].every(input => input.value.trim() !== '');
@@ -121,24 +116,32 @@
             inputs.forEach(input => input.addEventListener('input', checkForm));
 
             nextBtn.addEventListener('click', () => {
-                const password = document.getElementById('password').value;
+                const password        = document.getElementById('password').value;
                 const confirmPassword = document.getElementById('confirm-password').value;
 
                 if (password !== confirmPassword) {
-                    alert("Passwords do not match!");
+                    const confirmInput = document.getElementById('confirm-password');
+                    confirmInput.style.borderColor = '#e53e3e';
+                    confirmInput.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                    confirmInput.placeholder = 'Passwords do not match!';
+                    confirmInput.value = '';
+                    setTimeout(() => {
+                        confirmInput.style.borderColor = '';
+                        confirmInput.style.boxShadow   = '';
+                        confirmInput.placeholder = '••••••••';
+                    }, 3000);
                     return;
                 }
 
                 const signupData = {
-                    firstName: document.getElementById('first-name').value,
-                    lastName: document.getElementById('last-name').value,
-                    dob: document.getElementById('dob').value,
-                    username: document.getElementById('username').value,
-                    email: document.getElementById('email').value,
-                    password: password,
-                    hallName: document.getElementById('hall-name').value,
+                    firstName:    document.getElementById('first-name').value,
+                    lastName:     document.getElementById('last-name').value,
+                    dob:          document.getElementById('dob').value,
+                    email:        document.getElementById('email').value,
+                    password:     password,
+                    hallName:     document.getElementById('hall-name').value,
                     hallLocation: document.getElementById('hall-location').value,
-                    role: 'Owner' 
+                    role:         'Owner'
                 };
 
                 localStorage.setItem('tempSignupData', JSON.stringify(signupData));

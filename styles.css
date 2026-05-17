@@ -14,9 +14,107 @@ h1, h2, h3 {
   letter-spacing: 1px;
 }
 
+.page-index .navbar {
+  background-color: transparent;
+  height: 90px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  transition: background-color 0.3s ease;
+}
+
+.page-index .navbar.scrolled {
+  background-color: #1f2a44;
+}
+
+.page-index .navline {
+  display: none;
+}
+
+.page-index .navbar.scrolled .navline {
+  display: block;
+}
+
+.page-index .navcontent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 90px;
+  padding: 0 55px;
+}
+
+.page-index .nav_divider {
+  width: 100%;
+  height: 1px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.25);
+  margin: 0;
+}
+
+.page-index .logo {
+  display: flex;
+  align-items: center;
+}
+
+.page-index .logo-icon {
+  width: 260px;
+  height: auto;
+  object-fit: contain;
+  margin-left: 40px;
+}
+.page-index .index-header {
+  padding-top: 70px;
+}
+
+
+.page-index .nav-auth-btns {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-right: 60px;
+}
+
+.page-index .navbar.scrolled .nav-auth-btns {
+  display: flex;
+}
+
+.page-index .nav-login-btn {
+  background: transparent;
+  border: 2px solid white;
+  color: white;
+  padding: 11px 28px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.page-index .nav-login-btn:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.page-index .nav-signup-btn {
+  background: white;
+  border: 2px solid white;
+  color: #1f2a44;
+  padding: 11px 28px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.page-index .nav-signup-btn:hover {
+  background: #e8e8e8;
+}
+
 .navbar {
   background-color: #1f2a44;
-  height: 70px;
+  height: 90px;
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -30,7 +128,7 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 70px;
+  height: 90px;
   padding: 0 55px;
 }
 
@@ -48,7 +146,7 @@ h1, h2, h3 {
 }
 
 .logo-icon {
-  width: 220px;
+  width: 260px;
   height: auto;
   object-fit: contain;
   margin-left: 40px;
@@ -583,6 +681,7 @@ h1, h2, h3 {
 .book_button:active {
   transform: translateY(-1px) scale(1.02);
 }
+
 
 .book_button_text {
   font-size: 0.85rem;
