@@ -165,22 +165,168 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   height: 70px;
+  position: relative;
 }
 
 .profile-pic {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
   cursor: pointer;
-  filter: brightness(1);
-  transition: filter 0.25s ease, transform 0.25s ease;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.profile-pic:hover,
-.profile-pic:focus {
-  filter: brightness(0.7);
-  transform: scale(1.05);
+.account-item:hover .profile-pic {
+  border-color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+.account-dropdown-menu {
+  left: auto;
+  right: 0;
+  min-width: 230px;
+  top: calc(100% - 4px);
+  background: #ffffff;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 8px !important;
+  border: 1px solid rgba(31, 42, 68, 0.08);
+  overflow: hidden;
+}
+
+.account-item:hover .account-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.account-dropdown-menu li {
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.account-dropdown-menu li a {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px !important;
+  color: #1f2a44 !important;
+  background: transparent !important;
+  font-size: 0.92rem !important;
+  font-weight: 500;
+  border-radius: 5px;
+  transition: background 0.15s ease !important;
+}
+
+.account-dropdown-menu li a .menu-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: #f0f3f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.account-dropdown-menu li a:hover {
+  background: #f4f6fb !important;
+  color: #1f2a44 !important;
+}
+
+.account-dropdown-menu li a:hover .menu-icon {
+  background: #e2e8f4;
+}
+
+.account-dropdown-menu .menu-divider {
+  height: 1px;
+  background: rgba(31, 42, 68, 0.08);
+  margin: 4px 6px;
+}
+
+.account-dropdown-menu li.signout-item a {
+  color: #d94f4f !important;
+}
+
+.account-dropdown-menu li.signout-item a .menu-icon {
+  background: #fdf0f0;
+  color: #d94f4f;
+}
+
+.account-dropdown-menu li.signout-item a:hover {
+  background: #fff5f5 !important;
+}
+
+.account-dropdown-menu li.signout-item a:hover .menu-icon {
+  background: #fde0e0;
+}
+
+/* Override last-child radius from generic dropdown */
+.account-dropdown-menu li:last-child a {
+  border-radius: 5px !important;
+}
+
+/* Account info header */
+.account-info {
+  display: flex !important;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 16px 14px !important;
+  height: auto !important;
+  pointer-events: none;
+}
+
+.account-info-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 2px solid #e8ecf4;
+  flex-shrink: 0;
+}
+
+.account-info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.account-info-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1f2a44;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-info-email {
+  font-size: 0.76rem;
+  color: #8a93a8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-info-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 3px 9px;
+  background: #eef1f8;
+  color: #1f2a44;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 4px;
+  width: fit-content;
 }
 
 /* INDEX SECTION */

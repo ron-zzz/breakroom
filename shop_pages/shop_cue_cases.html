@@ -20,32 +20,46 @@
                     <li><a href="../index.html">Home</a></li>
                     <li class="dropdown">
                         <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
-                        <ul class="dropdown-menu">
-                            <li><a href="../tables.html">Tables</a></li>
-                            <li><a href="../tournaments.html">Tournaments</a></li>
-                        </ul>
+                            <ul class="dropdown-menu">
+                                <li><a href="../tables.html">Tables</a></li>
+                                <li><a href="../tournaments.html">Tournaments</a></li>
+                            </ul>
                     </li>
                     <li class="dropdown">
-                        <a href="shop.html" class="active">Shop ▾</a>
+                        <a href="shop.html">Shop ▾</a>
                         <ul class="dropdown-menu">
                             <li><a href="shop_cue_sticks.html">Cue Sticks</a></li>
                             <li><a href="shop_gloves.html">Gloves</a></li>
                             <li><a href="shop_chalks.html">Chalks</a></li>
-                            <li><a href="shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_cue_tips.html">Cue Tips</a></li>
                             <li><a href="shop_cue_cases.html">Cue Cases</a></li>
-                            <li><a href="shop_other.html">Other</a></li>
+
                         </ul>
                     </li>
                     <li><a href="../about.html">About</a></li>
                     <li><a href="../contact.html">Contact</a></li>
                     <li class="account-item">
-                        <a href="../index_assets/profile.jpg">
-                            <img src="../index_assets/profile.jpg" alt="Profile" class="profile-pic">
-                        </a>
+                        <img src="../index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        <ul class="dropdown-menu account-dropdown-menu">
+                            <li class="account-info">
+                                <img src="../index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+                                <div class="account-info-text">
+                                    <span class="account-info-name">Juan dela Cruz</span>
+                                    <span class="account-info-email">redacted103@example.com</span>
+                                    <span class="account-info-tag">🎱 Player</span>
+                                </div>
+                            </li>
+                            <div class="menu-divider"></div>
+                            <li><a href="../account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+                            <div class="menu-divider"></div>
+                            <li class="signout-item"><a href="../logout.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+                        </ul>
                     </li>
                 </ul>
             </div>
-            <div class="navline"><hr class="nav_divider" /></div>
+            <div class="navline">
+                <hr class="nav_divider" />
+            </div>
         </nav>
 
         <!-- ── Page Header ── -->
@@ -178,7 +192,7 @@
                 <div class="cs_grid">
 
                     <!-- Card 1 -->
-                    <a href="#" class="shop_prod-card" data-type="Hard Cases" data-brand="Predator" data-extra="3–4 Cues" data-price="7200" data-date="5" data-sold="74">
+                    <a href="#" class="shop_prod-card" data-type="Hard Cases" data-brand="Predator" data-extra="3–4 Cues" data-price="7200" data-date="5" data-sold="74" data-material="Polycarbonate & Foam Lining" data-stock="In Stock (10 left)" data-rating="4.8 (74 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/predator_urbain_hard.jpg" alt="Predator Urbain Hard Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -192,13 +206,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱7,200</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 2 -->
-                    <a href="#" class="shop_prod-card" data-type="Leather Cases" data-brand="Instroke" data-extra="5–6 Cues" data-price="14500" data-date="3" data-sold="38">
+                    <a href="#" class="shop_prod-card" data-type="Leather Cases" data-brand="Instroke" data-extra="5–6 Cues" data-price="14500" data-date="3" data-sold="38" data-material="Full-Grain Leather" data-stock="In Stock (5 left)" data-rating="4.9 (38 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/instroke_leather_3x5.jpg" alt="Instroke Leather Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -212,13 +226,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱14,500</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 3 -->
-                    <a href="#" class="shop_prod-card" data-type="Hard Cases" data-brand="Mezz" data-extra="8+ Cues (Pro)" data-price="7990" data-date="4" data-sold="55">
+                    <a href="#" class="shop_prod-card" data-type="Hard Cases" data-brand="Mezz" data-extra="8+ Cues (Pro)" data-price="7990" data-date="4" data-sold="55" data-material="Hard Shell & Velvet Lining" data-stock="In Stock (8 left)" data-rating="4.7 (55 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/mezz_powerbreak_case.jpg" alt="Mezz PowerBreak Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -233,13 +247,13 @@
                                     <span class="shop_prod-price-old">₱9,400</span>
                                     <span class="shop_prod-price-now">₱7,990</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 4 -->
-                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Casemaster" data-extra="2 Cues" data-price="1100" data-date="8" data-sold="142">
+                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Casemaster" data-extra="2 Cues" data-price="1100" data-date="8" data-sold="142" data-material="600D Nylon" data-stock="In Stock (30 left)" data-rating="4.4 (142 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/casemaster_nylon_2x2.jpg" alt="Casemaster Nylon Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -253,13 +267,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱1,100</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 5 -->
-                    <a href="#" class="shop_prod-card" data-type="Backpack Cases" data-brand="Kamui" data-extra="3–4 Cues" data-price="5800" data-date="2" data-sold="60">
+                    <a href="#" class="shop_prod-card" data-type="Backpack Cases" data-brand="Kamui" data-extra="3–4 Cues" data-price="5800" data-date="2" data-sold="60" data-material="Ballistic Nylon & EVA Foam" data-stock="In Stock (12 left)" data-rating="4.6 (60 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/kamui_backpack.jpg" alt="Kamui Backpack Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -272,13 +286,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱5,800</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 6 -->
-                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Predator" data-extra="3–4 Cues" data-price="2880" data-date="6" data-sold="98">
+                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Predator" data-extra="3–4 Cues" data-price="2880" data-date="6" data-sold="98" data-material="Nylon & Padded Lining" data-stock="In Stock (18 left)" data-rating="4.5 (98 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/predator_metro_soft.jpg" alt="Predator Metro Soft Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -293,13 +307,13 @@
                                     <span class="shop_prod-price-old">₱3,600</span>
                                     <span class="shop_prod-price-now">₱2,880</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 7 -->
-                    <a href="#" class="shop_prod-card" data-type="Rolling Tubes" data-brand="Instroke" data-extra="1 Cue (Tube)" data-price="3200" data-date="7" data-sold="47">
+                    <a href="#" class="shop_prod-card" data-type="Rolling Tubes" data-brand="Instroke" data-extra="1 Cue (Tube)" data-price="3200" data-date="7" data-sold="47" data-material="ABS Hard Shell & Foam" data-stock="In Stock (7 left)" data-rating="4.6 (47 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/instroke_tube_single.jpg" alt="Instroke Single Tube"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -312,13 +326,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱3,200</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 8 -->
-                    <a href="#" class="shop_prod-card" data-type="Leather Cases" data-brand="Meucci" data-extra="3–4 Cues" data-price="10800" data-date="1" data-sold="31">
+                    <a href="#" class="shop_prod-card" data-type="Leather Cases" data-brand="Meucci" data-extra="3–4 Cues" data-price="10800" data-date="1" data-sold="31" data-material="Genuine Leather" data-stock="In Stock (4 left)" data-rating="4.8 (31 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/meucci_leather_2x4.jpg" alt="Meucci Leather Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -332,13 +346,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱10,800</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 9 -->
-                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Casemaster" data-extra="1 Cue (Tube)" data-price="416" data-date="9" data-sold="188">
+                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Casemaster" data-extra="1 Cue (Tube)" data-price="416" data-date="9" data-sold="188" data-material="ABS Hard Shell" data-stock="In Stock (25 left)" data-rating="4.3 (55 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/casemaster_select_1x1.jpg" alt="Casemaster Select Tube"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -353,13 +367,13 @@
                                     <span class="shop_prod-price-old">₱520</span>
                                     <span class="shop_prod-price-now">₱416</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 10 -->
-                    <a href="#" class="shop_prod-card" data-type="Rolling Tubes" data-brand="Mezz" data-extra="8+ Cues (Pro)" data-price="17500" data-date="10" data-sold="25">
+                    <a href="#" class="shop_prod-card" data-type="Rolling Tubes" data-brand="Mezz" data-extra="8+ Cues (Pro)" data-price="17500" data-date="10" data-sold="25" data-material="ABS Hard Shell & Velvet" data-stock="In Stock (6 left)" data-rating="4.7 (39 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/mezz_hard_roller.jpg" alt="Mezz Hard Roller"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -373,13 +387,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱17,500</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 11 -->
-                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Kamui" data-extra="2 Cues" data-price="2400" data-date="11" data-sold="66">
+                    <a href="#" class="shop_prod-card" data-type="Soft / Nylon Cases" data-brand="Kamui" data-extra="2 Cues" data-price="2400" data-date="11" data-sold="66" data-material="600D Nylon & Foam Lining" data-stock="In Stock (18 left)" data-rating="4.5 (61 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/kamui_slim_2x2.jpg" alt="Kamui Slim Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -392,13 +406,13 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱2,400</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
 
                     <!-- Card 12 -->
-                    <a href="#" class="shop_prod-card" data-type="Hard Cases" data-brand="Predator" data-extra="2 Cues" data-price="3900" data-date="12" data-sold="91">
+                    <a href="#" class="shop_prod-card" data-type="Hard Cases" data-brand="Predator" data-extra="2 Cues" data-price="3900" data-date="12" data-sold="91" data-material="Polycarbonate & Foam" data-stock="In Stock (12 left)" data-rating="4.6 (44 reviews)">
                         <div class="shop_prod-img">
                             <img src="../shop_assets/cue_cases/predator_sport_hard.jpg" alt="Predator Sport Hard Case"
                                  onerror="this.parentElement.style.background='#1a2235'">
@@ -412,7 +426,7 @@
                                 <div class="shop_prod-price">
                                     <span class="shop_prod-price-now">₱3,900</span>
                                 </div>
-                                <button class="shop_prod-btn">Add to Cart</button>
+                                <div class="shop_prod-btn-group"><button class="shop_details-btn" onclick="openProductModal(this, event)">Details</button><button class="shop_prod-btn">Add to Cart</button></div>
                             </div>
                         </div>
                     </a>
@@ -1834,6 +1848,251 @@
         updateCartUI();
         </script>
 
+
+
+        <!-- ── Product Details Modal ── -->
+        <div class="prod-modal-overlay" id="prodModalOverlay" onclick="if(event.target===this)closeProdModal()">
+            <div class="prod-modal">
+                <button class="prod-modal-close" onclick="closeProdModal()" aria-label="Close">✕</button>
+                <div class="prod-modal-img-wrap">
+                    <img class="prod-modal-img" id="prodModalImg" src="" alt="">
+                    <span class="prod-modal-badge" id="prodModalBadge"></span>
+                </div>
+                <div class="prod-modal-body">
+                    <span class="prod-modal-cat" id="prodModalCat"></span>
+                    <h2 class="prod-modal-title" id="prodModalTitle"></h2>
+                    <p class="prod-modal-desc" id="prodModalDesc"></p>
+                    <div class="prod-modal-specs">
+                        <div class="prod-modal-spec-item">
+                            <span class="prod-modal-spec-label">Brand</span>
+                            <span class="prod-modal-spec-value" id="prodModalBrand"></span>
+                        </div>
+                        <div class="prod-modal-spec-item">
+                            <span class="prod-modal-spec-label">Material</span>
+                            <span class="prod-modal-spec-value" id="prodModalMaterial"></span>
+                        </div>
+                        <div class="prod-modal-spec-item">
+                            <span class="prod-modal-spec-label">Stock</span>
+                            <span class="prod-modal-spec-value" id="prodModalStock"></span>
+                        </div>
+                        <div class="prod-modal-spec-item">
+                            <span class="prod-modal-spec-label">Rating</span>
+                            <span class="prod-modal-spec-value" id="prodModalRating"></span>
+                        </div>
+                    </div>
+                    <div class="prod-modal-price-row">
+                        <div class="prod-modal-prices">
+                            <span class="prod-modal-price-old" id="prodModalPriceOld"></span>
+                            <span class="prod-modal-price-now" id="prodModalPriceNow"></span>
+                        </div>
+                        <button class="prod-modal-cart-btn" id="prodModalCartBtn">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            /* ── Details button & button group ── */
+            .shop_prod-btn-group {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .shop_details-btn {
+                background: transparent;
+                color: #1a2235;
+                border: 1.5px solid #d1d5de;
+                border-radius: 8px;
+                padding: 8px 14px;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.76rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            }
+            .shop_details-btn:hover {
+                background: #1a2235;
+                color: #fff;
+                border-color: #1a2235;
+            }
+            /* ── Modal overlay ── */
+            .prod-modal-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(10, 15, 30, 0.65);
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                z-index: 2000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 24px;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.25s ease, visibility 0.25s ease;
+            }
+            .prod-modal-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            .prod-modal {
+                background: #ffffff;
+                border-radius: 22px;
+                width: 100%;
+                max-width: 520px;
+                overflow: hidden;
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+                display: flex;
+                flex-direction: column;
+                transform: translateY(20px) scale(0.97);
+                transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            .prod-modal-overlay.active .prod-modal {
+                transform: translateY(0) scale(1);
+            }
+            .prod-modal-close {
+                position: absolute;
+                top: 16px; right: 16px;
+                width: 34px; height: 34px;
+                border-radius: 50%;
+                border: none;
+                background: rgba(255,255,255,0.9);
+                color: #1a2235;
+                font-size: 0.85rem;
+                cursor: pointer;
+                display: flex; align-items: center; justify-content: center;
+                z-index: 10;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                transition: background 0.2s ease, transform 0.2s ease;
+            }
+            .prod-modal-close:hover { background: #fff; transform: scale(1.1); }
+            .prod-modal-img-wrap {
+                position: relative;
+                width: 100%; height: 240px;
+                background: #1a2235; flex-shrink: 0;
+            }
+            .prod-modal-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+            .prod-modal-badge {
+                position: absolute; top: 14px; left: 14px;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px;
+                padding: 4px 10px; border-radius: 6px; text-transform: uppercase;
+                display: none;
+            }
+            .prod-modal-badge.visible { display: inline-block; }
+            .prod-modal-badge.sale { background: #ef4444; color: #fff; }
+            .prod-modal-badge.new  { background: #38bdd8; color: #fff; }
+            .prod-modal-badge.top  { background: #22c55e; color: #fff; }
+            .prod-modal-body {
+                padding: 28px 28px 32px;
+                display: flex; flex-direction: column; gap: 10px;
+            }
+            .prod-modal-cat {
+                font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 600;
+                letter-spacing: 1.5px; text-transform: uppercase; color: #9ba3b2;
+            }
+            .prod-modal-title {
+                font-family: 'Space Grotesk', sans-serif; font-size: 1.45rem;
+                font-weight: 700; color: #1a2235; margin: 0; line-height: 1.25;
+            }
+            .prod-modal-desc { font-size: 0.88rem; color: #6b7280; line-height: 1.6; margin: 0; }
+            .prod-modal-specs {
+                display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0;
+            }
+            .prod-modal-spec-item {
+                background: #f4f6fa; border-radius: 10px; padding: 10px 14px;
+                display: flex; flex-direction: column; gap: 3px;
+            }
+            .prod-modal-spec-label {
+                font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 700;
+                letter-spacing: 1.2px; text-transform: uppercase; color: #9ba3b2;
+            }
+            .prod-modal-spec-value {
+                font-family: 'Space Grotesk', sans-serif; font-size: 0.88rem;
+                font-weight: 600; color: #1a2235;
+            }
+            .prod-modal-price-row {
+                display: flex; align-items: center; justify-content: space-between;
+                margin-top: 8px; gap: 12px;
+            }
+            .prod-modal-prices { display: flex; flex-direction: column; gap: 2px; }
+            .prod-modal-price-old {
+                font-size: 0.8rem; color: #9ba3b2; text-decoration: line-through;
+                font-family: 'Inter', sans-serif; display: none;
+            }
+            .prod-modal-price-old.visible { display: block; }
+            .prod-modal-price-now {
+                font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem;
+                font-weight: 700; color: #1a2235;
+            }
+            .prod-modal-cart-btn {
+                background: #1a2235; color: #ffffff; border: none; border-radius: 10px;
+                padding: 12px 24px; font-family: 'Inter', sans-serif; font-size: 0.88rem;
+                font-weight: 600; cursor: pointer; white-space: nowrap;
+                transition: background 0.2s ease, transform 0.15s ease;
+            }
+            .prod-modal-cart-btn:hover { background: #2a3a5c; transform: translateY(-1px); }
+        </style>
+
+        <script>
+            function openProductModal(btn, e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const card = btn.closest('.shop_prod-card');
+                const img      = card.querySelector('.shop_prod-img img');
+                const badge    = card.querySelector('.shop_prod-badge');
+                const cat      = card.querySelector('.shop_prod-cat');
+                const title    = card.querySelector('h3');
+                const desc     = card.querySelector('.shop_prod-info p');
+                const priceOld = card.querySelector('.shop_prod-price-old');
+                const priceNow = card.querySelector('.shop_prod-price-now');
+                const cartBtn  = card.querySelector('.shop_prod-btn');
+
+                const modalImg = document.getElementById('prodModalImg');
+                modalImg.src = img ? img.src : '';
+                modalImg.alt = title ? title.textContent : '';
+
+                const modalBadge = document.getElementById('prodModalBadge');
+                if (badge) {
+                    modalBadge.textContent = badge.textContent;
+                    modalBadge.className = 'prod-modal-badge visible ' + ([...badge.classList].find(c => ['sale','new','top'].includes(c)) || '');
+                } else {
+                    modalBadge.className = 'prod-modal-badge';
+                }
+
+                document.getElementById('prodModalCat').textContent      = cat   ? cat.textContent : '';
+                document.getElementById('prodModalTitle').textContent    = title ? title.textContent : '';
+                document.getElementById('prodModalDesc').textContent     = desc  ? desc.textContent : '';
+                document.getElementById('prodModalBrand').textContent    = card.dataset.brand    || '—';
+                document.getElementById('prodModalMaterial').textContent = card.dataset.material || '—';
+                document.getElementById('prodModalStock').textContent    = card.dataset.stock    || '—';
+                document.getElementById('prodModalRating').textContent   = card.dataset.rating   || '—';
+
+                const modalOld = document.getElementById('prodModalPriceOld');
+                if (priceOld) {
+                    modalOld.textContent = priceOld.textContent;
+                    modalOld.classList.add('visible');
+                } else {
+                    modalOld.textContent = '';
+                    modalOld.classList.remove('visible');
+                }
+                document.getElementById('prodModalPriceNow').textContent = priceNow ? priceNow.textContent : '';
+
+                const modalCartBtn = document.getElementById('prodModalCartBtn');
+                modalCartBtn.onclick = () => { cartBtn.click(); closeProdModal(); };
+
+                document.getElementById('prodModalOverlay').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeProdModal() {
+                document.getElementById('prodModalOverlay').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProdModal(); });
+        </script>
 
     </body>
 </html>
