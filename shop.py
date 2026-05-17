@@ -1,0 +1,106 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import mysql.connector
+
+app = Flask(__name__)
+CORS(app)
+
+def get_db():
+    return mysql.connector.connect(
+        host="localhost",
+        user="root",
+        port=3307,
+        password="",
+        database="breakroomdb"
+    )
+
+
+# ════════════════════════════════════════════════════════════
+#  POST /orders
+#  Payload: { user_id, order_id, items, total, payment }
+# ════════════════════════════════════════════════════════════
+@app.route("/orders", methods=["POST"])
+def create_order():
+    data     = request.json or {}
+    user_id  = data.get("user_id")
+    order_id = data.get("order_id")
+    items    = data.get("items", [])
+    total    = data.get("total", 0)
+    payment  = data.get("payment", "cod")
+
+    if not user_id or not order_id or not items:
+        return jsonify({"success": False, "message": "Missing required fields"}), 400
+
+    db     = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO shop_orders (order_id, user_id, total_amount, payment_method)
+            VALUES (%s, %s, %s, %s)
+            """,
+            (order_id, user_id, total, payment)
+        )
+        for item in items:
+            cursor.execute(
+                """
+                INSERT INTO shop_order_items (order_id, item_name, quantity, unit_price)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (order_id, item["name"], item["qty"], item["price"])
+            )
+        db.commit()
+        return jsonify({"success": True, "order_id": order_id})
+    except Exception as e:
+        db.rollback()
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ════════════════════════════════════════════════════════════
+#  GET /orders/<user_id>
+#  Returns the 10 most recent orders for a user with items.
+# ════════════════════════════════════════════════════════════
+@app.route("/orders/<int:user_id>", methods=["GET"])
+def get_orders(user_id):
+    db     = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT order_id,
+                   total_amount  AS total,
+                   payment_method AS payment,
+                   DATE_FORMAT(created_at, '%%b %%d, %%Y') AS date
+            FROM   shop_orders
+            WHERE  user_id = %s
+            ORDER  BY created_at DESC
+            LIMIT  10
+            """,
+            (user_id,)
+        )
+        orders = cursor.fetchall()
+
+        for order in orders:
+            cursor.execute(
+                """
+                SELECT item_name AS name, quantity AS qty, unit_price AS price
+                FROM   shop_order_items
+                WHERE  order_id = %s
+                """,
+                (order["order_id"],)
+            )
+            order["items"] = cursor.fetchall()
+
+        return jsonify({"success": True, "orders": orders})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5004)

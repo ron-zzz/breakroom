@@ -1,8 +1,9 @@
 import threading
-from login import app as login_app
-from tables import app as tables_app
+from login       import app as login_app
+from tables      import app as tables_app
 from tournaments import app as tournaments_app
-from UserInfo import app as userinfo_app  # 👈 NEW
+from UserInfo    import app as userinfo_app
+from shop        import app as shop_app
 
 def run_login():
     login_app.run(debug=False, port=5000, use_reloader=False)
@@ -14,20 +15,24 @@ def run_tournaments():
     tournaments_app.run(debug=False, port=5002, use_reloader=False)
 
 def run_userinfo():
-    userinfo_app.run(debug=False, port=5003, use_reloader=False)  # 👈 NEW PORT
+    userinfo_app.run(debug=False, port=5003, use_reloader=False)
+
+def run_shop():
+    shop_app.run(debug=False, port=5004, use_reloader=False)
 
 if __name__ == "__main__":
-    t1 = threading.Thread(target=run_login)
-    t2 = threading.Thread(target=run_tables)
-    t3 = threading.Thread(target=run_tournaments)
-    t4 = threading.Thread(target=run_userinfo)  # 👈 NEW THREAD
+    threads = [
+        threading.Thread(target=run_login,       name="login"),
+        threading.Thread(target=run_tables,      name="tables"),
+        threading.Thread(target=run_tournaments, name="tournaments"),
+        threading.Thread(target=run_userinfo,    name="userinfo"),
+        threading.Thread(target=run_shop,        name="shop"),
+    ]
 
-    t1.start()
-    t2.start()
-    t3.start()
-    t4.start()
+    for t in threads:
+        t.daemon = True   # threads die automatically if the main process is killed
+        t.start()
+        print(f"[run_all] Started {t.name}")
 
-    t1.join()
-    t2.join()
-    t3.join()
-    t4.join()
+    for t in threads:
+        t.join()

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Stop-Process -Force)",
+      "Bash(dir c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\*.py)"
+    ]
+  }
+}

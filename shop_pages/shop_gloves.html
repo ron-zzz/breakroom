@@ -1517,6 +1517,7 @@
             padding: 9px 12px; border: 1.5px solid #e0e3ec;
             border-radius: 8px; font-family: 'Inter', sans-serif;
             font-size: 0.85rem; color: #1a2235; outline: none;
+            width: 100%; box-sizing: border-box;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
         .checkout-field input:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.1); }
@@ -1741,6 +1742,16 @@
         // ── Checkout navigation
         document.getElementById('go-to-checkout').addEventListener('click', () => {
             buildCheckoutSummary();
+            if (!document.getElementById('co-fname').value) {
+                const fullName = (localStorage.getItem('user_name') || '').trim();
+                const spaceIdx = fullName.indexOf(' ');
+                document.getElementById('co-fname').value = spaceIdx > -1 ? fullName.slice(0, spaceIdx) : fullName;
+                document.getElementById('co-lname').value = spaceIdx > -1 ? fullName.slice(spaceIdx + 1) : '';
+            }
+            if (!document.getElementById('co-email').value) {
+                const email = localStorage.getItem('user_email') || '';
+                document.getElementById('co-email').value = email === 'undefined' ? '' : email;
+            }
             showView('checkout');
         });
         document.getElementById('back-to-cart').addEventListener('click', () => showView('cart'));
@@ -1778,6 +1789,25 @@
             }
             const orderId = 'BR-' + Date.now().toString(36).toUpperCase();
             document.getElementById('confirm-order-id').textContent = 'Order ID: ' + orderId;
+            const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+            const order = {
+                orderId,
+                date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }),
+                items: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
+                total: subtotal + 150,
+                payment: document.querySelector('input[name="payment"]:checked')?.value || 'cod'
+            };
+            const saved = JSON.parse(localStorage.getItem('breakroom_orders') || '[]');
+            saved.unshift(order);
+            localStorage.setItem('breakroom_orders', JSON.stringify(saved));
+            const uid = localStorage.getItem('user_id');
+            if (uid) {
+                fetch('http://127.0.0.1:5004/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: parseInt(uid), order_id: orderId, items: order.items, total: order.total, payment: order.payment })
+                }).catch(() => {});
+            }
             cart = [];
             saveCart();
             updateCartUI();
@@ -2058,6 +2088,64 @@
             }
 
             document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProdModal(); });
+        </script>
+
+        <script>
+        (function () {
+            const name    = localStorage.getItem('user_name')    || 'Guest';
+            const rawEmail = localStorage.getItem('user_email')  || '';
+            const email    = rawEmail === 'undefined' ? '' : rawEmail;
+            const role    = localStorage.getItem('user_role')    || '';
+            const picture = localStorage.getItem('user_picture') || '';
+            const pic     = picture ? '../' + picture : '../index_assets/profile.jpg';
+            const tag     = role === 'Owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
+
+            document.querySelectorAll('.profile-pic, .account-info-avatar')
+                .forEach(img => { img.src = pic; img.onerror = () => { img.src = '../index_assets/profile.jpg'; }; });
+
+            const nameEl  = document.querySelector('.account-info-name');
+            const emailEl = document.querySelector('.account-info-email');
+            const tagEl   = document.querySelector('.account-info-tag');
+            if (nameEl)  nameEl.textContent  = name;
+            if (emailEl) emailEl.textContent = email;
+            if (tagEl && tag) tagEl.textContent = tag;
+
+            if (!document.getElementById('navLogoutOverlay')) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="logout-overlay" id="navLogoutOverlay">
+                      <div class="logout-modal" role="dialog" aria-modal="true">
+                        <div class="logout-icon">👋</div>
+                        <h3>Log out of BreakRoom?</h3>
+                        <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+                        <div class="logout-actions">
+                          <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+                          <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+                        </div>
+                      </div>
+                    </div>`);
+            }
+            let _navHref = 'login.html';
+            const _navOv = document.getElementById('navLogoutOverlay');
+            document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
+            _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
+            document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+                ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+                window.location.href = _navHref;
+            });
+            document.querySelectorAll('.signout-item a').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    _navHref = link.href;
+                    _navOv.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            document.querySelector('.profile-pic').addEventListener('click', () => {
+                const r = (localStorage.getItem('user_role') || '').toLowerCase();
+                window.location.href = r === 'owner' ? '../ownerhub.html' : (r ? '../playerhub.html' : '../login.html');
+            });
+        })();
         </script>
 
     </body>

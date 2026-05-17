@@ -173,39 +173,54 @@
         </style>
 
         <nav class="navbar">
-            <div class="navcontent">
-                <div class="logo">
-                    <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
-                </div>
-                <ul class="nav-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li class="dropdown">
-                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
-                            <ul class="dropdown-menu">
-                                <li><a href="tables.html">Tables</a></li>
-                                <li><a href="tournaments.html">Tournaments</a></li>
-                            </ul>
-                    </li>
-                    <li class="dropdown">
-                        <a href="shop_pages/shop.html">Shop ▾</a>
-                        <ul class="dropdown-menu">
-                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
-                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
-                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
-                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
-                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
-                            <li><a href="shop_pages/shop_other.html">Other</a></li>
-                        </ul>
-                    </li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item"><a href="playerhub.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a></li>
-                </ul>
+  <div class="navcontent">
+    <div class="logo">
+      <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="dropdown">
+        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+        <ul class="dropdown-menu">
+          <li><a href="tables.html">Tables</a></li>
+          <li><a href="tournaments.html">Tournaments</a></li>
+        </ul>
+      </li>
+      <li class="dropdown">
+        <a href="shop_pages/shop.html">Shop ▾</a>
+        <ul class="dropdown-menu">
+          <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+          <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+          <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+          <li><a href="shop_pages/shop_billiard-tables.html">Billiard Tables</a></li>
+          <li><a href="shop_pages/shop_cue-cases.html">Cue Cases</a></li>
+        </ul>
+      </li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li class="account-item">
+        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+        <ul class="dropdown-menu account-dropdown-menu">
+          <li class="account-info">
+            <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+            <div class="account-info-text">
+              <span class="account-info-name">Juan dela Cruz</span>
+              <span class="account-info-email">redacted103@example.com</span>
+              <span class="account-info-tag">🎱 Player</span>
             </div>
-            <div class="navline">
-                <hr class="nav_divider" />
-            </div>
-        </nav>
+          </li>
+          <div class="menu-divider"></div>
+          <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+          <div class="menu-divider"></div>
+          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="navline">
+    <hr class="nav_divider" />
+  </div>
+</nav>
         <header class="tournaments-header">
             <div class="tournaments-header-badge">🏆 COMPETITIVE PLAY</div>
             <h1>Enter the Arena.</h1>
@@ -322,296 +337,10 @@
                         <span class="view-toggle-icon on" id="ic1">⊞</span>
                         <span class="view-toggle-icon" id="ic2">☰</span>
                     </button>
+                    <button class="host-tournament-btn" id="hostTournamentBtn" style="display:none" onclick="openHostModal()">+ Host a Tournament</button>
                 </div>
 
                 <div class="tournaments-grid" id="tournamentsGrid">
-                    <!-- Card 1 -->
-                    <div class="tournament-card" data-date="2026-06-01" data-prize="30000" data-fee="300" data-slots="8">
-                        <div class="tc-banner tc-banner--black">
-                            <span class="tc-status open">● Open</span>
-                            <span class="tc-format">8-Ball</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>BreakRoom Open Championship</h3>
-                            <p class="tc-desc">The flagship annual tournament. Compete against the best players across Metro Manila for the ultimate billiards title.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">June 1, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱30,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱300</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value slots-low">8 left</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class A</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-06-01"></div>
-                            <button class="tc-register-btn">Register Now</button>
-                        </div>
-                    </div>
-                    <!-- Card 2 -->
-                    <div class="tournament-card" data-date="2026-06-15" data-prize="15000" data-fee="150" data-slots="24">
-                        <div class="tc-banner tc-banner--yellow">
-                            <span class="tc-status open">● Open</span>
-                            <span class="tc-format">9-Ball</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>9-Ball Summer Showdown</h3>
-                            <p class="tc-desc">Fast-paced 9-ball action in a single-elimination bracket. Perfect for seasoned players looking for a challenge.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">June 15, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱15,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱150</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value">24 left</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class B</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-06-15"></div>
-                            <button class="tc-register-btn">Register Now</button>
-                        </div>
-                    </div>
-                    <!-- Card 3 -->
-                    <div class="tournament-card" data-date="2026-07-04" data-prize="50000" data-fee="500" data-slots="3">
-                        <div class="tc-banner tc-banner--green">
-                            <span class="tc-status open">● Open</span>
-                            <span class="tc-format">Snooker</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>Grand Snooker Invitational</h3>
-                            <p class="tc-desc">An exclusive invitational-style snooker event with the biggest prize pool of the season. Only 3 slots remain.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">July 4, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱50,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱500</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value slots-low">3 left</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class A</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-07-04"></div>
-                            <button class="tc-register-btn">Register Now</button>
-                        </div>
-                    </div>
-                    <!-- Card 4 -->
-                    <div class="tournament-card" data-date="2026-07-20" data-prize="8000" data-fee="100" data-slots="16">
-                        <div class="tc-banner tc-banner--black">
-                            <span class="tc-status upcoming">○ Upcoming</span>
-                            <span class="tc-format">8-Ball</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>Rookie Rumble</h3>
-                            <p class="tc-desc">A beginner-friendly 8-ball tournament designed for new players entering the competitive scene for the first time.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">July 20, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱8,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱100</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value">16 left</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class C</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-07-20"></div>
-                            <button class="tc-register-btn">Register Now</button>
-                        </div>
-                    </div>
-                    <!-- Card 5 -->
-                    <div class="tournament-card" data-date="2026-08-10" data-prize="20000" data-fee="200" data-slots="0">
-                        <div class="tc-banner tc-banner--yellow">
-                            <span class="tc-status closed">✕ Closed</span>
-                            <span class="tc-format">9-Ball</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>Mid-Year Masters</h3>
-                            <p class="tc-desc">A prestigious mid-year 9-ball competition. Registration is now closed — check back for the results bracket.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">Aug 10, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱20,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱200</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value slots-full">Full</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class A</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-08-10"></div>
-                            <button class="tc-register-btn" disabled>Closed</button>
-                        </div>
-                    </div>
-                    <!-- Card 6 -->
-                    <div class="tournament-card" data-date="2026-09-05" data-prize="12000" data-fee="120" data-slots="20">
-                        <div class="tc-banner tc-banner--black">
-                            <span class="tc-status upcoming">○ Upcoming</span>
-                            <span class="tc-format">8-Ball</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>Autumn League Series</h3>
-                            <p class="tc-desc">A multi-week league format where players accumulate points across multiple sessions to claim the season title.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">Sep 5, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱12,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱120</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value">20 left</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class B</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-09-05"></div>
-                            <button class="tc-register-btn">Register Now</button>
-                        </div>
-                    </div>
-                    <!-- Card 7 -->
-                    <div class="tournament-card" data-date="2026-08-25" data-prize="22000" data-fee="250" data-slots="12">
-                        <div class="tc-banner tc-banner--blue">
-                            <span class="tc-status open">● Open</span>
-                            <span class="tc-format">10-Ball</span>
-                        </div>
-                        <div class="tc-body">
-                            <h3>10-Ball Masters Cup</h3>
-                            <p class="tc-desc">A precision-focused 10-ball round-robin event for intermediate and advanced players. Test your shot selection under pressure.</p>
-                            <div class="tc-meta">
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">📅 Date</span>
-                                    <span class="tc-meta-value">Aug 25, 2026</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🏆 Prize</span>
-                                    <span class="tc-meta-value prize">₱22,000</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎟 Entry</span>
-                                    <span class="tc-meta-value">₱250</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">👥 Slots</span>
-                                    <span class="tc-meta-value">12 left</span>
-                                </div>
-                                <div class="tc-meta-item">
-                                    <span class="tc-meta-label">🎱 Class</span>
-                                    <span class="tc-meta-value">Class B</span>
-                                </div>
-                            </div>
-                            <div class="tc-meta-item tc-meta-item--venue">
-                                <span class="tc-meta-label">📍 Venue</span>
-                                <span class="tc-meta-value tc-venue-name">BreakRoom</span>
-                            </div>
-                        </div>
-                        <div class="tc-footer">
-                            <div class="tc-countdown" data-target="2026-08-25"></div>
-                            <button class="tc-register-btn">Register Now</button>
-                        </div>
-                    </div>
                 </div>
             </main>
         </div>
@@ -777,8 +506,7 @@
                 <option value="8-ball">8-Ball</option>
                 <option value="9-ball">9-Ball</option>
                 <option value="10-ball">10-Ball</option>
-                <option value="straight ball">Straight Ball</option>
-                <option value="15-ball rotation">15-Ball Rotation</option>
+                <option value="snooker">Snooker</option>
                 </select>
             </div>
             <div class="host-field">
@@ -831,12 +559,12 @@
   const userRole = localStorage.getItem('user_role');   // 'Owner' or 'Customer'
   const isOwner  = userRole === 'Owner';
  
-  // Mode → banner colour (matches existing static cards)
+  // Mode → banner colour
   const MODE_COLOR = {
+    '6-ball':           'tc-banner--blue',
     '8-ball':           'tc-banner--black',
     '9-ball':           'tc-banner--yellow',
     '10-ball':          'tc-banner--blue',
-    'snooker':          'tc-banner--green',
     'straight ball':    'tc-banner--black',
     '15-ball rotation': 'tc-banner--black'
   };
@@ -849,21 +577,15 @@
  
   // ── Show "Host a Tournament" button for owners ───────────
   if (isOwner) {
-    const toolbar = document.querySelector('.tournaments-toolbar');
-    if (toolbar) {
-      const btn = document.createElement('button');
-      btn.className   = 'host-tournament-btn';
-      btn.style.display = 'flex';
-      btn.innerHTML   = '+ Host a Tournament';
-      btn.addEventListener('click', () => openHostModal());
-      toolbar.appendChild(btn);
-    }
+    const btn = document.getElementById('hostTournamentBtn');
+    if (btn) btn.style.display = 'flex';
   }
- 
+
   // ── Open host modal from ownerhub redirect ───────────────
   if (sessionStorage.getItem('open_host_modal') === '1') {
     sessionStorage.removeItem('open_host_modal');
-    window.addEventListener('DOMContentLoaded', () => openHostModal(), { once: true });
+    // Defer so the rest of the script (hostOverlay const) finishes first
+    setTimeout(() => openHostModal(), 0);
   }
  
   // ════════════════════════════════════════════════════════
@@ -962,9 +684,9 @@
       </div>
       <div class="tc-footer">
         <div class="tc-countdown" data-target="${t.tournament_date.substring(0,10)}"></div>
-        <button class="tc-register-btn" ${isClosed || slotsLeft <= 0 ? 'disabled' : ''}>
+        ${!isOwner ? `<button class="tc-register-btn" ${isClosed || slotsLeft <= 0 ? 'disabled' : ''}>
           ${isClosed ? 'Closed' : (slotsLeft <= 0 ? 'Full' : 'Register Now')}
-        </button>
+        </button>` : ''}
       </div>`;
     return card;
   }
@@ -1248,8 +970,8 @@
   function toggleView() {
     isGrid = !isGrid;
     document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
-    document.getElementById('ic1').className = 'pill-icon' + (isGrid ? ' on' : '');
-    document.getElementById('ic2').className = 'pill-icon' + (!isGrid ? ' on' : '');
+    document.getElementById('ic1').className = 'view-toggle-icon' + (isGrid ? ' on' : '');
+    document.getElementById('ic2').className = 'view-toggle-icon' + (!isGrid ? ' on' : '');
     const grid = document.getElementById('tournamentsGrid');
     grid.style.transition = 'opacity 0.22s ease';
     grid.style.opacity = '0';
@@ -1373,6 +1095,63 @@
       // Wait for DB cards to render then open edit modal
       setTimeout(() => openHostModal(parseInt(editId)), 400);
     }
+  })();
+
+  // ── Navbar user display ───────────────────────────────────────
+  (function () {
+    const name    = localStorage.getItem('user_name')    || 'Guest';
+    const rawEmail = localStorage.getItem('user_email')  || '';
+    const email    = rawEmail === 'undefined' ? '' : rawEmail;
+    const role    = localStorage.getItem('user_role')    || '';
+    const picture = localStorage.getItem('user_picture') || '';
+    const pic     = picture ? picture : 'index_assets/profile.jpg';
+    const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
+
+    document.querySelectorAll('.profile-pic, .account-info-avatar')
+        .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+
+    const nameEl  = document.querySelector('.account-info-name');
+    const emailEl = document.querySelector('.account-info-email');
+    const tagEl   = document.querySelector('.account-info-tag');
+    if (nameEl)  nameEl.textContent  = name;
+    if (emailEl) emailEl.textContent = email;
+    if (tagEl && tag) tagEl.textContent = tag;
+
+    if (!document.getElementById('navLogoutOverlay')) {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div class="logout-overlay" id="navLogoutOverlay">
+              <div class="logout-modal" role="dialog" aria-modal="true">
+                <div class="logout-icon">👋</div>
+                <h3>Log out of BreakRoom?</h3>
+                <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+                <div class="logout-actions">
+                  <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+                  <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+                </div>
+              </div>
+            </div>`);
+    }
+    let _navHref = 'login.html';
+    const _navOv = document.getElementById('navLogoutOverlay');
+    document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
+    _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
+    document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+        ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+        window.location.href = _navHref;
+    });
+    document.querySelectorAll('.signout-item a').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            _navHref = link.href;
+            _navOv.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+    document.querySelector('.profile-pic').addEventListener('click', () => {
+        const r = (localStorage.getItem('user_role') || '').toLowerCase();
+        window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
+    });
   })();
 </script>
     </body>

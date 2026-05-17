@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import mysql.connector
+from datetime import datetime
 
 app = Flask(__name__)
 CORS(app)
@@ -9,9 +10,61 @@ def get_db():
     return mysql.connector.connect(
         host="localhost",
         user="root",
+        port=3307,
         password="",
         database="breakroomdb"
     )
+
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+
+def parse_datetime(value, field_name):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field_name} is required")
+    normalized = value.strip().replace("T", " ")
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+        try:
+            return datetime.strptime(normalized, fmt).strftime("%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            continue
+    raise ValueError(f"{field_name} must be a valid datetime (YYYY-MM-DDTHH:MM)")
+
+def serialize_row(row):
+    """Convert datetime/Decimal fields to JSON-safe types."""
+    for k, v in row.items():
+        if hasattr(v, 'isoformat'):
+            row[k] = v.isoformat()
+        elif hasattr(v, '__float__'):
+            row[k] = float(v)
+    return row
+
+def verify_owner(cursor, tournament_id, organizer_id):
+    """
+    Checks the tournament exists and belongs to organizer_id.
+    Returns (row, error_response) — one of them will be None.
+    """
+    cursor.execute(
+        "SELECT organizer_id FROM tournament WHERE tournament_id = %s",
+        (tournament_id,)
+    )
+    row = cursor.fetchone()
+    if not row:
+        return None, (jsonify({"success": False, "message": "Tournament not found"}), 404)
+    stored = row[0] if isinstance(row, tuple) else row["organizer_id"]
+    if str(stored) != str(organizer_id):
+        return None, (jsonify({"success": False, "message": "Not authorised"}), 403)
+    return row, None
+
+def get_json_or_400():
+    """
+    Safely parse the request body as JSON.
+    Returns (data, None) on success or (None, error_response) on failure.
+    """
+    data = request.get_json(silent=True)
+    if data is None:
+        return None, (jsonify({"success": False,
+                               "message": "Request body must be valid JSON"}), 400)
+    return data, None
 
 
 # ════════════════════════════════════════════════════════════
@@ -25,43 +78,27 @@ def get_tournaments():
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
+        # FIX: single query instead of two near-identical blocks
+        query = """
+            SELECT t.*,
+                   bh.hall_name,
+                   u.full_name AS organizer_name,
+                   (SELECT COUNT(*) FROM tournament_registration tr
+                    WHERE tr.tournament_id = t.tournament_id) AS registered_count
+            FROM   tournament t
+            JOIN   billiard_hall bh ON t.hall_id   = bh.hall_id
+            JOIN   users         u  ON t.organizer_id = u.user_id
+        """
+        params = ()
         if owner_id:
-            cursor.execute("""
-                SELECT t.*,
-                       bh.hall_name,
-                       u.full_name AS organizer_name,
-                       (SELECT COUNT(*) FROM tournament_registration tr
-                        WHERE tr.tournament_id = t.tournament_id) AS registered_count
-                FROM   tournament t
-                JOIN   billiard_hall bh ON t.hall_id = bh.hall_id
-                JOIN   users u          ON t.organizer_id = u.user_id
-                WHERE  t.organizer_id = %s
-                ORDER  BY t.tournament_date ASC
-            """, (owner_id,))
-        else:
-            cursor.execute("""
-                SELECT t.*,
-                       bh.hall_name,
-                       u.full_name AS organizer_name,
-                       (SELECT COUNT(*) FROM tournament_registration tr
-                        WHERE tr.tournament_id = t.tournament_id) AS registered_count
-                FROM   tournament t
-                JOIN   billiard_hall bh ON t.hall_id = bh.hall_id
-                JOIN   users u          ON t.organizer_id = u.user_id
-                ORDER  BY t.tournament_date ASC
-            """)
+            query += " WHERE t.organizer_id = %s"
+            params = (owner_id,)
+        query += " ORDER BY t.tournament_date ASC"
 
-        rows = cursor.fetchall()
-
-        # Convert datetime/decimal fields to JSON-safe types
-        for r in rows:
-            for k, v in r.items():
-                if hasattr(v, 'isoformat'):        # datetime / date
-                    r[k] = v.isoformat()
-                elif hasattr(v, '__float__'):      # Decimal
-                    r[k] = float(v)
-
+        cursor.execute(query, params)
+        rows = [serialize_row(r) for r in cursor.fetchall()]
         return jsonify({"success": True, "tournaments": rows})
+
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
     finally:
@@ -71,27 +108,53 @@ def get_tournaments():
 
 # ════════════════════════════════════════════════════════════
 #  POST /tournaments
-#  Create a new tournament.
+#  Create a new tournament (Owner only).
 #  Payload (JSON):
 #    organizer_id, tournament_name, tournament_date,
 #    registration_deadline, registration_fee, allowed_class,
 #    game_mode, slots, prize_amount
-#  The hall_id is resolved from the owner's billiard_hall row.
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments", methods=["POST"])
 def create_tournament():
-    data = request.json
+    # FIX: safe JSON parsing
+    data, err = get_json_or_400()
+    if err:
+        return err
+
     required = ["organizer_id", "tournament_name", "tournament_date",
                 "registration_deadline", "registration_fee",
                 "allowed_class", "game_mode", "slots", "prize_amount"]
     missing = [f for f in required if data.get(f) in (None, "")]
     if missing:
         return jsonify({"success": False,
-                        "message": f"Missing: {', '.join(missing)}"}), 400
+                        "message": f"Missing fields: {', '.join(missing)}"}), 400
+
+    # FIX: validate datetime strings properly before hitting the DB
+    try:
+        tournament_date       = parse_datetime(data["tournament_date"],       "tournament_date")
+        registration_deadline = parse_datetime(data["registration_deadline"], "registration_deadline")
+    except ValueError as e:
+        return jsonify({"success": False, "message": str(e)}), 400
+
+    if registration_deadline >= tournament_date:
+        return jsonify({"success": False,
+                        "message": "Registration deadline must be before the tournament date"}), 400
 
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
+        # FIX: verify the organizer_id actually belongs to an Owner role
+        cursor.execute(
+            "SELECT role FROM users WHERE user_id = %s",
+            (data["organizer_id"],)
+        )
+        user = cursor.fetchone()
+        if not user:
+            return jsonify({"success": False, "message": "User not found"}), 404
+        if user["role"] != "owner":
+            return jsonify({"success": False,
+                            "message": "Only owners can create tournaments"}), 403
+
         # Resolve the owner's hall
         cursor.execute(
             "SELECT hall_id FROM billiard_hall WHERE owner_id = %s LIMIT 1",
@@ -113,8 +176,8 @@ def create_tournament():
             hall["hall_id"],
             data["organizer_id"],
             data["tournament_name"],
-            data["tournament_date"],
-            data["registration_deadline"],
+            tournament_date,
+            registration_deadline,
             data["registration_fee"],
             data["allowed_class"],
             data["game_mode"],
@@ -125,6 +188,7 @@ def create_tournament():
         return jsonify({"success": True,
                         "message": "Tournament created ✅",
                         "tournament_id": cursor.lastrowid})
+
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
@@ -140,8 +204,12 @@ def create_tournament():
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>", methods=["PUT"])
 def update_tournament(tournament_id):
-    data       = request.json
-    organizer  = data.get("organizer_id")
+    # FIX: safe JSON parsing
+    data, err = get_json_or_400()
+    if err:
+        return err
+
+    organizer = data.get("organizer_id")
     if not organizer:
         return jsonify({"success": False, "message": "organizer_id required"}), 400
 
@@ -154,26 +222,32 @@ def update_tournament(tournament_id):
     if not updates:
         return jsonify({"success": False, "message": "No updatable fields provided"}), 400
 
+    # FIX: validate any datetime strings that were sent
+    try:
+        if "tournament_date" in updates:
+            updates["tournament_date"] = parse_datetime(updates["tournament_date"], "tournament_date")
+        if "registration_deadline" in updates:
+            updates["registration_deadline"] = parse_datetime(updates["registration_deadline"], "registration_deadline")
+    except ValueError as e:
+        return jsonify({"success": False, "message": str(e)}), 400
+
     db     = get_db()
     cursor = db.cursor()
     try:
-        # Verify ownership
-        cursor.execute(
-            "SELECT organizer_id FROM tournament WHERE tournament_id = %s",
-            (tournament_id,)
-        )
-        row = cursor.fetchone()
-        if not row:
-            return jsonify({"success": False, "message": "Tournament not found"}), 404
-        if str(row[0]) != str(organizer):
-            return jsonify({"success": False, "message": "Not authorised"}), 403
+        # FIX: ownership check extracted to shared helper
+        _, err = verify_owner(cursor, tournament_id, organizer)
+        if err:
+            return err
 
         set_clause = ", ".join(f"{k} = %s" for k in updates)
         values     = list(updates.values()) + [tournament_id]
-        cursor.execute(f"UPDATE tournament SET {set_clause} WHERE tournament_id = %s",
-                       values)
+        cursor.execute(
+            f"UPDATE tournament SET {set_clause} WHERE tournament_id = %s",
+            values
+        )
         db.commit()
         return jsonify({"success": True, "message": "Tournament updated ✅"})
+
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
@@ -185,26 +259,24 @@ def update_tournament(tournament_id):
 # ════════════════════════════════════════════════════════════
 #  DELETE /tournaments/<id>
 #  Permanently delete a tournament (owner only).
-#  Also cascades to tournament_registration via FK.
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>", methods=["DELETE"])
 def delete_tournament(tournament_id):
-    organizer = request.json.get("organizer_id") if request.json else None
+    # FIX: safe JSON parsing instead of request.json.get() which crashes on bad body
+    data, err = get_json_or_400()
+    if err:
+        return err
+
+    organizer = data.get("organizer_id")
     if not organizer:
         return jsonify({"success": False, "message": "organizer_id required"}), 400
 
     db     = get_db()
     cursor = db.cursor()
     try:
-        cursor.execute(
-            "SELECT organizer_id FROM tournament WHERE tournament_id = %s",
-            (tournament_id,)
-        )
-        row = cursor.fetchone()
-        if not row:
-            return jsonify({"success": False, "message": "Tournament not found"}), 404
-        if str(row[0]) != str(organizer):
-            return jsonify({"success": False, "message": "Not authorised"}), 403
+        _, err = verify_owner(cursor, tournament_id, organizer)
+        if err:
+            return err
 
         # Remove registrations first (in case FK doesn't cascade)
         cursor.execute(
@@ -217,6 +289,7 @@ def delete_tournament(tournament_id):
         )
         db.commit()
         return jsonify({"success": True, "message": "Tournament deleted"})
+
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
@@ -227,32 +300,31 @@ def delete_tournament(tournament_id):
 
 # ════════════════════════════════════════════════════════════
 #  PATCH /tournaments/<id>/status
-#  Quick status toggle: open ↔ closed / cancelled / ongoing
 #  Payload: { organizer_id, status }
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>/status", methods=["PATCH"])
 def set_status(tournament_id):
-    data      = request.json
+    # FIX: safe JSON parsing
+    data, err = get_json_or_400()
+    if err:
+        return err
+
     organizer = data.get("organizer_id")
     status    = (data.get("status") or "").lower()
     valid     = {"open", "closed", "ongoing", "cancelled"}
 
-    if not organizer or status not in valid:
+    if not organizer:
+        return jsonify({"success": False, "message": "organizer_id is required"}), 400
+    if status not in valid:
         return jsonify({"success": False,
-                        "message": f"organizer_id and status ({'/'.join(valid)}) required"}), 400
+                        "message": f"status must be one of: {', '.join(sorted(valid))}"}), 400
 
     db     = get_db()
     cursor = db.cursor()
     try:
-        cursor.execute(
-            "SELECT organizer_id FROM tournament WHERE tournament_id = %s",
-            (tournament_id,)
-        )
-        row = cursor.fetchone()
-        if not row:
-            return jsonify({"success": False, "message": "Tournament not found"}), 404
-        if str(row[0]) != str(organizer):
-            return jsonify({"success": False, "message": "Not authorised"}), 403
+        _, err = verify_owner(cursor, tournament_id, organizer)
+        if err:
+            return err
 
         cursor.execute(
             "UPDATE tournament SET tournament_status = %s WHERE tournament_id = %s",
@@ -260,6 +332,7 @@ def set_status(tournament_id):
         )
         db.commit()
         return jsonify({"success": True, "message": f"Status set to {status}"})
+
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
@@ -275,7 +348,11 @@ def set_status(tournament_id):
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>/register", methods=["POST"])
 def register_player(tournament_id):
-    data        = request.json
+    # FIX: safe JSON parsing
+    data, err = get_json_or_400()
+    if err:
+        return err
+
     customer_id = data.get("customer_id")
     bil_class   = data.get("billiard_class", "")
     payment     = data.get("payment_method", "")
@@ -287,9 +364,11 @@ def register_player(tournament_id):
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
-        # Check tournament exists and is open
+        # FIX: lock the tournament row for the duration of this transaction
+        # to prevent race conditions overfilling slots
         cursor.execute(
-            "SELECT slots, tournament_status FROM tournament WHERE tournament_id = %s",
+            "SELECT slots, tournament_status FROM tournament "
+            "WHERE tournament_id = %s FOR UPDATE",
             (tournament_id,)
         )
         t = cursor.fetchone()
@@ -299,9 +378,10 @@ def register_player(tournament_id):
             return jsonify({"success": False,
                             "message": "Registration is not open for this tournament"}), 409
 
-        # Count current registrations
+        # Count current registrations (inside the same locked transaction)
         cursor.execute(
-            "SELECT COUNT(*) AS cnt FROM tournament_registration WHERE tournament_id = %s",
+            "SELECT COUNT(*) AS cnt FROM tournament_registration "
+            "WHERE tournament_id = %s",
             (tournament_id,)
         )
         filled = cursor.fetchone()["cnt"]
@@ -329,8 +409,7 @@ def register_player(tournament_id):
 
     except mysql.connector.IntegrityError:
         db.rollback()
-        return jsonify({"success": False,
-                        "message": "Already registered"}), 409
+        return jsonify({"success": False, "message": "Already registered"}), 409
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500

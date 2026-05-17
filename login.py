@@ -21,6 +21,7 @@ def get_db():
     return mysql.connector.connect(
         host="localhost",
         user="root",
+        port=3307,
         password="",
         database="breakroomdb"
     )
@@ -188,7 +189,7 @@ def login():
     try:
         cursor.execute(
             """
-            SELECT user_id, full_name, password_hash, role, profile_picture
+            SELECT user_id, full_name, email, password_hash, role, profile_picture
             FROM   users
             WHERE  email = %s
             """,
@@ -206,6 +207,7 @@ def login():
                 "user": {
                     "user_id":         user["user_id"],
                     "name":            user["full_name"],
+                    "email":           user["email"],
                     "role":            user["role"].capitalize(),
                     "profile_picture": user["profile_picture"]
                 }
@@ -238,6 +240,50 @@ def check_email():
         cursor.execute("SELECT 1 FROM users WHERE email = %s", (email,))
         taken = cursor.fetchone() is not None
         return jsonify({"available": not taken})
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ════════════════════════════════════════════════════════════
+#  POST /reset-password
+#  Payload: { email, new_password }
+#  Verifies the email exists, then updates the password hash.
+# ════════════════════════════════════════════════════════════
+@app.route("/reset-password", methods=["POST"])
+def reset_password():
+    data         = request.json or {}
+    email        = (data.get("email") or "").strip()
+    new_password = data.get("new_password") or ""
+
+    if not email or not new_password:
+        return jsonify({"success": False,
+                        "message": "Email and new password are required"}), 400
+
+    if len(new_password) < 8:
+        return jsonify({"success": False,
+                        "message": "Password must be at least 8 characters"}), 400
+
+    db     = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute("SELECT user_id FROM users WHERE email = %s", (email,))
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"success": False,
+                            "message": "No account found with that email address"}), 404
+
+        new_hash = generate_password_hash(new_password)
+        cursor.execute(
+            "UPDATE users SET password_hash = %s WHERE email = %s",
+            (new_hash, email)
+        )
+        db.commit()
+        return jsonify({"success": True, "message": "Password reset successfully"})
+
+    except Exception as e:
+        db.rollback()
+        return jsonify({"success": False, "message": str(e)}), 500
     finally:
         cursor.close()
         db.close()

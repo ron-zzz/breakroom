@@ -155,7 +155,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 999;
+  top: 90px;
+  z-index: 1001;
   background: rgba(15, 22, 40, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -385,13 +386,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 .logout-btn-confirm:hover { background: #a93226; }
 </style>
 
-<style>
-  .nav-user-name {
-    font-size: 0.9rem; font-weight: 600; color: #fff;
-    margin-right: 8px; white-space: nowrap;
-  }
-  #nav-account { display: flex; align-items: center; }
-</style>
 </head>
 
 <body>
@@ -412,7 +406,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         </ul>
       </li>
       <li class="dropdown">
-        <a href="shop.html">Shop ▾</a>
+        <a href="shop_pages/shop.html">Shop ▾</a>
         <ul class="dropdown-menu">
           <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
           <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
@@ -423,7 +417,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </li>
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html">Contact</a></li>
-      <li class="account-item" id="nav-account"></li>
+      <li class="account-item">
+        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+        <ul class="dropdown-menu account-dropdown-menu">
+          <li class="account-info">
+            <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+            <div class="account-info-text">
+              <span class="account-info-name">Juan dela Cruz</span>
+              <span class="account-info-email">redacted103@example.com</span>
+              <span class="account-info-tag">🎱 Player</span>
+            </div>
+          </li>
+          <div class="menu-divider"></div>
+          <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+          <div class="menu-divider"></div>
+          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+        </ul>
+      </li>
     </ul>
   </div>
   <div class="navline">
@@ -1332,22 +1342,63 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     }
   });
 
-  // ── Build navbar (name only, no logout button) ─────────
-  function buildNavAccount() {
-    const userId   = localStorage.getItem('user_id');
-    const userName = localStorage.getItem('user_name');
-    const navItem  = document.getElementById('nav-account');
-    if (!navItem) return;
-    if (userId && userName) {
-      const role    = localStorage.getItem('user_role');
-      const hubLink = role === 'owner' ? 'ownerhub.html' : 'playerhub.html';
-      navItem.innerHTML =
-        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>';
-    } else {
-      navItem.innerHTML =
-        '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
+  // ── Navbar user display ──────────────────────────────────────
+  (function () {
+    const name    = localStorage.getItem('user_name')    || 'Guest';
+    const rawEmail = localStorage.getItem('user_email')  || '';
+    const email    = rawEmail === 'undefined' ? '' : rawEmail;
+    const role    = localStorage.getItem('user_role')    || '';
+    const picture = localStorage.getItem('user_picture') || '';
+    const pic     = picture ? picture : 'index_assets/profile.jpg';
+    const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
+
+    document.querySelectorAll('.profile-pic, .account-info-avatar')
+        .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+
+    const nameEl  = document.querySelector('.account-info-name');
+    const emailEl = document.querySelector('.account-info-email');
+    const tagEl   = document.querySelector('.account-info-tag');
+    if (nameEl)  nameEl.textContent  = name;
+    if (emailEl) emailEl.textContent = email;
+    if (tagEl && tag) tagEl.textContent = tag;
+
+    if (!document.getElementById('navLogoutOverlay')) {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div class="logout-overlay" id="navLogoutOverlay">
+              <div class="logout-modal" role="dialog" aria-modal="true">
+                <div class="logout-icon">👋</div>
+                <h3>Log out of BreakRoom?</h3>
+                <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+                <div class="logout-actions">
+                  <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+                  <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+                </div>
+              </div>
+            </div>`);
     }
-  }
+    let _navHref = 'login.html';
+    const _navOv = document.getElementById('navLogoutOverlay');
+    document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
+    _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
+    document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+        ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+        window.location.href = _navHref;
+    });
+    document.querySelectorAll('.signout-item a').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            _navHref = link.href;
+            _navOv.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+    document.querySelector('.profile-pic').addEventListener('click', () => {
+        const r = (localStorage.getItem('user_role') || '').toLowerCase();
+        window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
+    });
+  })();
+  function buildNavAccount() {}
 
   // ── Logout confirm modal ──────────────────────────────────
   const logoutOverlay = document.getElementById('logoutOverlay');

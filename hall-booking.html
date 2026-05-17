@@ -8,32 +8,6 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-        <style>
-        .nav-user-name {
-            font-size: 0.9rem; font-weight: 600; color: #fff;
-            margin-right: 8px; white-space: nowrap;
-        }
-        .nav-logout-btn {
-            background: transparent; border: 1px solid rgba(255,255,255,0.5);
-            color: #fff; border-radius: 20px; padding: 4px 14px;
-            font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
-        }
-        .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
-        #nav-account { display: flex; align-items: center; }
-    </style>
-    <style>
-        .nav-user-name {
-            font-size: 0.9rem; font-weight: 600; color: #fff;
-            margin-right: 8px; white-space: nowrap;
-        }
-        .nav-logout-btn {
-            background: transparent; border: 1px solid rgba(255,255,255,0.5);
-            color: #fff; border-radius: 20px; padding: 4px 14px;
-            font-size: 0.8rem; cursor: pointer; transition: background 0.2s;
-        }
-        .nav-logout-btn:hover { background: rgba(255,255,255,0.15); }
-        #nav-account { display: flex; align-items: center; }
-    </style>
 </head>
     <body>
         <nav class="navbar">
@@ -63,7 +37,23 @@
                     </li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
-                    <li class="account-item" id="nav-account"></li>
+                    <li class="account-item">
+                        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        <ul class="dropdown-menu account-dropdown-menu">
+                            <li class="account-info">
+                                <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+                                <div class="account-info-text">
+                                    <span class="account-info-name">Juan dela Cruz</span>
+                                    <span class="account-info-email">redacted103@example.com</span>
+                                    <span class="account-info-tag">🎱 Player</span>
+                                </div>
+                            </li>
+                            <div class="menu-divider"></div>
+                            <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+                            <div class="menu-divider"></div>
+                            <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+                        </ul>
+                    </li>
                 </ul>
             </div>
             <div class="navline">
@@ -645,68 +635,68 @@
             setInterval(loadTableStatuses, 60_000);
         </script>
     <script>
-            // ── Auth-aware navbar ──────────────────────────────────────────
-            (function () {
-                const userId   = localStorage.getItem('user_id');
-                const userName = localStorage.getItem('user_name');
-                const navItem  = document.getElementById('nav-account');
-                if (!navItem) return;
-                if (userId && userName) {
-                    const role = localStorage.getItem('user_role');
-                    const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
-                    navItem.innerHTML =
-                        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
-                        '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
-                } else {
-                    navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
-                }
-            })();
+        (function () {
+            const name    = localStorage.getItem('user_name')    || 'Guest';
+            const rawEmail = localStorage.getItem('user_email')  || '';
+            const email    = rawEmail === 'undefined' ? '' : rawEmail;
+            const role    = localStorage.getItem('user_role')    || '';
+            const picture = localStorage.getItem('user_picture') || '';
+            const pic     = picture ? picture : 'index_assets/profile.jpg';
+            const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
 
-            function authLogout() {
-                localStorage.removeItem('user_id');
-                localStorage.removeItem('user_name');
-                localStorage.removeItem('user_role');
-                window.location.href = 'index.html';
-            }
-            // ── Page-level login guard ────────────────────────────────────
-            (function () {
-                if (!localStorage.getItem('user_id')) {
-                    sessionStorage.setItem('login_redirect', 'hall-booking.html');
-                    window.location.href = 'login.html';
-                }
-            })();
-        </script>
-    <script>
-            // ── Auth-aware navbar ──────────────────────────────────────────
-            (function () {
-                const userId   = localStorage.getItem('user_id');
-                const userName = localStorage.getItem('user_name');
-                const navItem  = document.getElementById('nav-account');
-                if (!navItem) return;
-                if (userId && userName) {
-                    const role = localStorage.getItem('user_role');
-                    const hubLink = role === 'Owner' ? 'ownerhub.html' : 'playerhub.html';
-                    navItem.innerHTML =
-                        '<a href="' + hubLink + '" class="nav-user-name">👤 ' + userName + '</a>' +
-                        '<button class="nav-logout-btn" onclick="authLogout()">Log Out</button>';
-                } else {
-                    navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
-                }
-            })();
+            document.querySelectorAll('.profile-pic, .account-info-avatar')
+                .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
 
-            function authLogout() {
-                localStorage.removeItem('user_id');
-                localStorage.removeItem('user_name');
-                localStorage.removeItem('user_role');
-                window.location.href = 'index.html';
+            const nameEl  = document.querySelector('.account-info-name');
+            const emailEl = document.querySelector('.account-info-email');
+            const tagEl   = document.querySelector('.account-info-tag');
+            if (nameEl)  nameEl.textContent  = name;
+            if (emailEl) emailEl.textContent = email;
+            if (tagEl && tag) tagEl.textContent = tag;
+
+            if (!document.getElementById('navLogoutOverlay')) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="logout-overlay" id="navLogoutOverlay">
+                      <div class="logout-modal" role="dialog" aria-modal="true">
+                        <div class="logout-icon">👋</div>
+                        <h3>Log out of BreakRoom?</h3>
+                        <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+                        <div class="logout-actions">
+                          <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+                          <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+                        </div>
+                      </div>
+                    </div>`);
             }
-            // ── Page-level login guard ────────────────────────────────────
-            (function () {
-                if (!localStorage.getItem('user_id')) {
-                    sessionStorage.setItem('login_redirect', 'hall-booking.html');
-                    window.location.href = 'login.html';
-                }
-            })();
-        </script>
+            let _navHref = 'login.html';
+            const _navOv = document.getElementById('navLogoutOverlay');
+            document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
+            _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
+            document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+                ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+                window.location.href = _navHref;
+            });
+            document.querySelectorAll('.signout-item a').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    _navHref = link.href;
+                    _navOv.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            document.querySelector('.profile-pic').addEventListener('click', () => {
+                const r = (localStorage.getItem('user_role') || '').toLowerCase();
+                window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
+            });
+        })();
+        // ── Page-level login guard ────────────────────────────────────
+        (function () {
+            if (!localStorage.getItem('user_id')) {
+                sessionStorage.setItem('login_redirect', 'hall-booking.html');
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
     </body>
 </html>

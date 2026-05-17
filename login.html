@@ -5,8 +5,67 @@
         <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
 
-        <!-- Modal CSS -->
+        <!-- Forgot Password + Modal CSS -->
         <style>
+        /* ── Forgot Password Modal ── */
+        .fp-overlay {
+          display: none;
+          position: fixed;
+          inset: 0;
+          background: rgba(15,22,40,0.55);
+          backdrop-filter: blur(6px);
+          z-index: 9999;
+          justify-content: center;
+          align-items: center;
+        }
+        .fp-overlay.active { display: flex; }
+        .fp-box {
+          background: #fff;
+          border-radius: 16px;
+          padding: 36px;
+          width: 90%;
+          max-width: 420px;
+          position: relative;
+          font-family: 'Inter', sans-serif;
+          box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+        }
+        .fp-close {
+          position: absolute;
+          top: 14px; right: 16px;
+          background: none; border: none;
+          font-size: 1.2rem; cursor: pointer; color: #666;
+        }
+        .fp-box h3 {
+          font-family: 'Space Grotesk', sans-serif;
+          color: #1f2a44;
+          margin-bottom: 6px;
+        }
+        .fp-box p { font-size: 0.88rem; color: #64748b; margin-bottom: 20px; }
+        .fp-label { display: block; font-size: 0.8rem; font-weight: 600; color: #4a5568; margin-bottom: 5px; }
+        .fp-input {
+          width: 100%; padding: 10px 14px;
+          border: 1.5px solid #e2e8f0; border-radius: 10px;
+          font-size: 0.9rem; font-family: 'Inter', sans-serif;
+          color: #1f2a44; background: #f8fafc; outline: none;
+          box-sizing: border-box; margin-bottom: 14px;
+          transition: border-color 0.15s;
+        }
+        .fp-input:focus { border-color: #1f2a44; background: #fff; }
+        .fp-btn {
+          width: 100%; padding: 12px;
+          background: #1f2a44; color: #fff;
+          border: none; border-radius: 10px;
+          font-size: 0.92rem; font-weight: 700;
+          font-family: 'Inter', sans-serif;
+          cursor: pointer; transition: background 0.15s;
+          margin-top: 4px;
+        }
+        .fp-btn:hover { background: #2d3f68; }
+        .fp-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .fp-msg { font-size: 0.85rem; margin-top: 12px; text-align: center; min-height: 20px; }
+        .fp-msg.success { color: #16a34a; }
+        .fp-msg.error   { color: #dc2626; }
+
         .policy-modal-overlay {
           display: none;
           position: fixed;
@@ -118,7 +177,28 @@
             </div>
         </div>
 
-        <!-- Modal -->
+        <!-- Forgot Password Modal -->
+        <div class="fp-overlay" id="fpOverlay">
+          <div class="fp-box">
+            <button class="fp-close" id="fpClose">✕</button>
+            <h3>Reset Password</h3>
+            <p>Enter the email address on your account and choose a new password.</p>
+
+            <label class="fp-label" for="fpEmail">Email Address</label>
+            <input class="fp-input" type="email" id="fpEmail" placeholder="you@example.com">
+
+            <label class="fp-label" for="fpNew">New Password</label>
+            <input class="fp-input" type="password" id="fpNew" placeholder="At least 8 characters">
+
+            <label class="fp-label" for="fpConfirm">Confirm New Password</label>
+            <input class="fp-input" type="password" id="fpConfirm" placeholder="Repeat new password">
+
+            <button class="fp-btn" id="fpSubmit">Reset Password</button>
+            <div class="fp-msg" id="fpMsg"></div>
+          </div>
+        </div>
+
+        <!-- Policy Modal -->
         <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
             <div class="policy-modal-box" onclick="event.stopPropagation()">
                 <button class="policy-modal-close" onclick="closeModal()">✕</button>
@@ -127,6 +207,78 @@
         </div>
 
         <script>
+            // ── Forgot Password ──────────────────────────────────────
+            const fpOverlay = document.getElementById('fpOverlay');
+            const fpMsg     = document.getElementById('fpMsg');
+
+            document.querySelector('.forgot-password').addEventListener('click', e => {
+                e.preventDefault();
+                fpOverlay.classList.add('active');
+                fpMsg.textContent = '';
+                fpMsg.className = 'fp-msg';
+                document.getElementById('fpEmail').value   = '';
+                document.getElementById('fpNew').value     = '';
+                document.getElementById('fpConfirm').value = '';
+            });
+
+            document.getElementById('fpClose').addEventListener('click', () => {
+                fpOverlay.classList.remove('active');
+            });
+            fpOverlay.addEventListener('click', e => {
+                if (e.target === fpOverlay) fpOverlay.classList.remove('active');
+            });
+
+            document.getElementById('fpSubmit').addEventListener('click', async () => {
+                const email   = document.getElementById('fpEmail').value.trim();
+                const newPw   = document.getElementById('fpNew').value;
+                const confirm = document.getElementById('fpConfirm').value;
+                const btn     = document.getElementById('fpSubmit');
+
+                fpMsg.textContent = '';
+                fpMsg.className = 'fp-msg';
+
+                if (!email || !newPw || !confirm) {
+                    fpMsg.textContent = 'Please fill in all fields.';
+                    fpMsg.className = 'fp-msg error';
+                    return;
+                }
+                if (newPw.length < 8) {
+                    fpMsg.textContent = 'New password must be at least 8 characters.';
+                    fpMsg.className = 'fp-msg error';
+                    return;
+                }
+                if (newPw !== confirm) {
+                    fpMsg.textContent = 'Passwords do not match.';
+                    fpMsg.className = 'fp-msg error';
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Resetting…';
+                try {
+                    const res  = await fetch('http://127.0.0.1:5000/reset-password', {
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body:    JSON.stringify({ email, new_password: newPw })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        fpMsg.textContent = '✅ Password reset! You can now log in.';
+                        fpMsg.className = 'fp-msg success';
+                        setTimeout(() => fpOverlay.classList.remove('active'), 2000);
+                    } else {
+                        fpMsg.textContent = data.message;
+                        fpMsg.className = 'fp-msg error';
+                    }
+                } catch (_) {
+                    fpMsg.textContent = 'Could not connect to the server.';
+                    fpMsg.className = 'fp-msg error';
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Reset Password';
+                }
+            });
+
             // ── Modal ────────────────────────────────────────────────
             const policies = {
                 tos: `
@@ -206,10 +358,11 @@
 
                     if (result.success) {
                         // Persist user info for other pages
-                        localStorage.setItem('user_id',          result.user.user_id);
-                        localStorage.setItem('user_name',        result.user.name);
-                        localStorage.setItem('user_role',        result.user.role);
-                        localStorage.setItem('user_picture',     result.user.profile_picture || '');
+                        localStorage.setItem('user_id',      result.user.user_id);
+                        localStorage.setItem('user_name',    result.user.name);
+                        localStorage.setItem('user_email',   result.user.email   || '');
+                        localStorage.setItem('user_role',    result.user.role);
+                        localStorage.setItem('user_picture', result.user.profile_picture || '');
 
                         // Honor any pre-login redirect (e.g. from a booking page)
                         const returnTo = sessionStorage.getItem('login_redirect');
