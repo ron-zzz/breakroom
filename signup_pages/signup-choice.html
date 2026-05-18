@@ -9,6 +9,43 @@
                 width: 100%;
                 margin-top: 8px;
             }
+            .policy-modal-overlay {
+              display: none;
+              position: fixed;
+              inset: 0;
+              background: rgba(0,0,0,0.6);
+              z-index: 9999;
+              justify-content: center;
+              align-items: center;
+            }
+            .policy-modal-overlay.active { display: flex; }
+            .policy-modal-box {
+              background: #fff;
+              border-radius: 12px;
+              padding: 40px;
+              max-width: 600px;
+              width: 90%;
+              max-height: 80vh;
+              overflow-y: auto;
+              position: relative;
+            }
+            .policy-modal-close {
+              position: absolute;
+              top: 16px;
+              right: 16px;
+              background: none;
+              border: none;
+              font-size: 1.3rem;
+              cursor: pointer;
+              color: #333;
+            }
+            #policy-modal-content h2 { color: #1f2a44; margin-bottom: 16px; }
+            #policy-modal-content p, #policy-modal-content li {
+              font-size: 0.95rem;
+              line-height: 1.7;
+              color: #444;
+            }
+            #policy-modal-content ul { padding-left: 20px; margin-bottom: 12px; }
         </style>
     </head>
     
@@ -72,12 +109,60 @@
                     <a href="../login.html" class="auth-signin-link">LOG IN</a>
 
                     <p class="auth-footer">
-                        By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                        By creating an account, you agree to our <a href="#" onclick="openModal('tos')">Terms of Service</a> and <a href="#" onclick="openModal('privacy')">Privacy Policy</a>
                     </p>
-                    
+
                 </div>
             </div>
         </div>
+
+        <!-- Policy Modal -->
+        <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
+            <div class="policy-modal-box" onclick="event.stopPropagation()">
+                <button class="policy-modal-close" onclick="closeModal()">✕</button>
+                <div id="policy-modal-content"></div>
+            </div>
+        </div>
+
+        <script>
+            const policies = {
+                tos: `
+                    <h2>Terms of Service</h2>
+                    <p>Last updated: May 2026</p>
+                    <p>By using BreakRoom, you agree to the following terms:</p>
+                    <ul>
+                        <li>You must be at least 13 years old to use this platform.</li>
+                        <li>You are responsible for maintaining the security of your account.</li>
+                        <li>Bookings are subject to venue availability and cancellation policies.</li>
+                        <li>BreakRoom reserves the right to suspend accounts that violate our guidelines.</li>
+                        <li>All payments are processed securely. Refunds are subject to our refund policy.</li>
+                        <li>We may update these terms at any time. Continued use means you accept the changes.</li>
+                    </ul>
+                    <p>For questions, contact us at redacted1@example.com.</p>
+                `,
+                privacy: `
+                    <h2>Privacy Policy</h2>
+                    <p>Last updated: May 2026</p>
+                    <p>BreakRoom takes your privacy seriously. Here's how we handle your data:</p>
+                    <ul>
+                        <li>We collect your name, email, and booking history to provide our services.</li>
+                        <li>Your data is never sold to third parties.</li>
+                        <li>We use cookies to improve your browsing experience.</li>
+                        <li>You can request deletion of your account and data at any time.</li>
+                        <li>Payment information is processed securely and not stored on our servers.</li>
+                        <li>We may share anonymized data for analytics purposes only.</li>
+                    </ul>
+                    <p>For privacy concerns, contact us at redacted102@example.com.</p>
+                `
+            };
+            function openModal(type) {
+                document.getElementById('policy-modal-content').innerHTML = policies[type];
+                document.getElementById('policy-modal').classList.add('active');
+            }
+            function closeModal() {
+                document.getElementById('policy-modal').classList.remove('active');
+            }
+        </script>
         <script>
             const radios = document.querySelectorAll('input[name="role"]');
             const nextBtn = document.getElementById('next-btn');
