@@ -1011,6 +1011,90 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   </div>
 </div>
 
+<!-- ═══ VIEW PARTICIPANTS MODAL ═══ -->
+<div id="participantsOverlay" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1100;
+  background:rgba(15,22,40,0.65);
+  backdrop-filter:blur(6px);
+  align-items:center;
+  justify-content:center;
+">
+  <div id="participantsModal" style="
+    background:#fff;
+    border-radius:20px;
+    width:100%;
+    max-width:760px;
+    max-height:88vh;
+    overflow-y:auto;
+    padding:36px;
+    position:relative;
+    box-shadow:0 24px 64px rgba(15,22,40,0.25);
+    font-family:'Inter',sans-serif;
+    scrollbar-width:thin;
+    scrollbar-color:#c8d0e0 transparent;
+  ">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <div>
+        <h2 id="participantsTitle" style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;color:#1f2a44;"></h2>
+        <p id="participantsSubtitle" style="font-size:0.85rem;color:#6b7a99;margin-top:4px;"></p>
+      </div>
+      <button id="participantsClose" style="
+        background:#f4f6fb;border:none;border-radius:50%;
+        width:36px;height:36px;font-size:1.1rem;cursor:pointer;
+        color:#4a5568;display:flex;align-items:center;justify-content:center;
+        flex-shrink:0;
+      ">✕</button>
+    </div>
+
+    <!-- Registrations table -->
+    <div id="participantsTableWrap" style="overflow-x:auto;">
+      <table id="participantsTable" style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+        <thead>
+          <tr style="background:#f4f6fb;text-align:left;">
+            <th style="padding:10px 14px;font-weight:700;color:#1f2a44;border-bottom:2px solid #e2e8f0;white-space:nowrap;">Player Name</th>
+            <th style="padding:10px 14px;font-weight:700;color:#1f2a44;border-bottom:2px solid #e2e8f0;">Email</th>
+            <th style="padding:10px 14px;font-weight:700;color:#1f2a44;border-bottom:2px solid #e2e8f0;white-space:nowrap;">Class</th>
+            <th style="padding:10px 14px;font-weight:700;color:#1f2a44;border-bottom:2px solid #e2e8f0;white-space:nowrap;">Method</th>
+            <th style="padding:10px 14px;font-weight:700;color:#1f2a44;border-bottom:2px solid #e2e8f0;white-space:nowrap;">Status</th>
+            <th style="padding:10px 14px;font-weight:700;color:#1f2a44;border-bottom:2px solid #e2e8f0;white-space:nowrap;">Save</th>
+          </tr>
+        </thead>
+        <tbody id="participantsTbody"></tbody>
+      </table>
+      <p id="participantsEmpty" style="display:none;text-align:center;color:#8a93a8;padding:28px 0;font-size:0.9rem;">No participants yet.</p>
+    </div>
+
+    <!-- Walk-in form -->
+    <div style="margin-top:28px;padding-top:24px;border-top:2px dashed #e2e8f0;">
+      <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.95rem;color:#1f2a44;margin-bottom:14px;">Add Walk-in Player</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px;">
+          <label style="font-size:0.78rem;font-weight:600;color:#4a5568;">Name <span style="color:#e55;">*</span></label>
+          <input id="walkinName" type="text" placeholder="Player name"
+            style="border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 13px;font-size:0.88rem;
+                   font-family:'Inter',sans-serif;color:#1f2a44;background:#f8fafc;outline:none;width:100%;">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px;">
+          <label style="font-size:0.78rem;font-weight:600;color:#4a5568;">Email (optional)</label>
+          <input id="walkinEmail" type="email" placeholder="redacted104@example.com"
+            style="border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 13px;font-size:0.88rem;
+                   font-family:'Inter',sans-serif;color:#1f2a44;background:#f8fafc;outline:none;width:100%;">
+        </div>
+        <button id="walkinAddBtn" style="
+          background:#1f2a44;color:#fff;border:none;border-radius:10px;
+          padding:10px 20px;font-size:0.88rem;font-weight:700;
+          font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;
+          transition:background 0.15s;flex-shrink:0;
+        ">+ Add</button>
+      </div>
+      <p id="walkinMsg" style="font-size:0.8rem;margin-top:8px;min-height:18px;"></p>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ LOGOUT CONFIRM MODAL ═══ -->
 <div class="logout-overlay" id="logoutOverlay">
   <div class="logout-modal" role="dialog" aria-modal="true" aria-label="Confirm Sign Out">
@@ -1510,6 +1594,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
               <button class="btn-mini" onclick="toggleStatus(${t.tournament_id}, '${t.tournament_status}')">
                 ${t.tournament_status === 'open' ? 'Close' : 'Reopen'}
               </button>
+              <button class="btn-mini" onclick="viewParticipants(${t.tournament_id})">Participants</button>
               <button class="btn-mini" style="color:#e55;"
                 onclick="deleteTournament(${t.tournament_id}, '${t.tournament_name.replace(/'/g,"\\'")}')">Delete</button>
             </div>
@@ -1552,8 +1637,194 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   document.querySelector('a[href="tournaments.html"].quick-card')
     ?.addEventListener('click', () => { sessionStorage.setItem('open_host_modal', '1'); });
 
+  // ── Participants Modal ────────────────────────────────────
+  const participantsOverlay = document.getElementById('participantsOverlay');
+  let currentParticipantTid = null;
+
+  function openParticipantsModal() {
+    participantsOverlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeParticipantsModal() {
+    participantsOverlay.style.display = 'none';
+    document.body.style.overflow = '';
+    currentParticipantTid = null;
+  }
+
+  document.getElementById('participantsClose').addEventListener('click', closeParticipantsModal);
+  participantsOverlay.addEventListener('click', e => {
+    if (e.target === participantsOverlay) closeParticipantsModal();
+  });
+
+  async function viewParticipants(tournamentId) {
+    currentParticipantTid = tournamentId;
+    document.getElementById('participantsTitle').textContent = 'Loading…';
+    document.getElementById('participantsSubtitle').textContent = '';
+    document.getElementById('participantsTbody').innerHTML = '';
+    document.getElementById('participantsEmpty').style.display = 'none';
+    document.getElementById('walkinName').value = '';
+    document.getElementById('walkinEmail').value = '';
+    document.getElementById('walkinMsg').textContent = '';
+    openParticipantsModal();
+    await refreshParticipantsTable(tournamentId);
+  }
+
+  async function refreshParticipantsTable(tournamentId) {
+    try {
+      const res  = await fetch(`http://127.0.0.1:5002/tournaments/${tournamentId}/registrations?owner_id=${OWNER_ID}`);
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById('participantsTitle').textContent = 'Error';
+        document.getElementById('participantsSubtitle').textContent = data.message;
+        return;
+      }
+
+      const t    = data.tournament;
+      const regs = data.registrations;
+
+      document.getElementById('participantsTitle').textContent =
+        `Participants — ${t.tournament_name} (${regs.length} / ${t.slots})`;
+      document.getElementById('participantsSubtitle').textContent =
+        `${t.hall_name}  ·  ${new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+
+      const tbody = document.getElementById('participantsTbody');
+      tbody.innerHTML = '';
+
+      if (!regs.length) {
+        document.getElementById('participantsEmpty').style.display = '';
+        return;
+      }
+      document.getElementById('participantsEmpty').style.display = 'none';
+
+      regs.forEach(r => {
+        const isWalkin = !r.customer_id;
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #f0f3f8';
+        tr.innerHTML = `
+          <td style="padding:10px 14px;color:#1f2a44;font-weight:500;">
+            ${r.display_name || '—'}
+            ${isWalkin ? '<span style="font-size:0.68rem;font-weight:700;background:rgba(31,42,68,0.08);color:#1f2a44;padding:2px 7px;border-radius:99px;margin-left:6px;">Walk-in</span>' : ''}
+          </td>
+          <td style="padding:10px 14px;color:#4a5568;font-size:0.82rem;">${r.display_email || '—'}</td>
+          <td style="padding:10px 14px;color:#4a5568;">${r.billiard_class ? 'Class ' + r.billiard_class : '—'}</td>
+          <td style="padding:10px 14px;color:#4a5568;">${r.payment_method || '—'}</td>
+          <td style="padding:10px 14px;">
+            <select data-regid="${r.registration_id}" class="ps-status-select" style="
+              border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 10px;
+              font-size:0.82rem;font-family:'Inter',sans-serif;color:#1f2a44;
+              background:#f8fafc;outline:none;cursor:pointer;
+            ">
+              <option value="Unpaid" ${r.payment_status === 'Unpaid' ? 'selected' : ''}>Unpaid</option>
+              <option value="Paid"   ${r.payment_status === 'Paid'   ? 'selected' : ''}>Paid</option>
+            </select>
+          </td>
+          <td style="padding:10px 14px;">
+            <button data-regid="${r.registration_id}" class="ps-save-btn" style="
+              background:#1f2a44;color:#fff;border:none;border-radius:8px;
+              padding:5px 14px;font-size:0.8rem;font-weight:700;
+              font-family:'Inter',sans-serif;cursor:pointer;
+            ">Save</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Attach save handlers
+      tbody.querySelectorAll('.ps-save-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const regId = btn.dataset.regid;
+          const row   = btn.closest('tr');
+          const sel   = row.querySelector('.ps-status-select');
+          const newStatus = sel.value;
+          btn.disabled    = true;
+          btn.textContent = '…';
+          try {
+            const res  = await fetch(
+              `http://127.0.0.1:5002/tournaments/${tournamentId}/registrations/${regId}/payment`,
+              {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ owner_id: OWNER_ID, payment_status: newStatus })
+              }
+            );
+            const data = await res.json();
+            if (data.success) {
+              btn.textContent = 'Saved!';
+              setTimeout(() => { btn.textContent = 'Save'; btn.disabled = false; }, 1500);
+            } else {
+              alert(data.message);
+              btn.textContent = 'Save';
+              btn.disabled    = false;
+            }
+          } catch (_) {
+            alert('Connection error — is tournaments.py running?');
+            btn.textContent = 'Save';
+            btn.disabled    = false;
+          }
+        });
+      });
+
+    } catch (err) {
+      document.getElementById('participantsTitle').textContent = 'Connection error';
+      document.getElementById('participantsSubtitle').textContent = 'Is tournaments.py running on port 5002?';
+    }
+  }
+
+  // Walk-in add handler
+  document.getElementById('walkinAddBtn').addEventListener('click', async () => {
+    const name  = document.getElementById('walkinName').value.trim();
+    const email = document.getElementById('walkinEmail').value.trim();
+    const msgEl = document.getElementById('walkinMsg');
+
+    if (!name) {
+      msgEl.style.color = '#e55';
+      msgEl.textContent = 'Player name is required.';
+      document.getElementById('walkinName').focus();
+      return;
+    }
+    if (!currentParticipantTid) return;
+
+    document.getElementById('walkinAddBtn').disabled    = true;
+    document.getElementById('walkinAddBtn').textContent = 'Adding…';
+    msgEl.textContent = '';
+
+    try {
+      const res  = await fetch(
+        `http://127.0.0.1:5002/tournaments/${currentParticipantTid}/registrations/walkin`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ owner_id: OWNER_ID, player_name: name, player_email: email || undefined })
+        }
+      );
+      const data = await res.json();
+      if (data.success) {
+        msgEl.style.color  = '#15803d';
+        msgEl.textContent  = 'Walk-in player added.';
+        document.getElementById('walkinName').value  = '';
+        document.getElementById('walkinEmail').value = '';
+        await refreshParticipantsTable(currentParticipantTid);
+      } else {
+        msgEl.style.color  = '#e55';
+        msgEl.textContent  = data.message;
+      }
+    } catch (_) {
+      msgEl.style.color  = '#e55';
+      msgEl.textContent  = 'Connection error.';
+    }
+
+    document.getElementById('walkinAddBtn').disabled    = false;
+    document.getElementById('walkinAddBtn').textContent = '+ Add';
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeParticipantsModal();
+  });
+
   loadOwnerTournaments();
 </script>
+
     <script src="navbar.js"></script>
 </body>
 </html>

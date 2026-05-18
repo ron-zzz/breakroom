@@ -355,24 +355,24 @@ def set_status(tournament_id):
 # ════════════════════════════════════════════════════════════
 @app.route("/tournaments/<int:tournament_id>/register", methods=["POST"])
 def register_player(tournament_id):
-    # FIX: safe JSON parsing
     data, err = get_json_or_400()
     if err:
         return err
 
-    customer_id = data.get("customer_id")
-    payment     = data.get("payment_method", "")
+    customer_id  = data.get("customer_id")
+    payment      = (data.get("payment_method") or "").strip()
+    phone_number = (data.get("phone_number") or "").strip()
 
     if not customer_id or not payment:
         return jsonify({"success": False,
                         "message": "customer_id and payment_method are required"}), 400
 
+    # Determine payment_status based on method
+    payment_status = "Paid" if payment in ("GCash", "Maya") else "Unpaid"
+
     db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
-        # FIX: lock the tournament row for the duration of this transaction
-        # to prevent race conditions overfilling slots
-        # ── Fetch tournament info ─────────────────────────
         cursor.execute(
             "SELECT slots, tournament_status, allowed_class FROM tournament WHERE tournament_id = %s",
             (tournament_id,)
@@ -415,8 +415,7 @@ def register_player(tournament_id):
 
         # Count current registrations
         cursor.execute(
-            "SELECT COUNT(*) AS cnt FROM tournament_registration "
-            "WHERE tournament_id = %s",
+            "SELECT COUNT(*) AS cnt FROM tournament_registration WHERE tournament_id = %s",
             (tournament_id,)
         )
         filled = cursor.fetchone()["cnt"]
@@ -436,11 +435,13 @@ def register_player(tournament_id):
         # Insert registration
         cursor.execute("""
             INSERT INTO tournament_registration
-                (tournament_id, customer_id, billiard_class)
-            VALUES (%s, %s, %s)
-        """, (tournament_id, customer_id, player_class))
+                (tournament_id, customer_id, billiard_class, payment_method, payment_status, phone_number)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """, (tournament_id, customer_id, player_class or None,
+              payment, payment_status, phone_number or None))
         db.commit()
-        return jsonify({"success": True, "message": "Registration confirmed ✅"})
+        return jsonify({"success": True, "message": "Registration confirmed ✅",
+                        "payment_status": payment_status})
 
     except mysql.connector.IntegrityError:
         db.rollback()
@@ -453,5 +454,201 @@ def register_player(tournament_id):
         db.close()
 
 
+# ════════════════════════════════════════════════════════════
+#  GET /players/<user_id>/registrations
+#  Returns list of tournaments a player is registered in.
+# ════════════════════════════════════════════════════════════
+@app.route("/players/<int:user_id>/registrations", methods=["GET"])
+def get_player_registrations(user_id):
+    db     = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT tournament_id
+            FROM tournament_registration
+            WHERE customer_id = %s
+        """, (user_id,))
+        rows = cursor.fetchall()
+        return jsonify({
+            "success": True,
+            "registrations": [
+                {"tournament_id": r["tournament_id"], "payment_method": None, "payment_status": None}
+                for r in rows
+            ]
+        })
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ════════════════════════════════════════════════════════════
+#  GET /tournaments/<id>/registrations?owner_id=X
+#  Returns all registrations for a tournament (owner only).
+# ════════════════════════════════════════════════════════════
+@app.route("/tournaments/<int:tournament_id>/registrations", methods=["GET"])
+def get_tournament_registrations(tournament_id):
+    owner_id = request.args.get("owner_id")
+    if not owner_id:
+        return jsonify({"success": False, "message": "owner_id is required"}), 400
+
+    db     = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        _, err = verify_owner(cursor, tournament_id, owner_id)
+        if err:
+            return err
+
+        # Fetch tournament details
+        cursor.execute("""
+            SELECT t.tournament_name, t.tournament_date, t.registration_fee,
+                   t.prize_amount, t.allowed_class, t.slots,
+                   bh.hall_name
+            FROM tournament t
+            JOIN billiard_hall bh ON t.hall_id = bh.hall_id
+            WHERE t.tournament_id = %s
+        """, (tournament_id,))
+        tournament = serialize_row(cursor.fetchone())
+
+        # Fetch registrations with user data joined
+        cursor.execute("""
+            SELECT tr.registration_id,
+                   tr.customer_id,
+                   COALESCE(u.full_name, tr.player_name) AS display_name,
+                   COALESCE(u.email,     tr.player_email) AS display_email,
+                   COALESCE(tr.billiard_class, u.billiard_class) AS billiard_class,
+                   tr.payment_method,
+                   tr.payment_status,
+                   tr.registered_at
+            FROM tournament_registration tr
+            LEFT JOIN users u ON tr.customer_id = u.user_id
+            WHERE tr.tournament_id = %s
+            ORDER BY tr.registered_at ASC
+        """, (tournament_id,))
+        regs = [serialize_row(r) for r in cursor.fetchall()]
+
+        return jsonify({
+            "success": True,
+            "tournament": tournament,
+            "registrations": regs
+        })
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ════════════════════════════════════════════════════════════
+#  POST /tournaments/<id>/registrations/walkin
+#  Owner adds a walk-in player.
+# ════════════════════════════════════════════════════════════
+@app.route("/tournaments/<int:tournament_id>/registrations/walkin", methods=["POST"])
+def add_walkin(tournament_id):
+    data, err = get_json_or_400()
+    if err:
+        return err
+
+    owner_id    = data.get("owner_id")
+    player_name = (data.get("player_name") or "").strip()
+    player_email = (data.get("player_email") or "").strip()
+
+    if not owner_id:
+        return jsonify({"success": False, "message": "owner_id is required"}), 400
+    if not player_name:
+        return jsonify({"success": False, "message": "player_name is required"}), 400
+
+    db     = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        _, err = verify_owner(cursor, tournament_id, owner_id)
+        if err:
+            return err
+
+        cursor.execute(
+            "SELECT slots, tournament_status FROM tournament WHERE tournament_id = %s",
+            (tournament_id,)
+        )
+        t = cursor.fetchone()
+        if t["tournament_status"] not in ("open", "ongoing"):
+            return jsonify({"success": False,
+                            "message": "Cannot add walk-ins to a closed tournament"}), 409
+
+        cursor.execute(
+            "SELECT COUNT(*) AS cnt FROM tournament_registration WHERE tournament_id = %s",
+            (tournament_id,)
+        )
+        filled = cursor.fetchone()["cnt"]
+        if filled >= t["slots"]:
+            return jsonify({"success": False, "message": "This tournament is full"}), 409
+
+        cursor.execute("""
+            INSERT INTO tournament_registration
+                (tournament_id, customer_id, billiard_class, payment_method, payment_status,
+                 player_name, player_email)
+            VALUES (%s, NULL, NULL, 'Cash on Site', 'Unpaid', %s, %s)
+        """, (tournament_id, player_name, player_email or None))
+        db.commit()
+        return jsonify({"success": True, "message": "Walk-in added",
+                        "registration_id": cursor.lastrowid})
+    except Exception as e:
+        db.rollback()
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ════════════════════════════════════════════════════════════
+#  PATCH /tournaments/<id>/registrations/<reg_id>/payment
+#  Owner updates payment status of a registration.
+# ════════════════════════════════════════════════════════════
+@app.route("/tournaments/<int:tournament_id>/registrations/<int:reg_id>/payment",
+           methods=["PATCH"])
+def update_payment_status(tournament_id, reg_id):
+    data, err = get_json_or_400()
+    if err:
+        return err
+
+    owner_id       = data.get("owner_id")
+    payment_status = (data.get("payment_status") or "").strip()
+
+    if not owner_id:
+        return jsonify({"success": False, "message": "owner_id is required"}), 400
+    if payment_status not in ("Unpaid", "Paid"):
+        return jsonify({"success": False,
+                        "message": "payment_status must be 'Unpaid' or 'Paid'"}), 400
+
+    db     = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        _, err = verify_owner(cursor, tournament_id, owner_id)
+        if err:
+            return err
+
+        cursor.execute(
+            "SELECT registration_id FROM tournament_registration "
+            "WHERE registration_id = %s AND tournament_id = %s",
+            (reg_id, tournament_id)
+        )
+        if not cursor.fetchone():
+            return jsonify({"success": False, "message": "Registration not found"}), 404
+
+        cursor.execute(
+            "UPDATE tournament_registration SET payment_status = %s "
+            "WHERE registration_id = %s",
+            (payment_status, reg_id)
+        )
+        db.commit()
+        return jsonify({"success": True, "message": f"Payment status set to {payment_status}"})
+    except Exception as e:
+        db.rollback()
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5002)
+    app.run(debug=False, port=5002)

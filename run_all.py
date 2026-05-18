@@ -6,33 +6,35 @@ from UserInfo    import app as userinfo_app
 from shop        import app as shop_app
 
 def run_login():
-    login_app.run(debug=False, port=5000, use_reloader=False)
+    login_app.run(debug=False, port=5000, use_reloader=False, threaded=True)
 
 def run_tables():
-    tables_app.run(debug=False, port=5001, use_reloader=False)
+    tables_app.run(debug=False, port=5001, use_reloader=False, threaded=True)
 
 def run_tournaments():
-    tournaments_app.run(debug=False, port=5002, use_reloader=False)
+    tournaments_app.run(debug=False, port=5002, use_reloader=False, threaded=True)
 
 def run_userinfo():
-    userinfo_app.run(debug=False, port=5003, use_reloader=False)
+    userinfo_app.run(debug=False, port=5003, use_reloader=False, threaded=True)
 
 def run_shop():
-    shop_app.run(debug=False, port=5004, use_reloader=False)
+    shop_app.run(debug=False, port=5004, use_reloader=False, threaded=True)
 
 if __name__ == "__main__":
-    threads = [
-        threading.Thread(target=run_login,       name="login"),
-        threading.Thread(target=run_tables,      name="tables"),
-        threading.Thread(target=run_tournaments, name="tournaments"),
-        threading.Thread(target=run_userinfo,    name="userinfo"),
-        threading.Thread(target=run_shop,        name="shop"),
+    targets = [
+        ("login",       run_login),
+        ("tables",      run_tables),
+        ("tournaments", run_tournaments),
+        ("userinfo",    run_userinfo),
+        ("shop",        run_shop),
     ]
 
-    for t in threads:
-        t.daemon = True   # threads die automatically if the main process is killed
+    threads = []
+    for name, target in targets:
+        t = threading.Thread(target=target, name=name, daemon=True)
         t.start()
-        print(f"[run_all] Started {t.name}")
+        print(f"[run_all] Started {name} on port {5000 + len(threads)}")
+        threads.append(t)
 
     for t in threads:
         t.join()
