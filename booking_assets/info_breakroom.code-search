@@ -1,0 +1,72 @@
+# Query: info@breakroom
+
+42 results - 22 files
+
+about.html:
+  278:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+contact.html:
+  325:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+hall-booking.html:
+  312:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+index.html:
+  515:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+login.html:
+  296:                     <p>For questions, contact us at redacted102@example.com.</p>
+  310:                     <p>For privacy concerns, contact us at redacted102@example.com.</p>
+
+ownerhub.html:
+  887:       <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+playerhub.html:
+  641:             <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+tables.html:
+  254:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+tournaments.html:
+  536:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+shop_pages\shop_chalks.html:
+  449:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+shop_pages\shop_cue_cases.html:
+  441:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+shop_pages\shop_cue_sticks.html:
+  449:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+shop_pages\shop_cue_tips.html:
+  454:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+shop_pages\shop_gloves.html:
+  458:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+shop_pages\shop.html:
+  285:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+signup_pages\signup-choice.html:
+  119:                     <p>For questions, contact us at redacted102@example.com.</p>
+  133:                     <p>For privacy concerns, contact us at redacted102@example.com.</p>
+
+signup_pages\signup-confirmation.html:
+  187:                     <p>For questions, contact us at redacted102@example.com.</p>
+  201:                     <p>For privacy concerns, contact us at redacted102@example.com.</p>
+
+signup_pages\signup-owner.html:
+  184:                     <p>For privacy concerns, contact us at redacted102@example.com.</p>
+
+signup_pages\signup-player.html:
+  187:                     <p>For privacy concerns, contact us at redacted102@example.com.</p>
+
+unused_assets\shop_billiard_tables.html:
+  473:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+unused_assets\shop_other.html:
+  474:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+
+unused_assets\tournaments_old.html:
+  678:                     <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>

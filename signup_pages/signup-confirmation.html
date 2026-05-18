@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
     <head>
         <title>BreakRoom - Sign Up</title>
@@ -84,7 +84,7 @@
         </style>
     </head>
     <body>
-        <a href="../index.html" class="back-to-home">← Back to Home</a>
+        <a href="../index.html" class="back-to-home">â† Back to Home</a>
 
         <div class="auth-container">
             <div class="auth-image-side">
@@ -116,39 +116,39 @@
                     <div class="confirm-card">
                         <div class="confirm-row">
                             <span class="confirm-label">Full Name</span>
-                            <span class="confirm-value" id="confirm-name">—</span>
+                            <span class="confirm-value" id="confirm-name">â€”</span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Email</span>
-                            <span class="confirm-value" id="confirm-email">—</span>
+                            <span class="confirm-value" id="confirm-email">â€”</span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Date of Birth</span>
-                            <span class="confirm-value" id="confirm-dob">—</span>
+                            <span class="confirm-value" id="confirm-dob">â€”</span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Password</span>
-                            <span class="confirm-value muted" id="confirm-password">••••••••</span>
+                            <span class="confirm-value muted" id="confirm-password">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</span>
                         </div>
                         <!-- Player only -->
                         <div class="confirm-row" id="row-class" style="display:none">
                             <span class="confirm-label">Billiard Class</span>
-                            <span class="confirm-value" id="confirm-class">—</span>
+                            <span class="confirm-value" id="confirm-class">â€”</span>
                         </div>
                         <!-- Owner only -->
                         <div class="confirm-row" id="row-hall" style="display:none">
                             <span class="confirm-label">Hall Name</span>
-                            <span class="confirm-value" id="confirm-hall">—</span>
+                            <span class="confirm-value" id="confirm-hall">â€”</span>
                         </div>
                         <div class="confirm-row" id="row-location" style="display:none">
                             <span class="confirm-label">Location</span>
-                            <span class="confirm-value" id="confirm-location">—</span>
+                            <span class="confirm-value" id="confirm-location">â€”</span>
                         </div>
                     </div>
 
                     <div class="btn-row">
-                        <button class="auth-back-btn" id="back-btn">← Back</button>
-                        <button class="auth-button" id="confirm-btn">Confirm & Finish →</button>
+                        <button class="auth-back-btn" id="back-btn">â† Back</button>
+                        <button class="auth-button" id="confirm-btn">Confirm & Finish â†’</button>
                     </div>
 
                     <div class="auth-divider">
@@ -165,7 +165,7 @@
 
         <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
             <div class="policy-modal-box" onclick="event.stopPropagation()">
-                <button class="policy-modal-close" onclick="closeModal()">✕</button>
+                <button class="policy-modal-close" onclick="closeModal()">âœ•</button>
                 <div id="policy-modal-content"></div>
             </div>
         </div>
@@ -184,7 +184,7 @@
                         <li>All payments are processed securely. Refunds are subject to our refund policy.</li>
                         <li>We may update these terms at any time. Continued use means you accept the changes.</li>
                     </ul>
-                    <p>For questions, contact us at redacted102@example.com.</p>
+                    <p>For questions, contact us at redacted1@example.com.</p>
                 `,
                 privacy: `
                     <h2>Privacy Policy</h2>
@@ -198,7 +198,7 @@
                         <li>Payment information is processed securely and not stored on our servers.</li>
                         <li>We may share anonymized data for analytics purposes only.</li>
                     </ul>
-                    <p>For privacy concerns, contact us at redacted102@example.com.</p>
+                    <p>For privacy concerns, contact us at redacted1@example.com.</p>
                 `
             };
             function openModal(type) {
@@ -248,7 +248,7 @@
                 const confirmBtn = document.getElementById('confirm-btn');
                 confirmBtn.addEventListener('click', async () => {
                     confirmBtn.disabled     = true;
-                    confirmBtn.textContent  = 'Creating account…';
+                    confirmBtn.textContent  = 'Creating accountâ€¦';
 
                     try {
                         const res    = await fetch('http://127.0.0.1:5000/signup', {
@@ -260,17 +260,17 @@
 
                         if (result.success) {
                             localStorage.removeItem('tempSignupData');
-                            alert('Account Created! ✅');
+                            alert('Account Created! âœ…');
                             window.location.href = '../login.html';
                         } else {
                             alert('Error: ' + result.message);
                             confirmBtn.disabled    = false;
-                            confirmBtn.textContent = 'Confirm & Finish →';
+                            confirmBtn.textContent = 'Confirm & Finish â†’';
                         }
                     } catch (err) {
                         alert('Connection failed. Is login.py running in your terminal?');
                         confirmBtn.disabled    = false;
-                        confirmBtn.textContent = 'Confirm & Finish →';
+                        confirmBtn.textContent = 'Confirm & Finish â†’';
                     }
                 });
             }

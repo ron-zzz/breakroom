@@ -142,6 +142,38 @@
         .host-btn-create:hover { background: #2d3f68; }
         .host-btn-create:disabled { background: #94a3b8; cursor: not-allowed; }
 
+        /* Registered state on tournament card footer buttons */
+        .tc-footer-btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        }
+        .tc-register-btn--registered {
+        background: #94a3b8 !important;
+        color: #fff !important;
+        border-color: transparent !important;
+        cursor: not-allowed !important;
+        opacity: 0.85;
+        }
+        .tc-view-receipt-btn {
+        border: 1.5px solid #1f2a44;
+        background: transparent;
+        color: #1f2a44;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+        white-space: nowrap;
+        }
+        .tc-view-receipt-btn:hover {
+        background: #1f2a44;
+        color: #fff;
+        }
+
         /* "Host a Tournament" button — owner-only, top of toolbar */
         .host-tournament-btn {
         display: none;
@@ -325,7 +357,7 @@
           <div class="menu-divider"></div>
           <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
           <div class="menu-divider"></div>
-          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
         </ul>
       </li>
     </ul>
@@ -501,7 +533,7 @@
                 </div>
                 <div class="footer_section">
                     <h4>Contact</h4>
-                    <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                    <p>Email: <a href="mailto:redacted1@example.com">redacted1@example.com</a></p>
                     <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
                     <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
                 </div>
@@ -574,9 +606,12 @@
                             <option value="">Select payment method</option>
                             <option>GCash</option>
                             <option>Maya</option>
-                            <option>Bank Transfer</option>
                             <option>Cash on Site</option>
                         </select>
+                    </div>
+                    <div class="reg-field" id="regPhoneField" style="display:none;">
+                        <label class="reg-label" for="regPhone">Phone Number</label>
+                        <input class="reg-input" type="tel" id="regPhone" placeholder="09" maxlength="11">
                     </div>
                 </div>
 
@@ -599,6 +634,43 @@
                 <h2 class="reg-success-title">You're Registered!</h2>
                 <p class="reg-success-msg">Your spot has been reserved for <strong id="regSuccessName"></strong>. A confirmation will be sent to your email.</p>
                 <button class="reg-confirm-btn" id="regSuccessDone">Done</button>
+            </div>
+        </div>
+
+        <!-- ── Receipt Modal ── -->
+        <div class="reg-overlay" id="receiptOverlay" role="dialog" aria-modal="true">
+            <div class="reg-modal" id="receiptModal" style="max-width:480px;">
+                <button class="reg-close" id="receiptClose" aria-label="Close">&times;</button>
+                <div class="reg-header" style="border-bottom:2px dashed #e2e8f0;padding-bottom:20px;margin-bottom:18px;">
+                    <div class="reg-header-badge" style="background:#1f2a44;color:#fff;font-size:0.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:99px;display:inline-block;margin-bottom:10px;">REGISTRATION RECEIPT</div>
+                    <h2 class="reg-title" style="font-size:1.2rem;margin-bottom:4px;">BreakRoom Tournaments</h2>
+                    <p class="reg-subtitle" id="rcptTournamentName" style="font-weight:600;color:#1f2a44;font-size:1rem;"></p>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;font-family:'Inter',sans-serif;font-size:0.88rem;">
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Venue</span><span id="rcptVenue" style="font-weight:600;color:#1f2a44;text-align:right;max-width:60%;"></span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Player Name</span><span id="rcptName" style="font-weight:600;color:#1f2a44;"></span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Email</span><span id="rcptEmail" style="font-weight:600;color:#1f2a44;word-break:break-all;text-align:right;max-width:65%;"></span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Tournament Date</span><span id="rcptDate" style="font-weight:600;color:#1f2a44;"></span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Billiard Class</span><span id="rcptClass" style="font-weight:600;color:#1f2a44;"></span></div>
+                    <div style="height:1px;background:#e2e8f0;margin:4px 0;"></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Prize Pool</span><span id="rcptPrize" style="font-weight:600;color:#1f2a44;"></span></div>
+                    <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Entry Fee</span><span id="rcptFee" style="font-weight:600;color:#1f2a44;"></span></div>
+                    <div style="height:1px;background:#e2e8f0;margin:4px 0;"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="color:#6b7a99;font-weight:700;">Amount to Pay</span>
+                        <span id="rcptAmountToPay" style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:800;color:#1f2a44;"></span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="color:#6b7a99;font-weight:700;">Payment Status</span>
+                        <span id="rcptStatus" style="font-weight:700;border-radius:99px;padding:3px 14px;font-size:0.82rem;"></span>
+                    </div>
+                </div>
+                <div style="margin-top:20px;padding-top:16px;border-top:2px dashed #e2e8f0;font-size:0.78rem;color:#8a93a8;line-height:1.6;text-align:center;font-family:'Inter',sans-serif;">
+                    Please show this receipt at the counter of the venue anytime before the event starts. You may screenshot this receipt.
+                </div>
+                <div class="reg-actions" style="margin-top:20px;">
+                    <button class="reg-confirm-btn" id="receiptDone" style="flex:1;">Done</button>
+                </div>
             </div>
         </div>
 
@@ -684,6 +756,100 @@
         </div>
         <!-- END HOST MODAL -->
 
+        <!-- ── Participants Modal ── -->
+        <div id="participantsOverlay" style="
+          display:none; position:fixed; inset:0; z-index:2000;
+          background:rgba(15,22,40,0.65); backdrop-filter:blur(6px);
+          align-items:flex-start; justify-content:center; overflow-y:auto; padding:40px 16px;">
+          <div style="
+            background:#fff; border-radius:20px; width:100%; max-width:900px;
+            box-shadow:0 24px 64px rgba(15,22,40,0.25); overflow:hidden; margin:auto;">
+
+            <div style="
+              display:flex; align-items:center; justify-content:space-between;
+              padding:24px 28px 16px; border-bottom:1px solid #f0f3f8;">
+              <div>
+                <h2 id="participantsTitle" style="
+                  font-family:'Space Grotesk',sans-serif; font-size:1.15rem;
+                  color:#1f2a44; margin:0 0 4px;">Participants</h2>
+                <p id="participantsSubtitle" style="font-size:0.82rem; color:#6b7a99; margin:0;"></p>
+              </div>
+              <button id="participantsClose" style="
+                background:#f4f6fb; border:none; border-radius:50%;
+                width:34px; height:34px; font-size:1.1rem; cursor:pointer;
+                color:#4a5568; display:flex; align-items:center; justify-content:center;">✕</button>
+            </div>
+
+            <div style="overflow-x:auto; padding:0 28px;">
+              <table style="width:100%; border-collapse:collapse; font-family:'Inter',sans-serif; font-size:0.88rem;">
+                <thead>
+                  <tr style="border-bottom:2px solid #e2e8f0;">
+                    <th style="padding:12px 14px; text-align:left; color:#718096; font-weight:600; text-transform:uppercase; font-size:0.72rem; letter-spacing:.05em;">Player Name</th>
+                    <th style="padding:12px 14px; text-align:left; color:#718096; font-weight:600; text-transform:uppercase; font-size:0.72rem; letter-spacing:.05em;">Email</th>
+                    <th style="padding:12px 14px; text-align:left; color:#718096; font-weight:600; text-transform:uppercase; font-size:0.72rem; letter-spacing:.05em;">Class</th>
+                    <th style="padding:12px 14px; text-align:left; color:#718096; font-weight:600; text-transform:uppercase; font-size:0.72rem; letter-spacing:.05em;">Payment</th>
+                    <th style="padding:12px 14px; text-align:left; color:#718096; font-weight:600; text-transform:uppercase; font-size:0.72rem; letter-spacing:.05em;">Status</th>
+                    <th style="padding:12px 14px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="participantsTbody"></tbody>
+              </table>
+              <p id="participantsEmpty" style="display:none; text-align:center; color:#8a93a8; font-size:0.9rem; padding:32px 0;">
+                No participants yet. Add a walk-in below or wait for players to register online.
+              </p>
+            </div>
+
+            <div style="
+              margin:16px 28px 28px; padding:20px; background:#f8f9fc;
+              border:1px solid #e2e8f0; border-radius:12px;">
+              <p style="font-size:0.8rem; font-weight:700; color:#1f2a44; text-transform:uppercase;
+                letter-spacing:.06em; margin:0 0 14px;">Add Walk-in Player</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:160px;">
+                  <label style="font-size:0.75rem; font-weight:600; color:#4a5568;">Name <span style="color:#e55;">*</span></label>
+                  <input id="walkinName" type="text" placeholder="Player name"
+                    style="border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 12px;
+                      font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
+                      background:#fff; outline:none; width:100%; box-sizing:border-box;">
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:160px;">
+                  <label style="font-size:0.75rem; font-weight:600; color:#4a5568;">Email <span style="color:#a0aec0;">(optional)</span></label>
+                  <input id="walkinEmail" type="email" placeholder="redacted104@example.com"
+                    style="border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 12px;
+                      font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
+                      background:#fff; outline:none; width:100%; box-sizing:border-box;">
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
+                  <label style="font-size:0.75rem; font-weight:600; color:#4a5568;">Payment</label>
+                  <select id="walkinPayment" onchange="toggleWalkinPhone(this.value)"
+                    style="border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 12px;
+                      font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
+                      background:#fff; outline:none; cursor:pointer;">
+                    <option value="Cash on Site">Cash on Site</option>
+                    <option value="GCash">GCash</option>
+                    <option value="PayMaya">PayMaya</option>
+                  </select>
+                </div>
+                <div id="walkinPhoneWrap" style="display:none; flex-direction:column; gap:5px; flex:1; min-width:140px;">
+                  <label style="font-size:0.75rem; font-weight:600; color:#4a5568;">Phone <span style="color:#e55;">*</span></label>
+                  <input id="walkinPhone" type="tel" placeholder="09XXXXXXXXX" maxlength="11"
+                    style="border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 12px;
+                      font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
+                      background:#fff; outline:none; width:100%; box-sizing:border-box;">
+                </div>
+                <button id="walkinAddBtn" style="
+                  background:#1f2a44; color:#fff; border:none; border-radius:8px;
+                  padding:9px 20px; font-size:0.88rem; font-weight:700;
+                  font-family:'Inter',sans-serif; cursor:pointer; white-space:nowrap;
+                  flex-shrink:0; align-self:flex-end;">+ Add</button>
+              </div>
+              <p id="walkinMsg" style="font-size:0.8rem; margin:8px 0 0;"></p>
+            </div>
+
+          </div>
+        </div>
+        <!-- END Participants Modal -->
+
         <script>
   // ════════════════════════════════════════════════════════
   //  CONSTANTS
@@ -692,6 +858,28 @@
   const userId   = localStorage.getItem('user_id');
   const userRole = localStorage.getItem('user_role');   // 'Owner' or 'Customer'
   const isOwner  = userRole === 'Owner';
+  if (isOwner) { const s = document.querySelector('a[href="shop_pages/shop.html"]')?.closest('li'); if (s) s.style.display = 'none'; }
+
+  // Set of tournament_ids the current player is already registered in
+  // Key: tournament_id (string), value: { payment_method, payment_status }
+  let playerRegistrations = {};   // tournament_id -> { payment_method, payment_status }
+
+  async function loadPlayerRegistrations() {
+    if (!userId || isOwner) return;
+    try {
+      const res  = await fetch(`${API}/players/${userId}/registrations`);
+      const data = await res.json();
+      if (data.success) {
+        playerRegistrations = {};
+        data.registrations.forEach(r => {
+          playerRegistrations[String(r.tournament_id)] = {
+            payment_method: r.payment_method,
+            payment_status: r.payment_status
+          };
+        });
+      }
+    } catch (_) { /* silently ignore — non-fatal */ }
+  }
 
   // Class hierarchy — A is highest, E is lowest
   const CLASS_RANK = { A: 1, B: 2, C: 3, D: 4, E: 5 };
@@ -717,12 +905,6 @@
     if (btn) btn.style.display = 'flex';
   }
 
-  // ── Open host modal from ownerhub redirect ───────────────
-  if (sessionStorage.getItem('open_host_modal') === '1') {
-    sessionStorage.removeItem('open_host_modal');
-    // Defer so the rest of the script (hostOverlay const) finishes first
-    setTimeout(() => openHostModal(), 0);
-  }
 
   // ════════════════════════════════════════════════════════
   //  NOTICE MODAL (replaces alert)
@@ -847,6 +1029,9 @@
     grid.innerHTML = '';
 
     try {
+      // Load player registrations first so cards render correctly
+      await loadPlayerRegistrations();
+
       const res  = await fetch(`${API}/tournaments`);
       const data = await res.json();
       if (!data.success) {
@@ -855,6 +1040,9 @@
       }
 
       dbTournaments = data.tournaments;
+      if (isOwner) {
+        dbTournaments = dbTournaments.filter(t => String(t.organizer_id) === String(userId));
+      }
 
       if (!dbTournaments.length) {
         grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🏆</div><h3>No tournaments yet</h3><p>Check back soon — hall owners post new tournaments here all the time.</p></div>';
@@ -897,11 +1085,22 @@
     card.dataset.slots    = slotsLeft;
     card.dataset.class    = t.allowed_class || '';
 
-    // Footer button changes based on viewer role / ownership
+    // Check if this player is already registered
+    const tidStr     = String(t.tournament_id);
+    const regInfo    = !isOwner && playerRegistrations[tidStr];
+    const isRegistered = !!regInfo;
+    const hasReceipt   = isRegistered && !!localStorage.getItem(`receipt_${tidStr}`);
+
+    // Footer button logic
     let footerBtn = '';
     if (isMine) {
-      // Owner viewing their own card — no "Register Now" button
       footerBtn = '';
+    } else if (isRegistered) {
+      // Show grayed-out "Registered" button + optional "View Receipt" button
+      footerBtn  = '<button class="tc-register-btn tc-register-btn--registered" disabled>Registered ✓</button>';
+      if (hasReceipt) {
+        footerBtn += `<button class="tc-view-receipt-btn" data-tid="${tidStr}">View Receipt</button>`;
+      }
     } else if (isClosed) {
       footerBtn = '<button class="tc-register-btn" disabled>Closed</button>';
     } else if (slotsLeft <= 0) {
@@ -950,14 +1149,13 @@
           <button class="tc-owner-btn" onclick="ownerToggleStatus(${t.tournament_id},'${t.tournament_status}')">
             ${isClosed ? '↺ Reopen' : '⊘ Close'}
           </button>
+          <button class="tc-owner-btn" onclick="viewParticipants(${t.tournament_id})">👥 Participants</button>
           <button class="tc-owner-btn danger" onclick="ownerDelete(${t.tournament_id},'${t.tournament_name.replace(/'/g,"\\'")}')">🗑 Delete</button>
         </div>` : ''}
       </div>
       <div class="tc-footer">
         <div class="tc-countdown" data-target="${t.tournament_date.substring(0,10)}"></div>
-        ${!isOwner ? `<button class="tc-register-btn" ${isClosed || slotsLeft <= 0 ? 'disabled' : ''}>
-          ${isClosed ? 'Closed' : (slotsLeft <= 0 ? 'Full' : 'Register Now')}
-        </button>` : ''}
+        ${!isOwner ? `<div class="tc-footer-btns">${footerBtn}</div>` : ''}
       </div>`;
     return card;
   }
@@ -1119,6 +1317,44 @@
   }
 
   // ════════════════════════════════════════════════════════
+  //  RECEIPT MODAL
+  // ════════════════════════════════════════════════════════
+  const receiptOverlay = document.getElementById('receiptOverlay');
+
+  function openReceiptModal(receiptData) {
+    document.getElementById('rcptTournamentName').textContent = receiptData.tournament_name;
+    document.getElementById('rcptVenue').textContent          = receiptData.hall_name;
+    document.getElementById('rcptName').textContent           = receiptData.player_name;
+    document.getElementById('rcptEmail').textContent          = receiptData.player_email;
+    document.getElementById('rcptDate').textContent           = receiptData.tournament_date;
+    document.getElementById('rcptClass').textContent          = receiptData.billiard_class;
+    document.getElementById('rcptPrize').textContent          = receiptData.prize_amount;
+    document.getElementById('rcptFee').textContent            = receiptData.entry_fee;
+    document.getElementById('rcptAmountToPay').textContent    = receiptData.entry_fee;
+
+    const statusEl = document.getElementById('rcptStatus');
+    if (receiptData.payment_status === 'Paid') {
+      statusEl.textContent = 'Paid';
+      statusEl.style.cssText = 'font-weight:700;border-radius:99px;padding:3px 14px;font-size:0.82rem;background:rgba(34,197,94,0.12);color:#15803d;';
+    } else {
+      statusEl.textContent = 'Unpaid';
+      statusEl.style.cssText = 'font-weight:700;border-radius:99px;padding:3px 14px;font-size:0.82rem;background:rgba(239,68,68,0.12);color:#b91c1c;';
+    }
+
+    receiptOverlay.classList.add('active');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeReceiptModal() {
+    receiptOverlay.classList.remove('active');
+    document.body.classList.remove('modal-open');
+  }
+
+  document.getElementById('receiptClose').addEventListener('click', closeReceiptModal);
+  document.getElementById('receiptDone').addEventListener('click', closeReceiptModal);
+  receiptOverlay.addEventListener('click', e => { if (e.target === receiptOverlay) closeReceiptModal(); });
+
+  // ════════════════════════════════════════════════════════
   //  REGISTRATION MODAL
   // ════════════════════════════════════════════════════════
   const regOverlay     = document.getElementById('regOverlay');
@@ -1234,10 +1470,24 @@
     document.getElementById('regUserEmail').textContent  = localStorage.getItem('user_email') || '—';
     document.getElementById('regUserClass').textContent  = playerClass ? 'Class ' + playerClass.toUpperCase() : 'Not set';
 
+    document.getElementById('regPhone').value = '';
+    document.getElementById('regPhoneField').style.display = 'none';
+
     regOverlay.dataset.tournamentId = tournamentId;
     regOverlay.classList.add('active');
     document.body.classList.add('modal-open');
   }
+
+  // Show/hide phone number field when payment method changes
+  document.getElementById('regPayment').addEventListener('change', function () {
+    const phoneField = document.getElementById('regPhoneField');
+    if (this.value === 'GCash' || this.value === 'Maya') {
+      phoneField.style.display = '';
+    } else {
+      phoneField.style.display = 'none';
+      document.getElementById('regPhone').value = '';
+    }
+  });
 
   function closeRegModal() {
     regOverlay.classList.remove('active');
@@ -1250,6 +1500,19 @@
       btn.replaceWith(fresh);
       fresh.addEventListener('click', () => openRegModal(fresh.closest('.tournament-card')));
     });
+    // View Receipt buttons
+    document.querySelectorAll('.tc-view-receipt-btn').forEach(btn => {
+      const fresh = btn.cloneNode(true);
+      btn.replaceWith(fresh);
+      fresh.addEventListener('click', () => {
+        const tid = fresh.dataset.tid;
+        const stored = localStorage.getItem(`receipt_${tid}`);
+        if (stored) {
+          try { openReceiptModal(JSON.parse(stored)); }
+          catch (_) { showNotice({ icon: '⚠️', title: 'Receipt unavailable', body: 'Could not read the saved receipt.' }); }
+        }
+      });
+    });
   }
 
   document.getElementById('regClose').addEventListener('click', closeRegModal);
@@ -1258,6 +1521,7 @@
 
   document.getElementById('regConfirm').addEventListener('click', async () => {
     const payment      = document.getElementById('regPayment').value;
+    const phoneNumber  = document.getElementById('regPhone').value.trim();
     const tournamentId = regOverlay.dataset.tournamentId;
 
     if (!payment) {
@@ -1267,16 +1531,36 @@
       return;
     }
 
+    // Validate phone for GCash/Maya
+    if ((payment === 'GCash' || payment === 'Maya') && !phoneNumber) {
+      const el = document.getElementById('regPhone');
+      el.classList.add('reg-input-error');
+      el.focus();
+      setTimeout(() => el.classList.remove('reg-input-error'), 600);
+      return;
+    }
+
+    // Snapshot receipt fields before modal closes
+    const tournName   = document.getElementById('regName').textContent;
+    const hallName    = document.getElementById('regVenue').textContent;
+    const playerName  = document.getElementById('regUsername').textContent;
+    const playerEmail = document.getElementById('regUserEmail').textContent;
+    const dateStr     = document.getElementById('regDate').textContent;
+    const bilClass    = document.getElementById('regUserClass').textContent;
+    const prizeStr    = document.getElementById('regPrize').textContent;
+    const feeStr      = document.getElementById('regFeeTotal').textContent;
+
+    let paymentStatus = 'Unpaid';
+
     if (tournamentId && userId) {
       try {
-        const bilClass = localStorage.getItem('user_billiard_class') || '';
         const res  = await fetch(`${API}/tournaments/${tournamentId}/register`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({
             customer_id:    userId,
-            billiard_class: bilClass,
-            payment_method: payment
+            payment_method: payment,
+            phone_number:   phoneNumber || undefined
           })
         });
         const data = await res.json();
@@ -1284,18 +1568,39 @@
           showNotice({ icon: '⚠️', title: 'Registration failed', body: data.message });
           return;
         }
+        paymentStatus = data.payment_status || paymentStatus;
       } catch (_) {
         showNotice({ icon: '🔌', title: 'Connection error', body: 'Could not reach the backend. Registration not saved.' });
         return;
       }
     }
 
-    const tournName = document.getElementById('regName').textContent;
     closeRegModal();
-    document.getElementById('regSuccessName').textContent = tournName;
-    successOverlay.classList.add('active');
-    document.body.classList.add('modal-open');
     await loadDbTournaments();
+
+    if (payment === 'Cash on Site') {
+      // Build and persist receipt
+      const receiptData = {
+        tournament_name: tournName,
+        hall_name:       hallName,
+        player_name:     playerName,
+        player_email:    playerEmail,
+        tournament_date: dateStr,
+        billiard_class:  bilClass,
+        prize_amount:    prizeStr,
+        entry_fee:       feeStr,
+        payment_status:  'Unpaid'
+      };
+      localStorage.setItem(`receipt_${tournamentId}`, JSON.stringify(receiptData));
+      // Re-render cards so "View Receipt" button appears
+      await loadDbTournaments();
+      openReceiptModal(receiptData);
+    } else {
+      // GCash / Maya — show the regular success overlay
+      document.getElementById('regSuccessName').textContent = tournName;
+      successOverlay.classList.add('active');
+      document.body.classList.add('modal-open');
+    }
   });
 
   document.getElementById('regSuccessDone').addEventListener('click', () => {
@@ -1429,6 +1734,7 @@
       closeRegModal();
       closeHostModal();
       closeNotice();
+      closeReceiptModal();
       successOverlay.classList.remove('active');
       document.body.classList.remove('modal-open');
     }
@@ -1445,6 +1751,202 @@
       setTimeout(() => openHostModal(parseInt(editId)), 400);
     }
   })();
+
+  // ════════════════════════════════════════════════════════
+  //  PARTICIPANTS MODAL (owner view)
+  // ════════════════════════════════════════════════════════
+  const participantsOverlay = document.getElementById('participantsOverlay');
+  let currentParticipantTid = null;
+
+  function openParticipantsModal() {
+    participantsOverlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeParticipantsModal() {
+    participantsOverlay.style.display = 'none';
+    document.body.style.overflow = '';
+    currentParticipantTid = null;
+  }
+
+  document.getElementById('participantsClose').addEventListener('click', closeParticipantsModal);
+  participantsOverlay.addEventListener('click', e => {
+    if (e.target === participantsOverlay) closeParticipantsModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && participantsOverlay.style.display === 'flex') closeParticipantsModal();
+  });
+
+  async function viewParticipants(tournamentId) {
+    currentParticipantTid = tournamentId;
+    document.getElementById('participantsTitle').textContent = 'Loading…';
+    document.getElementById('participantsSubtitle').textContent = '';
+    document.getElementById('participantsTbody').innerHTML = '';
+    document.getElementById('participantsEmpty').style.display = 'none';
+    document.getElementById('walkinName').value = '';
+    document.getElementById('walkinEmail').value = '';
+    document.getElementById('walkinPayment').value = 'Cash on Site';
+    document.getElementById('walkinPhone').value = '';
+    document.getElementById('walkinPhoneWrap').style.display = 'none';
+    document.getElementById('walkinMsg').textContent = '';
+    openParticipantsModal();
+    await refreshParticipantsTable(tournamentId);
+  }
+
+  async function refreshParticipantsTable(tournamentId) {
+    try {
+      const res  = await fetch(`${API}/tournaments/${tournamentId}/registrations?owner_id=${userId}`);
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById('participantsTitle').textContent = 'Error';
+        document.getElementById('participantsSubtitle').textContent = data.message;
+        return;
+      }
+
+      const t    = data.tournament;
+      const regs = data.registrations;
+
+      document.getElementById('participantsTitle').textContent =
+        `Participants — ${t.tournament_name} (${regs.length} / ${t.slots})`;
+      document.getElementById('participantsSubtitle').textContent =
+        `${t.hall_name}  ·  ${new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+
+      const tbody = document.getElementById('participantsTbody');
+      tbody.innerHTML = '';
+
+      if (!regs.length) {
+        document.getElementById('participantsEmpty').style.display = '';
+        return;
+      }
+      document.getElementById('participantsEmpty').style.display = 'none';
+
+      regs.forEach(r => {
+        const isWalkin = !r.customer_id;
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #f0f3f8';
+        tr.innerHTML = `
+          <td style="padding:10px 14px;color:#1f2a44;font-weight:500;">
+            ${r.display_name || '—'}
+            ${isWalkin ? '<span style="font-size:0.68rem;font-weight:700;background:rgba(31,42,68,0.08);color:#1f2a44;padding:2px 7px;border-radius:99px;margin-left:6px;">Walk-in</span>' : ''}
+          </td>
+          <td style="padding:10px 14px;color:#4a5568;font-size:0.82rem;">${r.display_email || '—'}</td>
+          <td style="padding:10px 14px;color:#4a5568;">${r.billiard_class ? 'Class ' + r.billiard_class : '—'}</td>
+          <td style="padding:10px 14px;color:#4a5568;">${r.payment_method || '—'}</td>
+          <td style="padding:10px 14px;">
+            <select data-regid="${r.registration_id}" class="ps-status-select" style="
+              border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 10px;
+              font-size:0.82rem;font-family:'Inter',sans-serif;color:#1f2a44;
+              background:#f8fafc;outline:none;cursor:pointer;">
+              <option value="Unpaid" ${r.payment_status === 'Unpaid' ? 'selected' : ''}>Unpaid</option>
+              <option value="Paid"   ${r.payment_status === 'Paid'   ? 'selected' : ''}>Paid</option>
+            </select>
+          </td>
+          <td style="padding:10px 14px;">
+            <button data-regid="${r.registration_id}" class="ps-save-btn" style="
+              background:#1f2a44;color:#fff;border:none;border-radius:8px;
+              padding:5px 14px;font-size:0.8rem;font-weight:700;
+              font-family:'Inter',sans-serif;cursor:pointer;">Save</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.ps-save-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const regId    = btn.dataset.regid;
+          const sel      = btn.closest('tr').querySelector('.ps-status-select');
+          const newStatus = sel.value;
+          btn.disabled   = true;
+          btn.textContent = '…';
+          try {
+            const res  = await fetch(`${API}/tournaments/${tournamentId}/registrations/${regId}/payment`, {
+              method:  'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body:    JSON.stringify({ owner_id: userId, payment_status: newStatus })
+            });
+            const data = await res.json();
+            if (data.success) {
+              btn.textContent = 'Saved!';
+              setTimeout(() => { btn.textContent = 'Save'; btn.disabled = false; }, 1500);
+            } else {
+              alert(data.message);
+              btn.textContent = 'Save'; btn.disabled = false;
+            }
+          } catch (_) {
+            alert('Connection error.');
+            btn.textContent = 'Save'; btn.disabled = false;
+          }
+        });
+      });
+
+    } catch (_) {
+      document.getElementById('participantsTitle').textContent = 'Connection error';
+      document.getElementById('participantsSubtitle').textContent = 'Is tournaments.py running on port 5002?';
+    }
+  }
+
+  function toggleWalkinPhone(val) {
+    const wrap = document.getElementById('walkinPhoneWrap');
+    wrap.style.display = (val === 'GCash' || val === 'PayMaya') ? 'flex' : 'none';
+  }
+
+  document.getElementById('walkinAddBtn').addEventListener('click', async () => {
+    const name    = document.getElementById('walkinName').value.trim();
+    const email   = document.getElementById('walkinEmail').value.trim();
+    const payment = document.getElementById('walkinPayment').value;
+    const phone   = document.getElementById('walkinPhone').value.trim();
+    const msgEl   = document.getElementById('walkinMsg');
+
+    if (!name) {
+      msgEl.style.color = '#e55';
+      msgEl.textContent = 'Player name is required.';
+      document.getElementById('walkinName').focus();
+      return;
+    }
+    if ((payment === 'GCash' || payment === 'PayMaya') && !phone) {
+      msgEl.style.color = '#e55';
+      msgEl.textContent = 'Phone number is required for e-wallet payments.';
+      document.getElementById('walkinPhone').focus();
+      return;
+    }
+    if (!currentParticipantTid) return;
+
+    document.getElementById('walkinAddBtn').disabled    = true;
+    document.getElementById('walkinAddBtn').textContent = 'Adding…';
+    msgEl.textContent = '';
+
+    try {
+      const res  = await fetch(`${API}/tournaments/${currentParticipantTid}/registrations/walkin`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({
+          owner_id: userId, player_name: name,
+          player_email: email || undefined,
+          payment_method: payment,
+          phone_number: phone || undefined
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        msgEl.style.color = '#15803d';
+        msgEl.textContent = 'Walk-in player added.';
+        document.getElementById('walkinName').value    = '';
+        document.getElementById('walkinEmail').value   = '';
+        document.getElementById('walkinPayment').value = 'Cash on Site';
+        document.getElementById('walkinPhone').value   = '';
+        document.getElementById('walkinPhoneWrap').style.display = 'none';
+        await refreshParticipantsTable(currentParticipantTid);
+      } else {
+        msgEl.style.color = '#e55';
+        msgEl.textContent = data.message;
+      }
+    } catch (_) {
+      msgEl.style.color = '#e55';
+      msgEl.textContent = 'Connection error.';
+    }
+
+    document.getElementById('walkinAddBtn').disabled    = false;
+    document.getElementById('walkinAddBtn').textContent = '+ Add';
+  });
 
   // ── Navbar user display ───────────────────────────────────────
   (function () {

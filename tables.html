@@ -104,7 +104,7 @@
                             <div class="menu-divider"></div>
                             <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
                             <div class="menu-divider"></div>
-                            <li class="signout-item"><a href="../logout.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+                            <li class="signout-item"><a href="../logout.html"><span class="menu-icon">🚪</span> Log Out</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -140,7 +140,7 @@
         </div>
         <hr class="table-section-divider">
         <div class="add-table-banner">
-            <p>Own a billiard spot? <a href="create-listing.html">List your spot here →</a></p>
+            <p>Own a billiard hall? <a href="signup-choice.html">List your spot here →</a></p>
         </div>
         <footer class="footer">
             <div class="footer_content">
@@ -179,7 +179,7 @@
                 </div>
                 <div class="footer_section">
                     <h4>Contact</h4>
-                    <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                    <p>Email: <a href="mailto:redacted1@example.com">redacted1@example.com</a></p>
                     <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
                     <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
                 </div>
@@ -387,6 +387,7 @@
                 const rawEmail = localStorage.getItem('user_email')  || '';
                 const email    = rawEmail === 'undefined' ? '' : rawEmail;
                 const role    = localStorage.getItem('user_role')    || '';
+                if (role.toLowerCase() === 'owner') { const s = document.querySelector('a[href="shop_pages/shop.html"]')?.closest('li'); if (s) s.style.display = 'none'; }
                 const picture = localStorage.getItem('user_picture') || '';
                 const pic     = picture ? picture : 'index_assets/profile.jpg';
                 const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
