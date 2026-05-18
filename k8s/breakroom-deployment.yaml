@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: breakroom-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: breakroom
+  template:
+    metadata:
+      labels:
+        app: breakroom
+    spec:
+      containers:
+      - name: breakroom-container
+        image: breakroom:v1
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 5000
+          - containerPort: 5001
+          - containerPort: 5002
+          - containerPort: 5003
+          - containerPort: 5004
+        env:
+          - name: DB_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: breakroom-config
+                key: DB_HOST
+          - name: DB_USER
+            valueFrom:
+              configMapKeyRef:
+                name: breakroom-config
+                key: DB_USER
+          - name: DB_NAME
+            valueFrom:
+              configMapKeyRef:
+                name: breakroom-config
+                key: DB_NAME
+          - name: APP_ENV
+            valueFrom:
+              configMapKeyRef:
+                name: breakroom-config
+                key: APP_ENV
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: breakroom-secret
+                key: DB_PASSWORD

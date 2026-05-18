@@ -1792,7 +1792,7 @@
             };
             const uid = localStorage.getItem('user_id');
             if (uid) {
-                fetch('http://127.0.0.1:5004/orders', {
+                fetch('http://localhost:5004/orders', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ user_id: parseInt(uid), order_id: orderId, items: order.items, total: order.total, payment: order.payment })

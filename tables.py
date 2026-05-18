@@ -1,25 +1,26 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import mysql.connector
+import os
 
 app = Flask(__name__)
 CORS(app)
 
 # Bridge to XAMPP MySQL
-def get_db_connection():
+def get_db():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        port=3307,
-        password="",
-        database="breakroomdb"
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "root"),
+        port=int(os.getenv("DB_PORT", "3306")),
+        password=os.getenv("DB_PASSWORD", ""),
+        database=os.getenv("DB_NAME", "breakroomdb")
     )
 
 # ROUTE: Save the booking
 @app.route('/add_booking', methods=['POST'])
 def add_booking():
     data = request.get_json() 
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
 
     try:       
@@ -67,7 +68,7 @@ def add_booking():
 
 @app.route('/get_bookings', methods=['GET'])
 def get_bookings():
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     
     query = """
@@ -91,7 +92,7 @@ def get_tables():
     owner_id = request.args.get('owner_id')
     if not owner_id:
         return jsonify({"success": False, "message": "owner_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute(
@@ -125,7 +126,7 @@ def create_table():
     missing = [f for f in required if data.get(f) is None]
     if missing:
         return jsonify({"success": False, "message": f"Missing: {', '.join(missing)}"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute(
@@ -158,7 +159,7 @@ def update_table(table_id):
     updates = {k: v for k, v in data.items() if k in allowed}
     if not updates:
         return jsonify({"success": False, "message": "No updatable fields provided"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor()
     try:
         set_clause = ", ".join(f"{k} = %s" for k in updates)
@@ -176,7 +177,7 @@ def update_table(table_id):
 
 @app.route('/tables/<int:table_id>', methods=['DELETE'])
 def delete_table(table_id):
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor()
     try:
         cursor.execute("SELECT COUNT(*) FROM booking WHERE table_id = %s", (table_id,))
@@ -198,7 +199,7 @@ def delete_table(table_id):
 
 @app.route('/halls', methods=['GET'])
 def get_halls():
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""

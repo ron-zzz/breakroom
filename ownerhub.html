@@ -1325,7 +1325,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 </div>
 
 <script>
-  const API_USER = 'http://127.0.0.1:5003';
+  const API_USER = 'http://localhost:5003';
 
   // ── DOM refs ──────────────────────────────────────────────
   const settingsOverlay = document.getElementById('settingsOverlay');
@@ -1738,7 +1738,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   });
 
   // ── Manage Tables Modal ───────────────────────────────────
-  const API_TABLES = 'http://127.0.0.1:5001';
+  const API_TABLES = 'http://localhost:5001';
 
   // Maps frontend status ↔ DB enum ('closed' stored as 'occupied' in DB)
   const toDbStatus   = s => s === 'closed' ? 'occupied' : 'available';
@@ -2022,7 +2022,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const container = document.getElementById('tournaments-panel');
     if (!container) return;
     try {
-      const res  = await fetch(`http://127.0.0.1:5002/tournaments?owner_id=${OWNER_ID}`);
+      const res  = await fetch(`http://localhost:5002/tournaments?owner_id=${OWNER_ID}`);
       const data = await res.json();
       if (!data.success || !data.tournaments.length) {
         container.innerHTML = '<p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;">No tournaments yet — host one from the Tournaments page.</p>';
@@ -2072,7 +2072,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   async function toggleStatus(tournamentId, currentStatus) {
     const newStatus = currentStatus === 'open' ? 'closed' : 'open';
     try {
-      const res  = await fetch(`http://127.0.0.1:5002/tournaments/${tournamentId}/status`, {
+      const res  = await fetch(`http://localhost:5002/tournaments/${tournamentId}/status`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ organizer_id: OWNER_ID, status: newStatus })
       });
@@ -2084,7 +2084,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   async function deleteTournament(tournamentId, name) {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
     try {
-      const res  = await fetch(`http://127.0.0.1:5002/tournaments/${tournamentId}`, {
+      const res  = await fetch(`http://localhost:5002/tournaments/${tournamentId}`, {
         method: 'DELETE', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ organizer_id: OWNER_ID })
       });
@@ -2136,7 +2136,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   async function refreshParticipantsTable(tournamentId) {
     try {
-      const res  = await fetch(`http://127.0.0.1:5002/tournaments/${tournamentId}/registrations?owner_id=${OWNER_ID}`);
+      const res  = await fetch(`http://localhost:5002/tournaments/${tournamentId}/registrations?owner_id=${OWNER_ID}`);
       const data = await res.json();
       if (!data.success) {
         document.getElementById('participantsTitle').textContent = 'Error';
@@ -2205,7 +2205,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           btn.textContent = '…';
           try {
             const res  = await fetch(
-              `http://127.0.0.1:5002/tournaments/${tournamentId}/registrations/${regId}/payment`,
+              `http://localhost:5002/tournaments/${tournamentId}/registrations/${regId}/payment`,
               {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -2268,7 +2268,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
     try {
       const res  = await fetch(
-        `http://127.0.0.1:5002/tournaments/${currentParticipantTid}/registrations/walkin`,
+        `http://localhost:5002/tournaments/${currentParticipantTid}/registrations/walkin`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

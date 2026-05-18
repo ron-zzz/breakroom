@@ -1,0 +1,92 @@
+# Query: 127.0.0.1
+# ContextLines: 1
+
+20 results - 11 files
+
+ownerhub.html:
+  2024      try {
+  2025:       const res  = await fetch(`http://localhost:5002/tournaments?owner_id=${OWNER_ID}`);
+  2026        const data = await res.json();
+
+  2074      try {
+  2075:       const res  = await fetch(`http://localhost:5002/tournaments/${tournamentId}/status`, {
+  2076          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+
+  2086      try {
+  2087:       const res  = await fetch(`http://localhost:5002/tournaments/${tournamentId}`, {
+  2088          method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+
+  2138      try {
+  2139:       const res  = await fetch(`http://localhost:5002/tournaments/${tournamentId}/registrations?owner_id=${OWNER_ID}`);
+  2140        const data = await res.json();
+
+  2207              const res  = await fetch(
+  2208:               `http://localhost:5002/tournaments/${tournamentId}/registrations/${regId}/payment`,
+  2209                {
+
+  2270        const res  = await fetch(
+  2271:         `http://localhost:5002/tournaments/${currentParticipantTid}/registrations/walkin`,
+  2272          {
+
+playerhub.html:
+   765  <script>
+   766:   const API_USER = 'http://localhost:5003';
+   767:   const API_TOUR = 'http://localhost:5002';
+   768  
+
+  1241      if (userId) {
+  1242:         fetch(`http://localhost:5004/orders/${userId}`)
+  1243              .then(r => r.json())
+
+  1271      clearConfirm.addEventListener('click', () => {
+  1272:         fetch(`http://localhost:5004/orders/${userId}`, { method: 'DELETE' })
+  1273              .then(r => r.json())
+
+  1290  
+  1291:     fetch('http://localhost:5002/tournaments')
+  1292          .then(r => r.json())
+
+tables.html:
+  191          <script>
+  192:             const API_TABLES = 'http://localhost:5001';
+  193              let allHalls = [];
+
+tournaments.html:
+  856    // ════════════════════════════════════════════════════════
+  857:   const API = 'http://localhost:5002';
+  858    const userId   = localStorage.getItem('user_id');
+
+shop_pages\shop_chalks.html:
+  1794              if (uid) {
+  1795:                 fetch('http://localhost:5004/orders', {
+  1796                      method: 'POST',
+
+shop_pages\shop_cue_cases.html:
+  1791              if (uid) {
+  1792:                 fetch('http://localhost:5004/orders', {
+  1793                      method: 'POST',
+
+shop_pages\shop_cue_sticks.html:
+  1794              if (uid) {
+  1795:                 fetch('http://localhost:5004/orders', {
+  1796                      method: 'POST',
+
+shop_pages\shop_cue_tips.html:
+  1391                  if (uid) {
+  1392:                     fetch('http://localhost:5004/orders', {
+  1393                          method: 'POST',
+
+shop_pages\shop_gloves.html:
+  1803              if (uid) {
+  1804:                 fetch('http://localhost:5004/orders', {
+  1805                      method: 'POST',
+
+shop_pages\shop.html:
+  1509              if (uid) {
+  1510:                 fetch('http://localhost:5004/orders', {
+  1511                      method: 'POST',
+
+signup_pages\signup-confirmation.html:
+  253                      try {
+  254:                         const res    = await fetch('http://localhost:5000/signup', {
+  255                              method:  'POST',

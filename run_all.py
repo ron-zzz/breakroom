@@ -6,19 +6,19 @@ from UserInfo    import app as userinfo_app
 from shop        import app as shop_app
 
 def run_login():
-    login_app.run(debug=False, port=5000, use_reloader=False, threaded=True)
+    login_app.run(host="0.0.0.0", debug=False, port=5000, use_reloader=False, threaded=True)
 
 def run_tables():
-    tables_app.run(debug=False, port=5001, use_reloader=False, threaded=True)
+    tables_app.run(host="0.0.0.0", debug=False, port=5001, use_reloader=False, threaded=True)
 
 def run_tournaments():
-    tournaments_app.run(debug=False, port=5002, use_reloader=False, threaded=True)
+    tournaments_app.run(host="0.0.0.0", debug=False, port=5002, use_reloader=False, threaded=True)
 
 def run_userinfo():
-    userinfo_app.run(debug=False, port=5003, use_reloader=False, threaded=True)
+    userinfo_app.run(host="0.0.0.0", debug=False, port=5003, use_reloader=False, threaded=True)
 
 def run_shop():
-    shop_app.run(debug=False, port=5004, use_reloader=False, threaded=True)
+    shop_app.run(host="0.0.0.0", debug=False, port=5004, use_reloader=False, threaded=True)
 
 if __name__ == "__main__":
     targets = [

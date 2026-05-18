@@ -630,7 +630,7 @@
                 const STATUS_LABEL = { open: 'â— Open', upcoming: 'â—‹ Upcoming', ongoing: 'â— Ongoing' };
                 const MODE_ICON    = { '8-ball': 'ðŸŽ±', '9-ball': 'ðŸŽ±', '10-ball': 'ðŸŽ±', snooker: 'ðŸŸ¢' };
 
-                fetch('http://127.0.0.1:5002/tournaments')
+                fetch('/tournaments')
                     .then(r => r.json())
                     .then(data => {
                         if (!data.success) throw new Error();
