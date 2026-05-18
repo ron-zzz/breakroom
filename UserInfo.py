@@ -2,17 +2,18 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
+import os
 
 app = Flask(__name__)
 CORS(app)
 
 def get_db():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        port=3307,
-        password="",
-        database="breakroomdb"
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "root"),
+        port=int(os.getenv("DB_PORT", "3306")),
+        password=os.getenv("DB_PASSWORD", ""),
+        database=os.getenv("DB_NAME", "breakroomdb")
     )
 
 

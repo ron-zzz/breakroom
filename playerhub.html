@@ -872,8 +872,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     btn.querySelector('.pw-eye-closed').style.display = show ? ''     : 'none';
   }
 
-  const API_USER = 'http://127.0.0.1:5003';
-  const API_TOUR = 'http://127.0.0.1:5002';
+  const API_USER = 'http://localhost:5003';
+  const API_TOUR = 'http://localhost:5002';
 
   // ── DOM refs ─────────────────────────────────────────────
   const settingsOverlay  = document.getElementById('settingsOverlay');
@@ -1579,7 +1579,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     // ── Load orders from DB ──────────────────────────────────
     const userId = localStorage.getItem('user_id');
     if (userId) {
-        fetch(`http://127.0.0.1:5004/orders/${userId}`)
+        fetch(`http://localhost:5004/orders/${userId}`)
             .then(r => r.json())
             .then(data => {
                 renderOrders(data.success ? data.orders : []);
@@ -1609,7 +1609,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         if (e.target === clearOverlay) { clearOverlay.classList.remove('open'); document.body.style.overflow = ''; }
     });
     clearConfirm.addEventListener('click', () => {
-        fetch(`http://127.0.0.1:5004/orders/${userId}`, { method: 'DELETE' })
+        fetch(`http://localhost:5004/orders/${userId}`, { method: 'DELETE' })
             .then(r => r.json())
             .then(data => {
                 if (data.success) {
@@ -1628,7 +1628,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const MODE_ICON = { '8-ball': '🎱', '9-ball': '🎱', '10-ball': '🎱', snooker: '🟢' };
     const SHOW = ['open', 'upcoming', 'ongoing'];
 
-    fetch('http://127.0.0.1:5002/tournaments')
+    fetch('http://localhost:5002/tournaments')
         .then(r => r.json())
         .then(data => {
             if (!data.success) throw new Error();

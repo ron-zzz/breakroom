@@ -2,18 +2,18 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
+import os
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=".", static_url_path="")
 CORS(app)
-
 # ── DB connection ────────────────────────────────────────────
 def get_db():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        port=3307,
-        password="",
-        database="breakroomdb"
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "root"),
+        port=int(os.getenv("DB_PORT", "3306")),
+        password=os.getenv("DB_PASSWORD", ""),
+        database=os.getenv("DB_NAME", "breakroomdb")
     )
 
 
@@ -235,6 +235,10 @@ def reset_password():
     finally:
         cursor.close()
         db.close()
+
+@app.route("/")
+def home():
+    return app.send_static_file("login.html")
 
 
 if __name__ == "__main__":
