@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "PowerShell(Stop-Process -Force)",
-      "Bash(dir c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\*.py)"
+      "Bash(dir c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\*.py)",
+      "Bash(grep -c '\\\\.navbar {' c:/Users/ailer/Documents/GitHub/appdev-final/__TRACKED_VAR__)",
+      "Bash(grep -n '<style>' c:/Users/ailer/Documents/GitHub/appdev-final/__TRACKED_VAR__)"
     ]
   }
 }
