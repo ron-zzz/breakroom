@@ -16,17 +16,19 @@ h1, h2, h3 {
 
 .page-index .navbar {
   background-color: transparent;
-  height: 90px;
+  height: 68px;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  transition: background-color 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .page-index .navbar.scrolled {
-  background-color: #1f2a44;
+  background: linear-gradient(160deg, #243358 0%, #1b2540 100%);
+  box-shadow: 0 2px 24px rgba(0,0,0,0.35);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 
 .page-index .navline {
@@ -41,8 +43,8 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 90px;
-  padding: 0 55px;
+  height: 68px;
+  padding: 0 48px;
 }
 
 .page-index .nav_divider {
@@ -59,10 +61,9 @@ h1, h2, h3 {
 }
 
 .page-index .logo-icon {
-  width: 260px;
+  width: 170px;
   height: auto;
   object-fit: contain;
-  margin-left: 40px;
 }
 .page-index .index-header {
   padding-top: 70px;
@@ -113,11 +114,19 @@ h1, h2, h3 {
 }
 
 .navbar {
-  background-color: #1f2a44;
-  height: 90px;
+  background: transparent;
+  height: 68px;
   position: sticky;
   top: 0;
   z-index: 1000;
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.navbar.scrolled {
+  background: linear-gradient(160deg, #243358 0%, #1b2540 100%);
+  box-shadow: 0 2px 24px rgba(0,0,0,0.35);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
 }
 
 .navline {
@@ -128,8 +137,8 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 90px;
-  padding: 0 55px;
+  height: 68px;
+  padding: 0 48px;
 }
 
 .nav_divider {
@@ -146,17 +155,16 @@ h1, h2, h3 {
 }
 
 .logo-icon {
-  width: 260px;
+  width: 170px;
   height: auto;
   object-fit: contain;
-  margin-left: 40px;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
   list-style: none;
-  gap: 28px;
+  gap: 4px;
   margin: 0;
   padding: 0;
 }
@@ -165,38 +173,36 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   position: relative;
-  height: 70px;
+  height: 60px;
 }
 
 .nav-links > li > a {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: rgba(255,255,255,0.82);
   text-decoration: none;
-  font-size: 1.2rem;
+  font-size: 0.93rem;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   position: relative;
   cursor: pointer;
+  padding: 7px 14px;
+  border-radius: 8px;
+  letter-spacing: 0.01em;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .nav-links > li > a::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -8px;
-  width: 0;
-  height: 2px;
-  background-color: #ffffff;
-  transform: translateX(-50%);
-  transition: width 0.25s ease;
+  display: none;
 }
 
-.nav-links > li > a:hover::after,
-.nav-links > li > a:focus::after,
-.nav-links > li > a.active::after {
-  width: 100%;
+.nav-links > li > a:hover,
+.nav-links > li > a:focus,
+.nav-links > li > a.active {
+  background: rgba(255,255,255,0.1);
+  color: #ffffff;
 }
 
 .dropdown {
@@ -209,12 +215,12 @@ h1, h2, h3 {
 
 .dropdown-menu {
   position: absolute;
-  top: 70px;
+  top: 52px;
   left: 0;
   min-width: 180px;
-  background-color: #1f2a44;
-  border-radius: 0 0 12px 12px;
-  padding: 0;
+  background: #182038;
+  border-radius: 12px;
+  padding: 6px;
   margin: 0;
   list-style: none;
   z-index: 1001;
@@ -222,6 +228,8 @@ h1, h2, h3 {
   visibility: hidden;
   transform: translateY(8px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,255,255,0.1);
 }
 
 .dropdown:hover .dropdown-menu,
@@ -239,24 +247,26 @@ h1, h2, h3 {
 
 .dropdown-menu li a {
   display: block;
-  padding: 10px 16px;
-  color: #ffffff;
-  background-color: #1f2a44;
+  padding: 9px 12px;
+  color: rgba(255,255,255,0.82);
+  background-color: transparent;
   text-decoration: none;
-  font-size: 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .dropdown-menu li a:hover,
 .dropdown-menu li a:focus {
-  background-color: #ffffff;
-  color: #1f2a44;
+  background-color: rgba(255,255,255,0.1);
+  color: #ffffff;
 }
 
 .dropdown-menu li:last-child a {
-  border-radius: 0 0 12px 12px;
+  border-radius: 8px;
 }
 
 .account-item {

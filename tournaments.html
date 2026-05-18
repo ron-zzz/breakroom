@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
     <head>
         <title>BreakRoom</title>
@@ -87,10 +87,25 @@
         outline: none;
         width: 100%;
         transition: border-color 0.15s;
+        box-sizing: border-box;
         }
         .host-input:focus, .host-select:focus {
         border-color: #1f2a44;
         background: #fff;
+        }
+        .host-input.field-error, .host-select.field-error {
+        border-color: #e53e3e !important;
+        background: #fff8f8;
+        }
+        .host-field-error-msg {
+        font-size: 0.75rem;
+        color: #e53e3e;
+        font-family: 'Inter', sans-serif;
+        margin-top: 2px;
+        display: none;
+        }
+        .host-field-error-msg.visible {
+        display: block;
         }
         .host-actions {
         display: flex;
@@ -125,10 +140,10 @@
         }
         .host-btn-create:hover { background: #2d3f68; }
         .host-btn-create:disabled { background: #94a3b8; cursor: not-allowed; }
-        
+
         /* "Host a Tournament" button — owner-only, top of toolbar */
         .host-tournament-btn {
-        display: none;   /* shown by JS when role === Owner */
+        display: none;
         align-items: center;
         gap: 8px;
         background: #1f2a44;
@@ -145,7 +160,7 @@
         text-decoration: none;
         }
         .host-tournament-btn:hover { background: #2d3f68; }
-        
+
         /* Owner action strip on DB-fetched cards */
         .tc-owner-actions {
         display: flex;
@@ -170,6 +185,103 @@
         .tc-owner-btn:hover { background: #e8eaf2; }
         .tc-owner-btn.danger { border-color: rgba(239,68,68,0.35); color: #b91c1c; background: #fff8f8; }
         .tc-owner-btn.danger:hover { background: #fee2e2; }
+
+        /* Empty state when there are no tournaments yet */
+        .empty-tournaments {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 80px 24px;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgba(31,42,68,0.06);
+        }
+        .empty-tournaments-icon {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        opacity: 0.5;
+        }
+        .empty-tournaments h3 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.25rem;
+        color: #1f2a44;
+        margin-bottom: 8px;
+        }
+        .empty-tournaments p {
+        font-size: 0.92rem;
+        color: #6b7a99;
+        max-width: 380px;
+        margin: 0 auto;
+        line-height: 1.6;
+        }
+
+        /* ── Notice Modal (replaces alert() for class mismatch / billiard_class issues) ── */
+        .notice-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1300;
+        background: rgba(15,22,40,0.6);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        align-items: center;
+        justify-content: center;
+        }
+        .notice-overlay.active { display: flex; }
+        .notice-modal {
+        background: #fff;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 420px;
+        padding: 36px 32px 28px;
+        box-shadow: 0 24px 64px rgba(15,22,40,0.25);
+        text-align: center;
+        font-family: 'Inter', sans-serif;
+        }
+        .notice-icon {
+        font-size: 2.8rem;
+        margin-bottom: 14px;
+        }
+        .notice-modal h3 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.25rem;
+        color: #1f2a44;
+        margin-bottom: 10px;
+        }
+        .notice-modal p {
+        font-size: 0.92rem;
+        color: #4a5568;
+        margin-bottom: 24px;
+        line-height: 1.6;
+        }
+        .notice-modal p strong {
+        color: #1f2a44;
+        }
+        .notice-actions {
+        display: flex;
+        gap: 10px;
+        }
+        .notice-btn {
+        flex: 1;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 0;
+        font-size: 0.92rem;
+        font-weight: 700;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s;
+        }
+        .notice-btn-primary {
+        background: #1f2a44;
+        color: #fff;
+        }
+        .notice-btn-primary:hover { background: #2d3f68; }
+        .notice-btn-secondary {
+        background: #f4f6fb;
+        color: #4a5568;
+        font-weight: 600;
+        }
+        .notice-btn-secondary:hover { background: #e8eaf2; }
         </style>
 
         <nav class="navbar">
@@ -340,7 +452,13 @@
                     <button class="host-tournament-btn" id="hostTournamentBtn" style="display:none" onclick="openHostModal()">+ Host a Tournament</button>
                 </div>
 
+                <!-- Tournaments are loaded dynamically from the DB. No static cards. -->
                 <div class="tournaments-grid" id="tournamentsGrid">
+                    <div class="empty-tournaments" id="emptyState">
+                        <div class="empty-tournaments-icon">🏆</div>
+                        <h3>No tournaments yet</h3>
+                        <p>Check back soon — hall owners post new tournaments here all the time.</p>
+                    </div>
                 </div>
             </main>
         </div>
@@ -403,7 +521,6 @@
                     <p class="reg-subtitle" id="regName">BreakRoom Open Championship</p>
                 </div>
 
-                <!-- Tournament meta — same style as card -->
                 <div class="reg-meta">
                     <div class="tc-meta-item">
                         <span class="tc-meta-label">📅 Date</span>
@@ -431,7 +548,6 @@
                     </div>
                 </div>
 
-                <!-- User info — read-only, same tile style -->
                 <div class="reg-user-section">
                     <p class="reg-section-label">Registrant</p>
                     <div class="reg-user-tiles">
@@ -444,13 +560,12 @@
                             <span class="tc-meta-value" id="regUserEmail">redacted103@example.com</span>
                         </div>
                         <div class="tc-meta-item reg-user-tile reg-user-tile--full">
-                            <span class="tc-meta-label">📞 Phone</span>
-                            <span class="tc-meta-value" id="regUserPhone">+63 912 345 6789</span>
+                            <span class="tc-meta-label">🎱 Your Class</span>
+                            <span class="tc-meta-value" id="regUserClass">—</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Payment — only input -->
                 <div class="reg-form">
                     <div class="reg-field">
                         <label class="reg-label" for="regPayment">Payment Method</label>
@@ -486,7 +601,19 @@
             </div>
         </div>
 
-                <!-- Host Tournament Modal -->
+        <!-- ── Notice Modal (class mismatch / no class set / login required) ── -->
+        <div class="notice-overlay" id="noticeOverlay" role="dialog" aria-modal="true">
+            <div class="notice-modal">
+                <div class="notice-icon" id="noticeIcon">⚠️</div>
+                <h3 id="noticeTitle">Heads up</h3>
+                <p id="noticeBody">Something needs your attention.</p>
+                <div class="notice-actions" id="noticeActions">
+                    <button class="notice-btn notice-btn-primary" id="noticePrimary">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Host Tournament Modal -->
         <div class="host-overlay" id="hostOverlay">
         <div class="host-modal">
             <div class="host-modal-header">
@@ -494,11 +621,12 @@
             <h2 id="hostModalTitle">Host a Tournament</h2>
             <button class="host-close" id="hostClose">✕</button>
             </div>
-        
+
             <div class="host-grid">
             <div class="host-field full">
                 <label class="host-label">Tournament Name</label>
                 <input class="host-input" id="h-name" placeholder="e.g. BreakRoom Open Championship">
+                <span class="host-field-error-msg" id="err-h-name">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Game Mode</label>
@@ -523,25 +651,30 @@
             <div class="host-field">
                 <label class="host-label">Tournament Date</label>
                 <input class="host-input" type="datetime-local" id="h-date">
+                <span class="host-field-error-msg" id="err-h-date">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Registration Deadline</label>
                 <input class="host-input" type="datetime-local" id="h-deadline">
+                <span class="host-field-error-msg" id="err-h-deadline">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Entry Fee (₱)</label>
                 <input class="host-input" type="number" id="h-fee" min="0" placeholder="e.g. 300">
+                <span class="host-field-error-msg" id="err-h-fee">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Prize Pool (₱)</label>
                 <input class="host-input" type="number" id="h-prize" min="0" placeholder="e.g. 30000">
+                <span class="host-field-error-msg" id="err-h-prize">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Max Slots</label>
                 <input class="host-input" type="number" id="h-slots" min="2" placeholder="e.g. 32">
+                <span class="host-field-error-msg" id="err-h-slots">This field is required.</span>
             </div>
             </div>
-        
+
             <div class="host-actions">
             <button class="host-btn-cancel" id="hostCancel">Cancel</button>
             <button class="host-btn-create" id="hostSubmit">Create Tournament →</button>
@@ -558,8 +691,10 @@
   const userId   = localStorage.getItem('user_id');
   const userRole = localStorage.getItem('user_role');   // 'Owner' or 'Customer'
   const isOwner  = userRole === 'Owner';
- 
-  // Mode → banner colour
+
+  // Class hierarchy — A is highest, E is lowest
+  const CLASS_RANK = { A: 1, B: 2, C: 3, D: 4, E: 5 };
+
   const MODE_COLOR = {
     '6-ball':           'tc-banner--blue',
     '8-ball':           'tc-banner--black',
@@ -574,7 +709,7 @@
   const STATUS_CLASS = {
     open: 'open', closed: 'closed', upcoming: 'upcoming', ongoing: 'open', cancelled: 'closed'
   };
- 
+
   // ── Show "Host a Tournament" button for owners ───────────
   if (isOwner) {
     const btn = document.getElementById('hostTournamentBtn');
@@ -587,38 +722,158 @@
     // Defer so the rest of the script (hostOverlay const) finishes first
     setTimeout(() => openHostModal(), 0);
   }
- 
+
   // ════════════════════════════════════════════════════════
-  //  LOAD DB TOURNAMENTS — inject before static cards
+  //  NOTICE MODAL (replaces alert)
   // ════════════════════════════════════════════════════════
-  let editingId = null;   // null = create mode, int = edit mode
- 
+  const noticeOverlay = document.getElementById('noticeOverlay');
+  const noticeIcon    = document.getElementById('noticeIcon');
+  const noticeTitle   = document.getElementById('noticeTitle');
+  const noticeBody    = document.getElementById('noticeBody');
+  const noticeActions = document.getElementById('noticeActions');
+
+  function showNotice({ icon = '⚠️', title = 'Notice', body = '', actions = null }) {
+    noticeIcon.textContent  = icon;
+    noticeTitle.textContent = title;
+    noticeBody.innerHTML    = body;
+
+    // Default action: single OK button
+    if (!actions) {
+      noticeActions.innerHTML = '<button class="notice-btn notice-btn-primary" id="noticeOK">OK</button>';
+      document.getElementById('noticeOK').addEventListener('click', closeNotice);
+    } else {
+      noticeActions.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.className   = 'notice-btn ' + (a.primary ? 'notice-btn-primary' : 'notice-btn-secondary');
+        b.textContent = a.label;
+        b.addEventListener('click', () => { closeNotice(); a.onClick && a.onClick(); });
+        noticeActions.appendChild(b);
+      });
+    }
+
+    noticeOverlay.classList.add('active');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeNotice() {
+    noticeOverlay.classList.remove('active');
+    document.body.classList.remove('modal-open');
+  }
+
+  noticeOverlay.addEventListener('click', e => {
+    if (e.target === noticeOverlay) closeNotice();
+  });
+
+  // ════════════════════════════════════════════════════════
+  //  FIELD VALIDATION HELPERS (host modal)
+  // ════════════════════════════════════════════════════════
+  const HOST_FIELDS = {
+    'h-name':     'err-h-name',
+    'h-date':     'err-h-date',
+    'h-deadline': 'err-h-deadline',
+    'h-fee':      'err-h-fee',
+    'h-prize':    'err-h-prize',
+    'h-slots':    'err-h-slots',
+  };
+
+  function setFieldError(fieldId, hasError) {
+    const input = document.getElementById(fieldId);
+    const errEl = document.getElementById(HOST_FIELDS[fieldId]);
+    if (!input || !errEl) return;
+    if (hasError) {
+      input.classList.add('field-error');
+      errEl.classList.add('visible');
+    } else {
+      input.classList.remove('field-error');
+      errEl.classList.remove('visible');
+    }
+  }
+
+  function clearAllFieldErrors() {
+    Object.keys(HOST_FIELDS).forEach(id => setFieldError(id, false));
+  }
+
+  Object.keys(HOST_FIELDS).forEach(id => {
+    document.getElementById(id).addEventListener('input',  () => setFieldError(id, false));
+    document.getElementById(id).addEventListener('change', () => setFieldError(id, false));
+  });
+
+  function validateHostForm() {
+    const errors = {
+      'h-name':     document.getElementById('h-name').value.trim() === '',
+      'h-date':     document.getElementById('h-date').value === '',
+      'h-deadline': document.getElementById('h-deadline').value === '',
+      'h-fee':      document.getElementById('h-fee').value === '',
+      'h-prize':    document.getElementById('h-prize').value === '',
+      'h-slots':    document.getElementById('h-slots').value === '',
+    };
+
+    let hasAny = false;
+    Object.entries(errors).forEach(([id, bad]) => {
+      setFieldError(id, bad);
+      if (bad) hasAny = true;
+    });
+
+    if (hasAny) {
+      const firstBad = Object.keys(errors).find(id => errors[id]);
+      document.getElementById(firstBad)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    return !hasAny;
+  }
+
+  // ════════════════════════════════════════════════════════
+  //  Convert ISO datetime → datetime-local input format
+  //  "2026-06-01T14:30:00" → "2026-06-01T14:30"
+  // ════════════════════════════════════════════════════════
+  function isoToLocalInput(iso) {
+    if (!iso) return '';
+    // Keep the date and time portion, drop seconds + timezone
+    return iso.substring(0, 16);
+  }
+
+  // ════════════════════════════════════════════════════════
+  //  LOAD DB TOURNAMENTS
+  // ════════════════════════════════════════════════════════
+  let editingId   = null;
+  // Keep the latest full tournament list so editing can use real DB data
+  let dbTournaments = [];
+
   async function loadDbTournaments() {
     const grid = document.getElementById('tournamentsGrid');
-    // Remove any previously injected DB cards (they have data-db="true")
-    grid.querySelectorAll('[data-db="true"]').forEach(c => c.remove());
- 
+    // Wipe everything (including empty state) — we re-render from scratch
+    grid.innerHTML = '';
+
     try {
       const res  = await fetch(`${API}/tournaments`);
       const data = await res.json();
-      if (!data.success) return;
- 
-      // Prepend DB cards before the static ones
+      if (!data.success) {
+        grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">⚠️</div><h3>Could not load tournaments</h3><p>The server returned an error.</p></div>';
+        return;
+      }
+
+      dbTournaments = data.tournaments;
+
+      if (!dbTournaments.length) {
+        grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🏆</div><h3>No tournaments yet</h3><p>Check back soon — hall owners post new tournaments here all the time.</p></div>';
+        return;
+      }
+
       const fragment = document.createDocumentFragment();
-      data.tournaments.forEach(t => {
+      dbTournaments.forEach(t => {
         const card = buildTournamentCard(t);
         fragment.appendChild(card);
       });
-      grid.insertBefore(fragment, grid.firstChild);
- 
-      // Re-attach modal listeners for new Register buttons
+      grid.appendChild(fragment);
+
       attachRegisterListeners();
       applyFilters();
     } catch (_) {
-      // Tournaments backend not running — static cards still show fine
+      grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🔌</div><h3>Backend unreachable</h3><p>Is <code>tournaments.py</code> running on port 5002?</p></div>';
     }
   }
- 
+
   function buildTournamentCard(t) {
     const dateStr    = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
     const slotsLeft  = t.slots - (t.registered_count || 0);
@@ -626,10 +881,11 @@
     const statusLbl  = STATUS_LABEL[t.tournament_status] || t.tournament_status;
     const statusCls  = STATUS_CLASS[t.tournament_status] || 'closed';
     const isClosed   = t.tournament_status !== 'open';
-    const slotsClass = slotsLeft <= 3 ? 'slots-low' : (slotsLeft === 0 ? 'slots-full' : '');
+    const slotsClass = slotsLeft === 0 ? 'slots-full' : (slotsLeft <= 3 ? 'slots-low' : '');
     const slotsDisp  = slotsLeft <= 0 ? 'Full' : `${slotsLeft} left`;
     const modeLabel  = t.game_mode.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
- 
+    const isMine     = isOwner && String(t.organizer_id) === String(userId);
+
     const card = document.createElement('div');
     card.className = 'tournament-card';
     card.dataset.db       = 'true';
@@ -638,7 +894,21 @@
     card.dataset.prize    = t.prize_amount;
     card.dataset.fee      = t.registration_fee;
     card.dataset.slots    = slotsLeft;
- 
+    card.dataset.class    = t.allowed_class || '';
+
+    // Footer button changes based on viewer role / ownership
+    let footerBtn = '';
+    if (isMine) {
+      // Owner viewing their own card — no "Register Now" button
+      footerBtn = '';
+    } else if (isClosed) {
+      footerBtn = '<button class="tc-register-btn" disabled>Closed</button>';
+    } else if (slotsLeft <= 0) {
+      footerBtn = '<button class="tc-register-btn" disabled>Full</button>';
+    } else {
+      footerBtn = '<button class="tc-register-btn">Register Now</button>';
+    }
+
     card.innerHTML = `
       <div class="tc-banner ${bannerCls}">
         <span class="tc-status ${statusCls}">${statusLbl}</span>
@@ -666,14 +936,14 @@
           </div>
           <div class="tc-meta-item">
             <span class="tc-meta-label">🎱 Class</span>
-            <span class="tc-meta-value">Class ${t.allowed_class}</span>
+            <span class="tc-meta-value">${t.allowed_class === 'Open' ? 'Open' : 'Class ' + t.allowed_class}</span>
           </div>
           <div class="tc-meta-item tc-meta-item--venue">
             <span class="tc-meta-label">📍 Venue</span>
             <span class="tc-meta-value tc-venue-name">${t.hall_name}</span>
           </div>
         </div>
-        ${isOwner && String(t.organizer_id) === String(userId) ? `
+        ${isMine ? `
         <div class="tc-owner-actions">
           <button class="tc-owner-btn" onclick="openHostModal(${t.tournament_id})">✏ Edit</button>
           <button class="tc-owner-btn" onclick="ownerToggleStatus(${t.tournament_id},'${t.tournament_status}')">
@@ -690,37 +960,34 @@
       </div>`;
     return card;
   }
- 
+
   // ════════════════════════════════════════════════════════
   //  HOST MODAL — create + edit
   // ════════════════════════════════════════════════════════
   const hostOverlay = document.getElementById('hostOverlay');
- 
+
   function openHostModal(tournamentId = null) {
     if (!isOwner) return;
     editingId = tournamentId;
- 
+    clearAllFieldErrors();
+
     if (tournamentId) {
-      // Edit mode — pre-fill from the card's DOM data
       document.getElementById('hostModalTitle').textContent = 'Edit Tournament';
       document.getElementById('hostSubmit').textContent     = 'Save Changes →';
-      const card = document.querySelector(`[data-id="${tournamentId}"]`);
-      if (card) {
-        document.getElementById('h-name').value  = card.querySelector('h3').textContent.trim();
-        const modeEl = card.querySelector('.tc-format');
-        if (modeEl) document.getElementById('h-mode').value = modeEl.textContent.trim().toLowerCase();
-        const items = card.querySelectorAll('.tc-meta-item');
-        items.forEach(item => {
-          const lbl = item.querySelector('.tc-meta-label').textContent;
-          const val = item.querySelector('.tc-meta-value').textContent.replace(/[₱,]/g,'').trim();
-          if (lbl.includes('Class'))  document.getElementById('h-class').value  = val.replace('Class ','');
-          if (lbl.includes('Entry'))  document.getElementById('h-fee').value    = val;
-          if (lbl.includes('Prize'))  document.getElementById('h-prize').value  = val;
-        });
-        document.getElementById('h-slots').value = card.dataset.slots;
+
+      // Pull from the in-memory DB list — NOT from card text — so dates survive
+      const t = dbTournaments.find(x => String(x.tournament_id) === String(tournamentId));
+      if (t) {
+        document.getElementById('h-name').value     = t.tournament_name || '';
+        document.getElementById('h-mode').value     = t.game_mode || '8-ball';
+        document.getElementById('h-class').value    = t.allowed_class || 'A';
+        document.getElementById('h-date').value     = isoToLocalInput(t.tournament_date);
+        document.getElementById('h-deadline').value = isoToLocalInput(t.registration_deadline);
+        document.getElementById('h-fee').value      = t.registration_fee ?? '';
+        document.getElementById('h-prize').value    = t.prize_amount ?? '';
+        document.getElementById('h-slots').value    = t.slots ?? '';
       }
     } else {
-      // Create mode — clear form
       document.getElementById('hostModalTitle').textContent = 'Host a Tournament';
       document.getElementById('hostSubmit').textContent     = 'Create Tournament →';
       ['h-name','h-date','h-deadline','h-fee','h-prize','h-slots'].forEach(id => {
@@ -729,22 +996,25 @@
       document.getElementById('h-mode').value  = '8-ball';
       document.getElementById('h-class').value = 'A';
     }
- 
+
     hostOverlay.classList.add('active');
     document.body.classList.add('modal-open');
   }
- 
+
   function closeHostModal() {
     hostOverlay.classList.remove('active');
     document.body.classList.remove('modal-open');
+    clearAllFieldErrors();
     editingId = null;
   }
- 
+
   document.getElementById('hostClose').addEventListener('click', closeHostModal);
   document.getElementById('hostCancel').addEventListener('click', closeHostModal);
   hostOverlay.addEventListener('click', e => { if (e.target === hostOverlay) closeHostModal(); });
- 
+
   document.getElementById('hostSubmit').addEventListener('click', async () => {
+    if (!validateHostForm()) return;
+
     const name     = document.getElementById('h-name').value.trim();
     const date     = document.getElementById('h-date').value;
     const deadline = document.getElementById('h-deadline').value;
@@ -753,16 +1023,11 @@
     const slots    = document.getElementById('h-slots').value;
     const mode     = document.getElementById('h-mode').value;
     const cls      = document.getElementById('h-class').value;
- 
-    if (!name || (!editingId && (!date || !deadline || !fee || !prize || !slots))) {
-      alert('Please fill in all required fields.');
-      return;
-    }
- 
+
     const btn = document.getElementById('hostSubmit');
     btn.disabled    = true;
     btn.textContent = 'Saving…';
- 
+
     const payload = {
       organizer_id:          userId,
       tournament_name:       name,
@@ -774,41 +1039,41 @@
       game_mode:             mode,
       allowed_class:         cls
     };
- 
+
     try {
-      let res, data;
+      let res;
       if (editingId) {
-        res  = await fetch(`${API}/tournaments/${editingId}`, {
+        res = await fetch(`${API}/tournaments/${editingId}`, {
           method:  'PUT',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ ...payload })
         });
       } else {
-        res  = await fetch(`${API}/tournaments`, {
+        res = await fetch(`${API}/tournaments`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify(payload)
         });
       }
-      data = await res.json();
- 
+      const data = await res.json();
+
       if (data.success) {
         closeHostModal();
         await loadDbTournaments();
         updateCountdowns();
       } else {
-        alert(data.message);
+        showNotice({ icon: '⚠️', title: 'Could not save', body: data.message });
       }
     } catch (err) {
-      alert('Could not reach the backend — is tournaments.py running on port 5002?');
+      showNotice({ icon: '🔌', title: 'Connection error', body: 'Could not reach the backend — is <code>tournaments.py</code> running on port 5002?' });
     } finally {
       btn.disabled    = false;
       btn.textContent = editingId ? 'Save Changes →' : 'Create Tournament →';
     }
   });
- 
+
   // ════════════════════════════════════════════════════════
-  //  OWNER ACTIONS (on card buttons)
+  //  OWNER ACTIONS
   // ════════════════════════════════════════════════════════
   async function ownerToggleStatus(id, currentStatus) {
     const newStatus = currentStatus === 'open' ? 'closed' : 'open';
@@ -820,100 +1085,187 @@
       });
       const data = await res.json();
       if (data.success) { await loadDbTournaments(); updateCountdowns(); }
-      else              { alert(data.message); }
-    } catch (_) { alert('Connection error'); }
+      else              { showNotice({ title: 'Could not update', body: data.message }); }
+    } catch (_) {
+      showNotice({ icon: '🔌', title: 'Connection error', body: 'Could not reach the backend.' });
+    }
   }
- 
+
   async function ownerDelete(id, name) {
-    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    try {
-      const res  = await fetch(`${API}/tournaments/${id}`, {
-        method:  'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ organizer_id: userId })
-      });
-      const data = await res.json();
-      if (data.success) { await loadDbTournaments(); }
-      else              { alert(data.message); }
-    } catch (_) { alert('Connection error'); }
+    showNotice({
+      icon:  '🗑️',
+      title: 'Delete this tournament?',
+      body:  `<strong>"${name}"</strong> will be permanently removed. This cannot be undone.`,
+      actions: [
+        { label: 'Cancel', primary: false },
+        { label: 'Delete', primary: true, onClick: async () => {
+            try {
+              const res  = await fetch(`${API}/tournaments/${id}`, {
+                method:  'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ organizer_id: userId })
+              });
+              const data = await res.json();
+              if (data.success) await loadDbTournaments();
+              else              showNotice({ title: 'Could not delete', body: data.message });
+            } catch (_) {
+              showNotice({ icon: '🔌', title: 'Connection error', body: 'Could not reach the backend.' });
+            }
+          }
+        }
+      ]
+    });
   }
- 
+
   // ════════════════════════════════════════════════════════
-  //  REGISTRATION MODAL (existing logic, now also handles DB cards)
+  //  REGISTRATION MODAL
   // ════════════════════════════════════════════════════════
   const regOverlay     = document.getElementById('regOverlay');
   const successOverlay = document.getElementById('regSuccessOverlay');
- 
+
+  // Check the player's billiard class against the tournament's allowed class.
+  // Returns an object: { ok: boolean, reason?: string, kind?: 'no_class'|'too_low'|'too_high' }
+  function checkClassEligibility(playerClass, allowedClass) {
+    // Open tournaments accept everyone
+    if (!allowedClass || allowedClass === 'Open') return { ok: true };
+
+    // Player has no class set
+    if (!playerClass || playerClass === '' || playerClass === 'NULL') {
+      return { ok: false, kind: 'no_class' };
+    }
+
+    const pRank = CLASS_RANK[playerClass.toUpperCase()];
+    const aRank = CLASS_RANK[allowedClass.toUpperCase()];
+
+    if (!pRank || !aRank) return { ok: true }; // unknown classes — let the backend handle it
+
+    if (pRank === aRank) return { ok: true };
+    // pRank < aRank means player class letter is earlier in A..E → higher skill
+    if (pRank < aRank) return { ok: false, kind: 'too_high' };
+    return { ok: false, kind: 'too_low' };
+  }
+
   function openRegModal(card) {
-    const name   = card.querySelector('h3').textContent;
-    const format = card.querySelector('.tc-format').textContent;
-    let date='', prize='', fee='', slots='', cls='', venue='BreakRoom';
- 
-    card.querySelectorAll('.tc-meta-item').forEach(item => {
-      const lbl = item.querySelector('.tc-meta-label').textContent;
-      const val = item.querySelector('.tc-meta-value').textContent;
-      if (lbl.includes('Date'))  date  = val;
-      if (lbl.includes('Prize')) prize = val;
-      if (lbl.includes('Entry')) fee   = val;
-      if (lbl.includes('Slots')) slots = val;
-      if (lbl.includes('Class')) cls   = val;
-      if (lbl.includes('Venue')) venue = val;
-    });
- 
-    document.getElementById('regFormat').textContent    = format;
+    // Not logged in — prompt login
+    if (!userId) {
+      showNotice({
+        icon:  '🔒',
+        title: 'Log in to register',
+        body:  'You need to be logged in to join a tournament.',
+        actions: [
+          { label: 'Cancel', primary: false },
+          { label: 'Log in', primary: true, onClick: () => {
+              sessionStorage.setItem('login_redirect', 'tournaments.html');
+              window.location.href = 'login.html';
+            }
+          }
+        ]
+      });
+      return;
+    }
+
+    // Owners cannot register
+    if (isOwner) {
+      showNotice({
+        icon:  'ℹ️',
+        title: 'Owners can\'t register',
+        body:  'Tournament registration is only for player accounts.'
+      });
+      return;
+    }
+
+    const tournamentId = card.dataset.id;
+    const t = dbTournaments.find(x => String(x.tournament_id) === String(tournamentId));
+    if (!t) return;
+
+    // ── Class eligibility check ──────────────────────────
+    const playerClass  = localStorage.getItem('user_billiard_class') || '';
+    const allowedClass = t.allowed_class || 'Open';
+    const eligibility  = checkClassEligibility(playerClass, allowedClass);
+
+    if (!eligibility.ok) {
+      if (eligibility.kind === 'no_class') {
+        showNotice({
+          icon:  '🎱',
+          title: 'Set your billiard class first',
+          body:  'You haven\'t set your billiard class yet. Head to your Player Hub settings to set it before joining a tournament.',
+          actions: [
+            { label: 'Not now', primary: false },
+            { label: 'Open Settings', primary: true, onClick: () => {
+                window.location.href = 'playerhub.html?open_settings=1';
+              }
+            }
+          ]
+        });
+      } else if (eligibility.kind === 'too_high') {
+        showNotice({
+          icon:  '⬆️',
+          title: 'You\'re above this class',
+          body:  `This tournament only allows <strong>Class ${allowedClass}</strong> players. Your class <strong>${playerClass.toUpperCase()}</strong> is too high — please look for a higher-tier event.`
+        });
+      } else {
+        showNotice({
+          icon:  '⬇️',
+          title: 'You\'re below this class',
+          body:  `This tournament requires <strong>Class ${allowedClass}</strong> or equivalent. Your class <strong>${playerClass.toUpperCase()}</strong> is too low for this event.`
+        });
+      }
+      return;
+    }
+
+    // ── All checks passed — open the registration form ──
+    const dateStr  = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
+    const slotsLeft = t.slots - (t.registered_count || 0);
+
+    document.getElementById('regFormat').textContent     = t.game_mode.split(' ').map(w => w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
     document.getElementById('regModalTitle').textContent = 'Tournament Registration';
-    document.getElementById('regName').textContent      = name;
-    document.getElementById('regDate').textContent      = date;
-    document.getElementById('regPrize').textContent     = prize;
-    document.getElementById('regFee').textContent       = fee;
-    document.getElementById('regSlots').textContent     = slots;
-    document.getElementById('regClass').textContent     = cls;
-    document.getElementById('regVenue').textContent     = venue;
-    document.getElementById('regFeeTotal').textContent  = fee;
-    document.getElementById('regPayment').value         = '';
- 
-    // Pre-fill user info from localStorage
-    const userName  = localStorage.getItem('user_name')  || '—';
-    const userEmail = localStorage.getItem('user_email') || '—';
-    document.getElementById('regUsername').textContent  = userName;
-    document.getElementById('regUserEmail').textContent = userEmail;
- 
-    // Store the DB tournament id on the overlay for the confirm handler
-    regOverlay.dataset.tournamentId = card.dataset.id || '';
+    document.getElementById('regName').textContent       = t.tournament_name;
+    document.getElementById('regDate').textContent       = dateStr;
+    document.getElementById('regPrize').textContent      = '₱' + Number(t.prize_amount).toLocaleString();
+    document.getElementById('regFee').textContent        = '₱' + Number(t.registration_fee).toLocaleString();
+    document.getElementById('regSlots').textContent      = slotsLeft + ' left';
+    document.getElementById('regClass').textContent      = allowedClass === 'Open' ? 'Open' : 'Class ' + allowedClass;
+    document.getElementById('regVenue').textContent      = t.hall_name;
+    document.getElementById('regFeeTotal').textContent   = '₱' + Number(t.registration_fee).toLocaleString();
+    document.getElementById('regPayment').value          = '';
+
+    document.getElementById('regUsername').textContent   = localStorage.getItem('user_name')  || '—';
+    document.getElementById('regUserEmail').textContent  = localStorage.getItem('user_email') || '—';
+    document.getElementById('regUserClass').textContent  = playerClass ? 'Class ' + playerClass.toUpperCase() : 'Not set';
+
+    regOverlay.dataset.tournamentId = tournamentId;
     regOverlay.classList.add('active');
     document.body.classList.add('modal-open');
   }
- 
+
   function closeRegModal() {
     regOverlay.classList.remove('active');
     document.body.classList.remove('modal-open');
   }
- 
+
   function attachRegisterListeners() {
     document.querySelectorAll('.tc-register-btn:not(:disabled)').forEach(btn => {
-      // Clone to remove any stale listener
       const fresh = btn.cloneNode(true);
       btn.replaceWith(fresh);
       fresh.addEventListener('click', () => openRegModal(fresh.closest('.tournament-card')));
     });
   }
- 
+
   document.getElementById('regClose').addEventListener('click', closeRegModal);
   document.getElementById('regCancel').addEventListener('click', closeRegModal);
   regOverlay.addEventListener('click', e => { if (e.target === regOverlay) closeRegModal(); });
- 
+
   document.getElementById('regConfirm').addEventListener('click', async () => {
     const payment      = document.getElementById('regPayment').value;
     const tournamentId = regOverlay.dataset.tournamentId;
- 
+
     if (!payment) {
       const el = document.getElementById('regPayment');
       el.classList.add('reg-input-error');
       setTimeout(() => el.classList.remove('reg-input-error'), 600);
       return;
     }
- 
-    // If it's a DB tournament, hit the API
+
     if (tournamentId && userId) {
       try {
         const bilClass = localStorage.getItem('user_billiard_class') || '';
@@ -927,26 +1279,24 @@
           })
         });
         const data = await res.json();
-        if (!data.success) { alert(data.message); return; }
+        if (!data.success) {
+          showNotice({ icon: '⚠️', title: 'Registration failed', body: data.message });
+          return;
+        }
       } catch (_) {
-        alert('Could not reach the backend. Registration not saved.');
+        showNotice({ icon: '🔌', title: 'Connection error', body: 'Could not reach the backend. Registration not saved.' });
         return;
       }
-    } else if (!userId) {
-      // Not logged in — redirect to login
-      sessionStorage.setItem('login_redirect', 'tournaments.html');
-      window.location.href = 'login.html';
-      return;
     }
- 
+
     const tournName = document.getElementById('regName').textContent;
     closeRegModal();
     document.getElementById('regSuccessName').textContent = tournName;
     successOverlay.classList.add('active');
     document.body.classList.add('modal-open');
-    await loadDbTournaments();   // Refresh slot count
+    await loadDbTournaments();
   });
- 
+
   document.getElementById('regSuccessDone').addEventListener('click', () => {
     successOverlay.classList.remove('active');
     document.body.classList.remove('modal-open');
@@ -957,16 +1307,16 @@
       document.body.classList.remove('modal-open');
     }
   });
- 
+
   // ════════════════════════════════════════════════════════
-  //  EXISTING FILTER / SORT / COUNTDOWN LOGIC (unchanged)
+  //  FILTER / SORT / COUNTDOWN
   // ════════════════════════════════════════════════════════
   let isGrid = true;
   let activeStatus = 'all';
   let activeFormat = 'all';
   let maxFee = 1000;
   let maxPrize = 50000;
- 
+
   function toggleView() {
     isGrid = !isGrid;
     document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
@@ -983,7 +1333,7 @@
       });
     }, 220);
   }
- 
+
   function applyFilters() {
     const q = document.getElementById('tournamentSearch').value.toLowerCase().trim();
     document.querySelectorAll('.tournament-card').forEach(card => {
@@ -995,19 +1345,19 @@
       const cardFormat = formatEl ? formatEl.textContent.trim().toLowerCase() : '';
       const cardFee   = parseInt(card.dataset.fee)   || 0;
       const cardPrize = parseInt(card.dataset.prize) || 0;
- 
+
       const show = (!q || name.includes(q) || desc.includes(q)) &&
                    (activeStatus === 'all' || cardStatus === activeStatus) &&
                    (activeFormat === 'all' || cardFormat === activeFormat) &&
                    cardFee   <= maxFee &&
                    cardPrize <= maxPrize;
- 
+
       card.style.display       = show ? '' : 'none';
       card.style.opacity       = show ? '1' : '0';
       card.style.pointerEvents = show ? '' : 'none';
     });
   }
- 
+
   function sortTournaments(type) {
     document.querySelectorAll('.sidebar-options .filter-chip[onclick]').forEach(b => b.classList.remove('active'));
     event.target.classList.add('active');
@@ -1028,9 +1378,9 @@
       });
     }, 220);
   }
- 
+
   document.getElementById('tournamentSearch').addEventListener('input', applyFilters);
- 
+
   function updateCountdowns() {
     document.querySelectorAll('.tc-countdown[data-target]').forEach(el => {
       const diff = new Date(el.dataset.target) - new Date();
@@ -1040,7 +1390,7 @@
       el.textContent = d > 0 ? `${d}d ${h}h away` : `${h}h away`;
     });
   }
- 
+
   const statusGroup = document.querySelectorAll('.sidebar-group')[0];
   statusGroup.querySelectorAll('.filter-chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -1050,7 +1400,7 @@
       applyFilters();
     });
   });
- 
+
   const formatGroup = document.querySelectorAll('.sidebar-group')[1];
   formatGroup.querySelectorAll('.filter-chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -1060,39 +1410,37 @@
       applyFilters();
     });
   });
- 
+
   document.querySelectorAll('.sidebar-slider')[0].addEventListener('input', function () {
     maxFee = parseInt(this.value);
     document.getElementById('fee-max').textContent = '₱' + maxFee.toLocaleString();
     applyFilters();
   });
- 
+
   document.querySelectorAll('.sidebar-slider')[1].addEventListener('input', function () {
     maxPrize = parseInt(this.value);
     document.getElementById('prize-max').textContent = maxPrize >= 50000 ? '₱50k+' : '₱' + maxPrize.toLocaleString();
     applyFilters();
   });
- 
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       closeRegModal();
       closeHostModal();
+      closeNotice();
       successOverlay.classList.remove('active');
       document.body.classList.remove('modal-open');
     }
   });
- 
+
   // ── Init ─────────────────────────────────────────────────
   (async () => {
     await loadDbTournaments();
-    attachRegisterListeners();   // also covers static cards
     updateCountdowns();
     setInterval(updateCountdowns, 60000);
- 
-    // Handle ?edit=ID redirect from ownerhub
+
     const editId = new URLSearchParams(window.location.search).get('edit');
     if (editId && isOwner) {
-      // Wait for DB cards to render then open edit modal
       setTimeout(() => openHostModal(parseInt(editId)), 400);
     }
   })();
@@ -1154,5 +1502,6 @@
     });
   })();
 </script>
+    <script src="navbar.js"></script>
     </body>
 </html>
