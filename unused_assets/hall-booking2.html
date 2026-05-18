@@ -1,0 +1,990 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>BreakRoom – Book a Table</title>
+        <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+        <link rel="stylesheet" href="styles.css" />
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>.navbar { background: linear-gradient(160deg, #243358 0%, #1b2540 100%); }
+
+/* ── Owner mode banner ── */
+.owner-mode-banner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    padding: 12px 32px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    align-items: center;
+    gap: 12px;
+}
+.owner-mode-banner.preview {
+    background: linear-gradient(90deg, #1f2a44, #2d3f68);
+    color: #fff;
+}
+.owner-mode-banner.edit {
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    color: #fff;
+}
+.owner-mode-banner .banner-back {
+    margin-left: auto;
+    padding: 5px 14px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background 0.15s;
+}
+.owner-mode-banner .banner-back:hover { background: rgba(255,255,255,0.3); }
+
+/* ── Inline Header Edit Form (edit mode only) ── */
+.edit-header-form {
+    display: none;
+    margin-top: 20px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+}
+.edit-header-fields {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.edit-header-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 140px;
+}
+.edit-header-field label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+}
+.edit-header-field input,
+.edit-header-field select {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+.edit-header-field select { cursor: pointer; }
+.edit-header-field select option { background: #1f2a44; color: #fff; }
+.edit-header-field input::placeholder { color: rgba(255,255,255,0.35); }
+.edit-header-field input:focus,
+.edit-header-field select:focus {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.5);
+}
+.edit-header-actions { display: flex; align-items: center; gap: 12px; }
+.edit-header-save {
+    background: #fff;
+    color: #1f2a44;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+}
+.edit-header-save:hover:not(:disabled) { background: #f0f2f7; }
+.edit-header-save:disabled { opacity: 0.6; cursor: not-allowed; }
+.edit-header-msg { font-size: 0.82rem; font-weight: 600; }
+.edit-header-msg.ok    { color: #86efac; }
+.edit-header-msg.error { color: #fca5a5; }
+.edit-hours-row { display: flex; align-items: center; gap: 6px; }
+.edit-hours-sep { color: rgba(255,255,255,0.6); font-size: 0.9rem; flex-shrink: 0; }
+.edit-hours-row select { flex: 1; min-width: 0; }
+</style>
+</head>
+    <body>
+        <!-- Owner mode banner (shown when accessed via Edit or Preview from tables.html) -->
+        <div class="owner-mode-banner" id="ownerModeBanner">
+            <span id="ownerModeBannerText"></span>
+            <button class="banner-back" onclick="history.back()">← Back to Halls</button>
+        </div>
+
+        <nav class="navbar">
+            <div class="navcontent">
+                <div class="logo">
+                    <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="tables.html">Tables</a></li>
+                                <li><a href="tournaments.html">Tournaments</a></li>
+                            </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="shop_pages/shop.html">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_pages/shop_billiard_tables.html">Billiard Tables</a></li>
+                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
+                            <li><a href="shop_pages/shop_other.html">Other</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="account-item">
+                        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        <ul class="dropdown-menu account-dropdown-menu">
+                            <li class="account-info">
+                                <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+                                <div class="account-info-text">
+                                    <span class="account-info-name">Juan dela Cruz</span>
+                                    <span class="account-info-email">redacted103@example.com</span>
+                                    <span class="account-info-tag">🎱 Player</span>
+                                </div>
+                            </li>
+                            <div class="menu-divider"></div>
+                            <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+                            <div class="menu-divider"></div>
+                            <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="navline">
+                <hr class="nav_divider" />
+            </div>
+        </nav>
+ 
+        <header class="cat_header">
+ 
+            <div class="cat_header_lside">
+ 
+                <div class="cat_header_htext">Cuespot Billiards Hall</div>
+ 
+                <div class="cat_header_desc">
+                    A well-maintained billiards hall with professional-grade tables, great
+                    lighting, and a relaxed atmosphere perfect for casual and competitive play.
+                </div>
+ 
+                <div class="cat_header_meta_row">
+                    <div class="cat_header_loc">
+                        <img src="booking_assets/location_icon.png" alt="" class="cat_header_loc_icon_img">
+                        <div class="cat_header_loc_text">
+                            <span class="cat_header_loc_text_header">Location</span>
+                            <span class="cat_header_loc_text_body">15 Reyes St., Bacoor, Cavite</span>
+                        </div>
+                    </div>
+                    <div class="cat_header_time">
+                        <img src="booking_assets/clock_icon.webp" alt="" class="cat_header_loc_icon_img">
+                        <div class="cat_header_time_text">
+                            <span class="cat_header_time_text_header">Hours</span>
+                            <span class="cat_header_time_text_body">9:00 AM – 12:00 AM</span>
+                        </div>
+                    </div>
+                    <div class="cat_header_rating">
+                        <img src="booking_assets/star_icon.png" alt="" class="cat_header_loc_icon_img">
+                        <div class="cat_header_rating_text">
+                            <span class="cat_header_rating_text_header">Rating</span>
+                            <span class="cat_header_rating_text_body">4.7 / 5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit form — only visible in edit mode -->
+                <div class="edit-header-form" id="editHeaderForm">
+                    <div class="edit-header-fields">
+                        <div class="edit-header-field">
+                            <label>Hall Name</label>
+                            <input type="text" id="edit-hall-name" placeholder="Hall name">
+                        </div>
+                        <div class="edit-header-field">
+                            <label>Hours</label>
+                            <div class="edit-hours-row">
+                                <select id="edit-hall-open"></select>
+                                <span class="edit-hours-sep">–</span>
+                                <select id="edit-hall-close"></select>
+                            </div>
+                        </div>
+                        <div class="edit-header-field">
+                            <label>Location</label>
+                            <input type="text" id="edit-hall-location" placeholder="e.g. 15 Reyes St., Bacoor, Cavite">
+                        </div>
+                    </div>
+                    <div class="edit-header-actions">
+                        <button class="edit-header-save" id="editHallSave">Save Changes</button>
+                        <span class="edit-header-msg" id="editHallMsg"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cat_header_rside">
+                <div class="slideshow_container">
+                    <img src="booking_assets/cuespot_idle1.jfif" alt="Cuespot Hall" class="cat_header_img active">
+                    <img src="booking_assets/cuespot_idle2.jfif" alt="Cuespot Hall" class="cat_header_img">
+                    <img src="booking_assets/cuespot_idle3.jfif" alt="Cuespot Hall" class="cat_header_img">
+                    
+                    <button class="slide_btn prev" onclick="changeSlide(-1)">❮</button>
+                    <button class="slide_btn next" onclick="changeSlide(1)">❯</button>
+                    
+                    <div class="slide_dots">
+                        <span class="dot active" onclick="currentSlide(0)"></span>
+                        <span class="dot" onclick="currentSlide(1)"></span>
+                        <span class="dot" onclick="currentSlide(2)"></span>
+                    </div>
+                </div>
+            </div>
+ 
+        </header>
+ 
+        <div class="main-container">
+            <div class="table_choice">
+                <div class="table_choice_header">
+                    <h2>Choose Your Table</h2>
+                    <p>Select from our range of top-quality tables, each meticulously maintained for the best playing experience.</p>
+                </div>
+                <div class="cat_grid" id="tablesGrid">
+                    <div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">Loading tables…</div>
+                </div>
+            </div>
+ 
+            <div class="booking_confirmation">
+                <div class="booking_confirmation_header">
+                    <h2>Confirm Booking</h2>
+                    <span>Complete your reservation below</span>
+                </div>
+                
+                <div class="booking_confirmation_body">
+                    <div class="booking_info">
+                        <div class="info_item">
+                            <span class="info_label">Hall</span>
+                            <span class="info_value">Cuespot Billiards Hall</span>
+                        </div>
+                        <div class="info_item">
+                            <span class="info_label">Table</span>
+                            <span class="info_value" id="selected_table">— Select a table</span>
+                        </div>
+                    </div>
+ 
+                    <div class="form_group">
+                        <label for="booking_date">Date</label>
+                        <input type="date" id="booking_date" name="booking_date" required>
+                    </div>
+                    
+                    <div class="form_group">
+                        <label for="booking_time">Time</label>
+                        <input type="time" id="booking_time" name="booking_time" required>
+                    </div>
+                    
+                    <div class="form_group">
+                        <label>Duration</label>
+                        <div class="custom_slider_wrapper">
+                            <div class="custom_slider_track">
+                                <div class="custom_slider_fill" id="slider_fill"></div>
+                                <div class="custom_slider_thumb" id="slider_thumb"></div>
+                            </div>
+                        </div>
+                        <span class="slider_value" id="slider_label">1 hr</span>
+                    </div>
+ 
+                    <div class="booking_total_row">
+                        <span class="booking_total_label">Total</span>
+                        <div class="booking_total_value">₱<span id="total_price">150</span><span>/ est.</span></div>
+                    </div>
+                    
+                    <button class="confirm_booking_btn" type="button">Confirm Booking</button>
+                </div>
+            </div>
+ 
+        </div>
+
+        <footer class="footer">
+            <div class="footer_content">
+                <div class="footer_section">
+                    <h3>BreakRoom</h3>
+                    <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
+                    <div class="footer_social">
+                        <a href="#" class="social_link" title="Facebook">
+                            <img src="index_assets/facebook-icon.png" alt="Facebook">
+                        </a>
+                        <a href="#" class="social_link" title="Instagram">
+                            <img src="index_assets/instagram-icon.png" alt="Instagram">
+                        </a>
+                        <a href="#" class="social_link" title="Twitter">
+                            <img src="index_assets/twitter-icon.png" alt="Twitter">
+                        </a>
+                    </div>
+                </div>
+                <div class="footer_section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Booking</a></li>
+                        <li><a href="#">Shop</a></li>
+                        <li><a href="#">Tournaments</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Contact</h4>
+                    <p>Email: <a href="mailto:redacted1@example.com">redacted1@example.com</a></p>
+                    <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                    <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
+                </div>
+            </div>
+            <div class="footer_bottom">
+                <p>&copy; 2026 BreakRoom. All rights reserved.</p>
+            </div>
+        </footer>
+ 
+        <svg style="display:none">
+            <symbol id="pool-table-svg" viewBox="0 0 90 60">
+                <rect x="2" y="4" width="86" height="52" rx="8" fill="#1a5c2a" stroke="#0f3318" stroke-width="2"/>
+                <rect x="8" y="8" width="74" height="44" rx="5" fill="none" stroke="#12461e" stroke-width="4"/>
+                <line x1="45" y1="14" x2="45" y2="46" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+                <circle cx="45" cy="30" r="2" fill="rgba(255,255,255,0.25)"/>
+                <circle cx="10" cy="10" r="4" fill="#0a1a0e"/>
+                <circle cx="80" cy="10" r="4" fill="#0a1a0e"/>
+                <circle cx="10" cy="50" r="4" fill="#0a1a0e"/>
+                <circle cx="80" cy="50" r="4" fill="#0a1a0e"/>
+                <circle cx="45" cy="8"  r="3.5" fill="#0a1a0e"/>
+                <circle cx="45" cy="52" r="3.5" fill="#0a1a0e"/>
+                <circle cx="55" cy="25" r="4" fill="#ffffff" stroke="#e2e2e2" stroke-width="0.5"/>
+                <circle cx="62" cy="30" r="4" fill="#e8b84b" stroke="#c89a30" stroke-width="0.5"/>
+                <circle cx="55" cy="35" r="4" fill="#ef4444" stroke="#cc2222" stroke-width="0.5"/>
+                <line x1="15" y1="42" x2="50" y2="28" stroke="#c8a46a" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="14" y1="42.5" x2="18" y2="40.5" stroke="#a07840" stroke-width="3" stroke-linecap="round"/>
+            </symbol>
+        </svg>
+ 
+        
+ 
+        <script>
+            
+            
+            
+            const API_BASE = 'http://localhost:5001';
+            let   RATE = 150;
+            const MIN = 1;
+            const MAX = 16;
+ 
+            
+            
+            let TABLE_ID_MAP = {};
+ 
+            
+            
+            
+            let selectedTableId   = null;  
+            let selectedTableName = null;  
+ 
+            
+            
+            
+            let currentIndex = 0;
+            let autoPlayTimer;
+ 
+            function changeSlide(n) {
+                const imgs = document.querySelectorAll('.cat_header_img');
+                currentIndex = (currentIndex + n + imgs.length) % imgs.length;
+                showSlide(currentIndex);
+                resetAutoPlay();
+            }
+ 
+            function currentSlide(n) {
+                currentIndex = n;
+                showSlide(currentIndex);
+                resetAutoPlay();
+            }
+ 
+            function showSlide(n) {
+                document.querySelectorAll('.cat_header_img').forEach(img => img.classList.remove('active'));
+                document.querySelectorAll('.dot').forEach(dot => dot.classList.remove('active'));
+                document.querySelectorAll('.cat_header_img')[n].classList.add('active');
+                document.querySelectorAll('.dot')[n].classList.add('active');
+            }
+ 
+            function autoPlay() {
+                const imgs = document.querySelectorAll('.cat_header_img');
+                currentIndex = (currentIndex + 1) % imgs.length;
+                showSlide(currentIndex);
+            }
+ 
+            function resetAutoPlay() {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = setInterval(autoPlay, 6500);
+            }
+ 
+            window.addEventListener('load', () => {
+                autoPlayTimer = setInterval(autoPlay, 6500);
+            });
+ 
+            
+            
+            
+            const track   = document.querySelector('.custom_slider_track');
+            const fill    = document.getElementById('slider_fill');
+            const thumb   = document.getElementById('slider_thumb');
+            const label   = document.getElementById('slider_label');
+            const totalEl = document.getElementById('total_price');
+ 
+            let currentValue = MIN;
+            let dragging = false;
+ 
+            function getPct(value) {
+                return ((value - MIN) / (MAX - MIN)) * 100;
+            }
+ 
+            function snapToValue(rawPct) {
+                const raw = MIN + (rawPct / 100) * (MAX - MIN);
+                return Math.min(MAX, Math.max(MIN, Math.round(raw)));
+            }
+ 
+            function setSlider(value, animate) {
+                currentValue = value;
+                const pct = getPct(value);
+                fill.style.transition  = animate ? 'width 0.25s cubic-bezier(0.25,0.46,0.45,0.94)' : 'none';
+                thumb.style.transition = animate ? 'left 0.25s cubic-bezier(0.25,0.46,0.45,0.94)' : 'none';
+                fill.style.width   = pct + '%';
+                thumb.style.left   = pct + '%';
+                label.textContent  = value + (value === 1 ? ' hr' : ' hrs');
+                totalEl.textContent = value * RATE;
+            }
+ 
+            function pctFromEvent(e) {
+                const rect    = track.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                return Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+            }
+ 
+            track.addEventListener('mousedown', e => { dragging = true; thumb.classList.add('dragging'); setSlider(snapToValue(pctFromEvent(e)), true); });
+            track.addEventListener('touchstart', e => { dragging = true; thumb.classList.add('dragging'); setSlider(snapToValue(pctFromEvent(e)), false); }, { passive: true });
+            document.addEventListener('mousemove', e => { if (dragging) { const s = snapToValue(pctFromEvent(e)); if (s !== currentValue) setSlider(s, false); } });
+            document.addEventListener('touchmove', e => { if (dragging) { const s = snapToValue(pctFromEvent(e)); if (s !== currentValue) setSlider(s, false); } }, { passive: true });
+            document.addEventListener('mouseup',   () => { if (dragging) { dragging = false; thumb.classList.remove('dragging'); setSlider(currentValue, true); } });
+            document.addEventListener('touchend',  () => { if (dragging) { dragging = false; thumb.classList.remove('dragging'); setSlider(currentValue, true); } });
+ 
+            setSlider(MIN, false);
+ 
+            
+            
+            
+            async function loadTableStatuses() {
+                try {
+                    const hallId = new URLSearchParams(window.location.search).get('hall_id');
+                    const url    = hallId ? `${API_BASE}/get_bookings?hall_id=${hallId}` : `${API_BASE}/get_bookings`;
+                    const res    = await fetch(url);
+                    const data = await res.json();
+ 
+                    
+                    const countMap = {}; 
+                    data.forEach(booking => {
+                        const num = booking.table_number;
+                        countMap[num] = (countMap[num] || 0) + 1;
+                    });
+ 
+                    
+                    const now = new Date();
+                    const activeNow = new Set();
+                    data.forEach(booking => {
+                        const start = new Date(booking.start_time);
+                        const end   = new Date(booking.end_time);
+                        if (now >= start && now <= end) {
+                            activeNow.add(booking.table_number);
+                        }
+                    });
+ 
+                    
+                    document.querySelectorAll('.table_card').forEach(card => {
+                        const badge      = card.querySelector('.table_badge').textContent.trim(); 
+                        const tableNum   = parseInt(badge.replace('T', ''));                      
+                        const dot        = card.querySelector('.table_dot');
+                        const avail      = card.querySelector('.table_availability');
+                        const btn        = card.querySelector('.table_book_btn');
+                        const countLabel = card.querySelector('.table_rate_value');
+                        const count      = countMap[tableNum] || 0;
+ 
+                        countLabel.textContent = count + (count === 1 ? ' reserved' : ' reserved');
+ 
+                        if (activeNow.has(tableNum)) {
+                            
+                            card.classList.add('occupied');
+                            dot.className   = 'table_dot occupied';
+                            avail.className = 'table_availability occupied';
+                            avail.textContent = 'Reserved';
+                            btn.textContent = 'Reserved';
+                            btn.disabled    = true;
+                        } else {
+                            
+                            card.classList.remove('occupied');
+                            dot.className   = 'table_dot available';
+                            avail.className = 'table_availability available';
+                            avail.textContent = 'Available';
+                            btn.textContent = 'Book Now';
+                            btn.disabled    = false;
+                        }
+                    });
+ 
+                } catch (err) {
+                    console.error('Failed to load bookings:', err);
+                }
+            }
+ 
+            
+            
+            
+            function attachCardListeners() {
+                document.querySelectorAll('.table_book_btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        if (this.disabled) return;
+ 
+                        document.querySelectorAll('.table_card').forEach(c => c.classList.remove('selected'));
+                        const card  = this.closest('.table_card');
+                        card.classList.add('selected');
+ 
+                        const badge       = card.querySelector('.table_badge').textContent.trim();
+                        selectedTableId   = TABLE_ID_MAP[badge];
+                        selectedTableName = card.querySelector('.table_title').textContent;
+
+                        const tableRate = parseFloat(card.dataset.rate);
+                        if (!isNaN(tableRate) && tableRate > 0) {
+                            RATE = tableRate;
+                            setSlider(currentValue, false);
+                        }
+
+                        const el = document.getElementById('selected_table');
+                        el.textContent = selectedTableName;
+                        el.classList.add('selected');
+                    });
+                });
+            }
+ 
+            
+            
+            
+            async function loadHallTables() {
+                const hallId  = new URLSearchParams(window.location.search).get('hall_id');
+                const grid    = document.getElementById('tablesGrid');
+                const isPreview = new URLSearchParams(window.location.search).get('mode') === 'preview';
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">Loading tables…</div>';
+
+                try {
+                    if (!hallId) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">No hall selected.</div>';
+                        return;
+                    }
+                    const res  = await fetch(`${API_BASE}/tables?hall_id=${hallId}`);
+                    const data = await res.json();
+
+                    if (!data.success || !data.tables.length) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">No tables found for this hall.</div>';
+                        return;
+                    }
+
+                    TABLE_ID_MAP = {};
+                    RATE = data.tables[0].hourly_rate || 150;
+                    data.tables.forEach(t => {
+                        TABLE_ID_MAP[`T${t.table_number}`] = t.table_id;
+                    });
+
+                    grid.innerHTML = data.tables.map(t => {
+                        const isOccupied = t.table_status === 'closed';
+                        const badge = `T${t.table_number}`;
+                        const bookBtn = isPreview
+                            ? `<button class="table_book_btn" type="button" disabled>${isOccupied ? 'Unavailable' : 'Book Now'}</button>`
+                            : `<button class="table_book_btn" type="button"${isOccupied ? ' disabled' : ''}>${isOccupied ? 'Unavailable' : 'Book Now'}</button>`;
+                        return `
+                            <div class="table_card${isOccupied ? ' occupied' : ''}" data-rate="${t.hourly_rate}">
+                                <div class="table_card_head">
+                                    <span class="table_badge">${badge}</span>
+                                    <span class="table_dot ${isOccupied ? 'occupied' : 'available'}"></span>
+                                </div>
+                                <div class="table_card_top">
+                                    <svg viewBox="0 0 90 60" class="table_card_svg"><use href="#pool-table-svg"></use></svg>
+                                    <div class="table_availability ${isOccupied ? 'occupied' : 'available'}">${isOccupied ? 'Unavailable' : 'Available'}</div>
+                                </div>
+                                <div class="table_card_bottom">
+                                    <div class="table_title">Table ${t.table_number}</div>
+                                    <div class="table_rate">&#x20B1;${t.hourly_rate}/hr &mdash; <span class="table_rate_value">0 reserved</span></div>
+                                    ${bookBtn}
+                                </div>
+                            </div>`;
+                    }).join('');
+
+                    attachCardListeners();
+                    await loadTableStatuses();
+                } catch (err) {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#e55">Could not load tables — is tables.py running on port 5001?</div>';
+                    console.error(err);
+                }
+            }
+
+            document.querySelector('.confirm_booking_btn').addEventListener('click', async function () {
+                // No-op in preview mode
+                if (new URLSearchParams(window.location.search).get('mode') === 'preview') return;
+
+                if (!selectedTableId) {
+                    alert('Please select a table first.');
+                    return;
+                }
+ 
+                const dateVal = document.getElementById('booking_date').value;
+                const timeVal = document.getElementById('booking_time').value;
+ 
+                if (!dateVal) { alert('Please pick a date.'); return; }
+                if (!timeVal) { alert('Please pick a time.'); return; }
+ 
+                
+                const startDT = new Date(`${dateVal}T${timeVal}:00`);
+                const endDT   = new Date(startDT.getTime() + currentValue * 60 * 60 * 1000);
+ 
+                function toMySQLDatetime(dt) {
+                    return dt.toISOString().replace('T', ' ').substring(0, 19);
+                }
+ 
+                
+                const customerId = localStorage.getItem('user_id');
+                if (!customerId) {
+                    sessionStorage.setItem('login_redirect', 'hall-booking.html');
+                    alert('You must be logged in to book a table.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+ 
+                const payload = {
+                    customer_id : parseInt(customerId),
+                    table_id    : selectedTableId,
+                    start_time  : toMySQLDatetime(startDT),
+                    end_time    : toMySQLDatetime(endDT),
+                    hours       : currentValue,
+                    total       : currentValue * RATE,
+                };
+ 
+                
+                this.textContent = 'Booking…';
+                this.disabled    = true;
+ 
+                try {
+                    const res  = await fetch(`${API_BASE}/add_booking`, {
+                        method : 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body   : JSON.stringify(payload),
+                    });
+ 
+                    const result = await res.json();
+ 
+                    if (res.ok) {
+                        alert(`${result.message}\n\nTable: ${selectedTableName}\nDate: ${dateVal}\nTime: ${timeVal}\nDuration: ${currentValue} hr(s)\nTotal: ₱${currentValue * RATE}`);
+ 
+                        
+                        selectedTableId   = null;
+                        selectedTableName = null;
+                        document.querySelectorAll('.table_card').forEach(c => c.classList.remove('selected'));
+                        document.getElementById('selected_table').textContent = '— Select a table';
+                        document.getElementById('selected_table').classList.remove('selected');
+                        document.getElementById('booking_date').value = '';
+                        document.getElementById('booking_time').value = '';
+                        setSlider(MIN, true);
+ 
+                        
+                        loadTableStatuses();
+                    } else if (res.status === 409) {
+                        alert(`⛔ Booking Conflict!\n\n${result.error}`);
+                    } else if (res.status === 409) {
+                        alert(`⛔ Booking Conflict!\n\n${result.error}`);
+                    } else {
+                        alert(`Booking failed: ${result.error}`);
+                    }
+ 
+                } catch (err) {
+                    alert('Could not reach the server. Make sure run_all.py is running.');
+                    console.error(err);
+                } finally {
+                    this.textContent = 'Confirm Booking';
+                    this.disabled    = false;
+                }
+            });
+ 
+            
+            
+            
+            loadHallTables();
+            setInterval(loadTableStatuses, 60_000);
+        </script>
+    <script>
+        // ── Owner mode (preview / edit) ───────────────────────────────
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const mode   = params.get('mode'); // 'preview' | 'edit' | null
+
+            if (mode === 'preview' || mode === 'edit') {
+                const banner   = document.getElementById('ownerModeBanner');
+                const bannerTx = document.getElementById('ownerModeBannerText');
+                banner.classList.add(mode);
+                banner.style.display = 'flex';
+
+                if (mode === 'preview') {
+                    bannerTx.textContent = '👁  Preview Mode — This is how players see your hall. Booking is disabled.';
+                    // Disable buttons but keep them visible
+                    document.querySelectorAll('.table_book_btn').forEach(el => { el.disabled = true; });
+                    document.querySelectorAll('.confirm_booking_btn').forEach(el => { el.disabled = true; });
+                    // Also observe DOM changes so dynamically-rendered buttons are caught
+                    new MutationObserver(() => {
+                        document.querySelectorAll('.table_book_btn').forEach(el => { el.disabled = true; });
+                        document.querySelectorAll('.confirm_booking_btn').forEach(el => { el.disabled = true; });
+                    }).observe(document.body, { childList: true, subtree: true });
+                } else {
+                    bannerTx.textContent = '✏️  Edit Mode — Update your hall details below, then save.';
+                    document.querySelectorAll('.table_book_btn, .confirm_booking_btn').forEach(el => {
+                        el.style.display = 'none';
+                    });
+                    new MutationObserver(() => {
+                        document.querySelectorAll('.table_book_btn, .confirm_booking_btn').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                    }).observe(document.body, { childList: true, subtree: true });
+                }
+            }
+        })();
+    </script>
+    <script>
+        // ── Load hall data from URL params & power the inline header edit form ──
+        (function () {
+            function buildTimeOptions() {
+                const opts = ['<option value="">—</option>'];
+                for (let h = 0; h < 24; h++) {
+                    const period = h < 12 ? 'AM' : 'PM';
+                    const hour   = h === 0 ? 12 : h > 12 ? h - 12 : h;
+                    const label  = `${hour}:00 ${period}`;
+                    opts.push(`<option value="${label}">${label}</option>`);
+                }
+                return opts.join('');
+            }
+            const timeHtml = buildTimeOptions();
+            const oi = document.getElementById('edit-hall-open');
+            const ci = document.getElementById('edit-hall-close');
+            if (oi) oi.innerHTML = timeHtml;
+            if (ci) ci.innerHTML = timeHtml;
+
+            const params    = new URLSearchParams(window.location.search);
+            const mode      = params.get('mode');
+            const hallId    = params.get('hall_id');
+            const hallParam = params.get('hall');
+            const API       = 'http://localhost:5001';
+
+            // Immediately apply the hall name from the URL param (no API wait)
+            if (hallParam) {
+                const decoded  = decodeURIComponent(hallParam);
+                const htext    = document.querySelector('.cat_header_htext');
+                if (htext) htext.textContent = decoded;
+                const infoHall = document.querySelector('.info_value');
+                if (infoHall) infoHall.textContent = decoded;
+            }
+
+            // Fetch authoritative data and update header fields
+            if (hallId) {
+                fetch(`${API}/halls/${hallId}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.success) return;
+                        const h = data.hall;
+
+                        const htext = document.querySelector('.cat_header_htext');
+                        if (htext) htext.textContent = h.hall_name;
+
+                        const infoHall = document.querySelector('.info_value');
+                        if (infoHall) infoHall.textContent = h.hall_name;
+
+                        const locText = document.querySelector('.cat_header_loc_text_body');
+                        if (locText && h.city) locText.textContent = h.city;
+                        const hoursText = document.querySelector('.cat_header_time_text_body');
+                        if (hoursText && h.province) hoursText.textContent = h.province;
+
+                        if (h.avg_rating) {
+                            const ratingText = document.querySelector('.cat_header_rating_text_body');
+                            if (ratingText) ratingText.textContent = `${h.avg_rating} / 5`;
+                        }
+
+                        // Pre-fill the inline edit form if in edit mode
+                        if (mode === 'edit') {
+                            const ni = document.getElementById('edit-hall-name');
+                            const li = document.getElementById('edit-hall-location');
+                            const oi = document.getElementById('edit-hall-open');
+                            const ci = document.getElementById('edit-hall-close');
+                            if (ni) ni.value = h.hall_name;
+                            if (li) li.value = h.city || '';
+                            if (oi && ci && h.province) {
+                                const parts = h.province.split(' – ');
+                                if (parts.length === 2) {
+                                    oi.value = parts[0].trim();
+                                    ci.value = parts[1].trim();
+                                }
+                            }
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            // Show the inline edit form and wire up Save
+            if (mode === 'edit') {
+                const form    = document.getElementById('editHeaderForm');
+                if (form) form.style.display = 'block';
+
+                const saveBtn = document.getElementById('editHallSave');
+                const msg     = document.getElementById('editHallMsg');
+
+                saveBtn.addEventListener('click', async function () {
+                    const newName  = document.getElementById('edit-hall-name').value.trim();
+                    const newCity  = document.getElementById('edit-hall-location').value.trim();
+                    const openVal  = document.getElementById('edit-hall-open').value;
+                    const closeVal = document.getElementById('edit-hall-close').value;
+                    const newProv  = (openVal && closeVal) ? `${openVal} – ${closeVal}` : '';
+
+                    if (!newName) {
+                        msg.textContent = 'Hall name cannot be empty.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+                    if (!openVal || !closeVal) {
+                        msg.textContent = 'Please select both opening and closing times.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+                    if (!hallId) {
+                        msg.textContent = 'No hall ID in URL — cannot save.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+
+                    saveBtn.textContent = 'Saving…';
+                    saveBtn.disabled    = true;
+                    msg.textContent     = '';
+
+                    try {
+                        const res    = await fetch(`${API}/halls/${hallId}`, {
+                            method:  'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body:    JSON.stringify({ hall_name: newName, city: newCity, province: newProv })
+                        });
+                        const result = await res.json();
+                        if (result.success) {
+                            const htext = document.querySelector('.cat_header_htext');
+                            if (htext) htext.textContent = newName;
+                            const infoHall = document.querySelector('.info_value');
+                            if (infoHall) infoHall.textContent = newName;
+                            const locText = document.querySelector('.cat_header_loc_text_body');
+                            if (locText && newCity) locText.textContent = newCity;
+                            const hoursText = document.querySelector('.cat_header_time_text_body');
+                            if (hoursText && newProv) hoursText.textContent = newProv;
+
+                            msg.textContent = '✓ Changes saved!';
+                            msg.className   = 'edit-header-msg ok';
+                        } else {
+                            msg.textContent = 'Failed: ' + (result.message || 'Unknown error');
+                            msg.className   = 'edit-header-msg error';
+                        }
+                    } catch (_) {
+                        msg.textContent = 'Could not reach the server. Is tables.py running?';
+                        msg.className   = 'edit-header-msg error';
+                    } finally {
+                        saveBtn.textContent = 'Save Changes';
+                        saveBtn.disabled    = false;
+                    }
+                });
+            }
+        })();
+    </script>
+    <script>
+        (function () {
+            const name    = localStorage.getItem('user_name')    || 'Guest';
+            const rawEmail = localStorage.getItem('user_email')  || '';
+            const email    = rawEmail === 'undefined' ? '' : rawEmail;
+            const role    = localStorage.getItem('user_role')    || '';
+            if (role.toLowerCase() === 'owner') { const s = document.querySelector('a[href="shop_pages/shop.html"]')?.closest('li'); if (s) s.style.display = 'none'; }
+            const picture = localStorage.getItem('user_picture') || '';
+            const pic     = picture ? picture : 'index_assets/profile.jpg';
+            const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
+
+            document.querySelectorAll('.profile-pic, .account-info-avatar')
+                .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+
+            const nameEl  = document.querySelector('.account-info-name');
+            const emailEl = document.querySelector('.account-info-email');
+            const tagEl   = document.querySelector('.account-info-tag');
+            if (nameEl)  nameEl.textContent  = name;
+            if (emailEl) emailEl.textContent = email;
+            if (tagEl && tag) tagEl.textContent = tag;
+
+            if (!document.getElementById('navLogoutOverlay')) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="logout-overlay" id="navLogoutOverlay">
+                      <div class="logout-modal" role="dialog" aria-modal="true">
+                        <div class="logout-icon">👋</div>
+                        <h3>Log out of BreakRoom?</h3>
+                        <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+                        <div class="logout-actions">
+                          <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+                          <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+                        </div>
+                      </div>
+                    </div>`);
+            }
+            let _navHref = 'login.html';
+            const _navOv = document.getElementById('navLogoutOverlay');
+            document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
+            _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
+            document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+                ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+                window.location.href = _navHref;
+            });
+            document.querySelectorAll('.signout-item a').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    _navHref = link.href;
+                    _navOv.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            document.querySelector('.profile-pic').addEventListener('click', () => {
+                const r = (localStorage.getItem('user_role') || '').toLowerCase();
+                window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
+            });
+        })();
+        // ── Page-level login guard ────────────────────────────────────
+        (function () {
+            if (!localStorage.getItem('user_id')) {
+                sessionStorage.setItem('login_redirect', 'hall-booking.html');
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
+    </body>
+</html>

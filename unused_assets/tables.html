@@ -1,0 +1,444 @@
+﻿<!DOCTYPE html>
+<html>
+    <head>
+        <title>BreakRoom - Hall Booking</title>
+        <link rel="stylesheet" href="styles.css" />
+        <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.navbar { background: linear-gradient(160deg, #243358 0%, #1b2540 100%); }
+
+.table-card-header {
+    background: linear-gradient(135deg, #0b0745 0%, #15107a 60%, #1d3a8a 100%);
+    border-radius: 24px 24px 0 0;
+    padding: 28px 25px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.table-card-header h3 {
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+}
+.hall-card-icon { font-size: 1.8rem; line-height: 1; }
+.hall-card-location {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.65);
+    margin: 0;
+}
+
+/* Owner action buttons on hall cards */
+.owner-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+.owner-edit-btn,
+.owner-preview-btn {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.18s, transform 0.15s;
+    white-space: nowrap;
+}
+.owner-edit-btn:hover,
+.owner-preview-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.owner-edit-btn {
+    background: #1f2a44;
+    color: #fff;
+}
+.owner-preview-btn {
+    background: #f0f3f8;
+    color: #1f2a44;
+    border: 1.5px solid #d0d8e8;
+}
+</style>
+</head>
+    <body>
+        <nav class="navbar">
+            <div class="navcontent">
+                <div class="logo">
+                    <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+                </div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+                            <ul class="dropdown-menu">
+                                <li><a href="../tables.html">Tables</a></li>
+                                <li><a href="../tournaments.html">Tournaments</a></li>
+                            </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="shop_pages/shop.html">Shop ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="shop_pages/shop_cue_sticks.html">Cue Sticks</a></li>
+                            <li><a href="shop_pages/shop_gloves.html">Gloves</a></li>
+                            <li><a href="shop_pages/shop_chalks.html">Chalks</a></li>
+                            <li><a href="shop_pages/shop_cue_tips.html">Cue Tips</a></li>
+                            <li><a href="shop_pages/shop_cue_cases.html">Cue Cases</a></li>
+
+                        </ul>
+                    </li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="account-item">
+                        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        <ul class="dropdown-menu account-dropdown-menu">
+                            <li class="account-info">
+                                <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+                                <div class="account-info-text">
+                                    <span class="account-info-name">Juan dela Cruz</span>
+                                    <span class="account-info-email">redacted103@example.com</span>
+                                    <span class="account-info-tag">🎱 Player</span>
+                                </div>
+                            </li>
+                            <div class="menu-divider"></div>
+                            <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+                            <div class="menu-divider"></div>
+                            <li class="signout-item"><a href="../logout.html"><span class="menu-icon">🚪</span> Log Out</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="navline">
+                <hr class="nav_divider" />
+            </div>
+        </nav>
+        <header class="tables-header">
+            <div class="tables-header-badge">🎱 TABLE BOOKING</div>
+            <h1>Book your table.</h1>
+            <h5>Reserve your spot and start playing!</h5>
+        </header>
+        <div class="search-wrapper">
+           <span class="search-icon"><img src="booking_assets/search_icon.png" alt="Search"></span>
+           <input type="text" placeholder="Search">
+        </div>
+        <div class="controls-bar">
+            <div class="sort-toggle">
+                <span>Sort by:</span>
+                <button class="sort-btn active" onclick="sortCards('rating', this)">Top Rated</button>
+                <button class="sort-btn" onclick="sortCards('price', this)">Price</button>
+                <button class="sort-btn" onclick="sortCards('name', this)">Name</button>
+            </div>
+            <button class="view-toggle" id="tog" onclick="toggleView()" aria-label="Switch view">
+                <span class="view-toggle-thumb" id="thumb"></span>
+                <span class="view-toggle-icon on" id="ic1">⊞</span>
+                <span class="view-toggle-icon" id="ic2">☰</span>
+            </button>
+        </div>
+        <div class="tables_space" id="tablesGrid">
+            <p style="text-align:center;color:#888;padding:60px 0;grid-column:1/-1">Loading halls…</p>
+        </div>
+        <hr class="table-section-divider">
+        <div class="add-table-banner">
+            <p>Own a billiard hall? <a href="signup-choice.html">List your spot here →</a></p>
+        </div>
+        <footer class="footer">
+            <div class="footer_content">
+                <div class="footer_section">
+                    <h3>BreakRoom</h3>
+                    <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
+                    <div class="footer_social">
+                        <a href="#" class="social_link" title="Facebook">
+                            <img src="index_assets/facebook-icon.png" alt="Facebook">
+                        </a>
+                        <a href="#" class="social_link" title="Instagram">
+                            <img src="index_assets/instagram-icon.png" alt="Instagram">
+                        </a>
+                        <a href="#" class="social_link" title="Twitter">
+                            <img src="index_assets/twitter-icon.png" alt="Twitter">
+                        </a>
+                    </div>
+                </div>
+                <div class="footer_section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Booking</a></li>
+                        <li><a href="#">Shop</a></li>
+                        <li><a href="#">Tournaments</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer_section">
+                    <h4>Contact</h4>
+                    <p>Email: <a href="mailto:redacted1@example.com">redacted1@example.com</a></p>
+                    <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                    <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
+                </div>
+            </div>
+            <div class="footer_bottom">
+                <p>&copy; 2026 BreakRoom. All rights reserved.</p>
+            </div>
+        </footer>
+        <script>
+            const API_TABLES = 'http://127.0.0.1:5001';
+            let allHalls = [];
+            let isGrid   = true;
+
+            // ── Card builder ──────────────────────────────────────────────
+            function buildCard(h) {
+                const rating  = h.avg_rating != null ? h.avg_rating.toFixed(1) : '—';
+                const price   = h.min_rate   != null ? `₱${Math.round(h.min_rate)}/hr` : 'N/A';
+                const loc     = [h.city, h.province].filter(Boolean).join(', ') || 'Location N/A';
+                const tblText = h.table_count > 0
+                    ? `${h.table_count} table${h.table_count > 1 ? 's' : ''} available`
+                    : 'No tables yet';
+
+                const currentUserId = localStorage.getItem('user_id');
+                const currentRole   = (localStorage.getItem('user_role') || '').toLowerCase();
+                const isOwner       = currentRole === 'owner' && String(h.owner_id) === String(currentUserId);
+
+                const actionButtons = isOwner
+                    ? `<div class="owner-card-actions">
+                           <button class="owner-edit-btn"
+                                   data-hall-id="${h.hall_id}"
+                                   data-hall-name="${h.hall_name}"
+                                   title="Edit this hall's booking page">✏️ Edit Booking Page</button>
+                           <button class="owner-preview-btn"
+                                   data-hall-id="${h.hall_id}"
+                                   data-hall-name="${h.hall_name}"
+                                   title="See how players view your hall">👁 Preview</button>
+                       </div>`
+                    : `<button class="book-table-button"
+                               data-hall-id="${h.hall_id}"
+                               data-hall-name="${h.hall_name}">Book Now</button>`;
+
+                const card = document.createElement('div');
+                card.className = 'table-card';
+                card.dataset.hallId  = h.hall_id;
+                card.dataset.rating  = h.avg_rating || 0;
+                card.dataset.price   = h.min_rate   || 0;
+                card.dataset.name    = h.hall_name;
+                card.innerHTML = `
+                    <div class="table-card-header">
+                        <div class="hall-card-icon">🎱</div>
+                        <h3>${h.hall_name}</h3>
+                        <p class="hall-card-location">${loc}</p>
+                    </div>
+                    <div class="table-content">
+                        <div class="table-badges">
+                            <span class="badge-rating">⭐ ${rating}</span>
+                            <span class="badge-price">💰 ${price}</span>
+                        </div>
+                        <p>${tblText}</p>
+                        ${actionButtons}
+                    </div>`;
+                return card;
+            }
+
+            // ── Render helpers ────────────────────────────────────────────
+            function renderHalls(halls) {
+                const grid = document.getElementById('tablesGrid');
+                grid.innerHTML = '';
+                if (!halls.length) {
+                    grid.innerHTML = '<p style="text-align:center;color:#888;padding:60px 0;grid-column:1/-1">No halls found.</p>';
+                    return;
+                }
+                halls.forEach(h => grid.appendChild(buildCard(h)));
+                applyToggleStyles();
+                colorizeRatings();
+                attachBookNow();
+                attachOwnerButtons();
+            }
+
+            function colorizeRatings() {
+                document.querySelectorAll('.badge-rating').forEach(b => {
+                    const r = parseFloat(b.textContent.replace(/[^0-9.]/g, ''));
+                    if (isNaN(r)) return;
+                    if (r >= 4) b.style.cssText = 'background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9;';
+                    else if (r >= 3) b.style.cssText = 'background:#fff8e1;color:#f59e0b;border:1px solid #fde68a;';
+                    else b.style.cssText = 'background:#fdecea;color:#c62828;border:1px solid #f5c6c6;';
+                });
+            }
+
+            function attachBookNow() {
+                document.querySelectorAll('.book-table-button').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const userId = localStorage.getItem('user_id');
+                        if (!userId) {
+                            sessionStorage.setItem('login_redirect', 'tables.html');
+                            window.location.href = 'login.html';
+                            return;
+                        }
+                        const hallName = this.dataset.hallName;
+                        const hallId   = this.dataset.hallId;
+                        window.location.href = `hall-booking.html?hall=${encodeURIComponent(hallName)}&hall_id=${hallId}`;
+                    });
+                });
+            }
+
+            function attachOwnerButtons() {
+                document.querySelectorAll('.owner-edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const hallName = this.dataset.hallName;
+                        const hallId   = this.dataset.hallId;
+                        window.location.href = `hall-booking.html?hall=${encodeURIComponent(hallName)}&hall_id=${hallId}&mode=edit`;
+                    });
+                });
+                document.querySelectorAll('.owner-preview-btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const hallName = this.dataset.hallName;
+                        const hallId   = this.dataset.hallId;
+                        window.location.href = `hall-booking.html?hall=${encodeURIComponent(hallName)}&hall_id=${hallId}&mode=preview`;
+                    });
+                });
+            }
+
+            // ── Load from DB ──────────────────────────────────────────────
+            async function loadHalls() {
+                try {
+                    const res  = await fetch(`${API_TABLES}/halls`);
+                    const data = await res.json();
+                    if (data.success) {
+                        allHalls = data.halls;
+                        renderHalls(allHalls);
+                    } else {
+                        document.getElementById('tablesGrid').innerHTML =
+                            `<p style="color:#e55;text-align:center;padding:60px;grid-column:1/-1">Error: ${data.message}</p>`;
+                    }
+                } catch (_) {
+                    document.getElementById('tablesGrid').innerHTML =
+                        '<p style="color:#e55;text-align:center;padding:60px;grid-column:1/-1">Could not load halls — is tables.py running on port 5001?</p>';
+                }
+            }
+            loadHalls();
+
+            // ── Sort ──────────────────────────────────────────────────────
+            function sortCards(type, btn) {
+                document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const sorted = [...allHalls].sort((a, b) => {
+                    if (type === 'rating') return (b.avg_rating || 0) - (a.avg_rating || 0);
+                    if (type === 'price')  return (a.min_rate   || 0) - (b.min_rate   || 0);
+                    if (type === 'name')   return a.hall_name.localeCompare(b.hall_name);
+                    return 0;
+                });
+                renderHalls(sorted);
+            }
+
+            // ── Search ────────────────────────────────────────────────────
+            document.querySelector('.search-wrapper input').addEventListener('input', function () {
+                const q = this.value.toLowerCase().trim();
+                if (!q) { renderHalls(allHalls); return; }
+                renderHalls(allHalls.filter(h =>
+                    h.hall_name.toLowerCase().includes(q) ||
+                    (h.city     || '').toLowerCase().includes(q) ||
+                    (h.province || '').toLowerCase().includes(q)
+                ));
+            });
+
+            // ── Toggle view ───────────────────────────────────────────────
+            function applyToggleStyles() {
+                const grid  = document.getElementById('tablesGrid');
+                const cards = [...grid.querySelectorAll('.table-card')];
+                if (isGrid) {
+                    grid.style.gridTemplateColumns = '';
+                    grid.style.padding = '40px';
+                    cards.forEach(c => {
+                        c.style.flexDirection = 'column';
+                        c.style.height = ''; c.style.maxWidth = ''; c.style.margin = ''; c.style.overflow = 'hidden';
+                        const hdr = c.querySelector('.table-card-header');
+                        if (hdr) { hdr.style.width = ''; hdr.style.minWidth = ''; hdr.style.borderRadius = '24px 24px 0 0'; }
+                    });
+                } else {
+                    grid.style.gridTemplateColumns = '1fr';
+                    grid.style.padding = '40px 60px';
+                    cards.forEach(c => {
+                        c.style.flexDirection = 'row';
+                        c.style.height = '180px'; c.style.maxWidth = '900px'; c.style.margin = '0 auto'; c.style.overflow = 'hidden';
+                        const hdr = c.querySelector('.table-card-header');
+                        if (hdr) { hdr.style.width = '220px'; hdr.style.minWidth = '220px'; hdr.style.borderRadius = '24px 0 0 24px'; }
+                    });
+                }
+            }
+
+            function toggleView() {
+                isGrid = !isGrid;
+                document.getElementById('thumb').style.transform = isGrid ? 'translateX(0)' : 'translateX(40px)';
+                document.getElementById('ic1').className = 'view-toggle-icon' + (isGrid ? ' on' : '');
+                document.getElementById('ic2').className = 'view-toggle-icon' + (!isGrid ? ' on' : '');
+                const cards = [...document.querySelectorAll('.table-card')];
+                cards.forEach(c => { c.style.transition = 'opacity 0.3s ease'; c.style.opacity = '0'; });
+                setTimeout(() => { applyToggleStyles(); cards.forEach(c => { c.style.opacity = '1'; }); }, 300);
+            }
+        </script>
+    <script>
+            // ── Navbar user display ───────────────────────────────────────
+            (function () {
+                const name    = localStorage.getItem('user_name')    || 'Guest';
+                const rawEmail = localStorage.getItem('user_email')  || '';
+                const email    = rawEmail === 'undefined' ? '' : rawEmail;
+                const role    = localStorage.getItem('user_role')    || '';
+                if (role.toLowerCase() === 'owner') { const s = document.querySelector('a[href="shop_pages/shop.html"]')?.closest('li'); if (s) s.style.display = 'none'; }
+                const picture = localStorage.getItem('user_picture') || '';
+                const pic     = picture ? picture : 'index_assets/profile.jpg';
+                const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
+
+                document.querySelectorAll('.profile-pic, .account-info-avatar')
+                    .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+
+                const nameEl  = document.querySelector('.account-info-name');
+                const emailEl = document.querySelector('.account-info-email');
+                const tagEl   = document.querySelector('.account-info-tag');
+                if (nameEl)  nameEl.textContent  = name;
+                if (emailEl) emailEl.textContent = email;
+                if (tagEl && tag) tagEl.textContent = tag;
+
+                if (!document.getElementById('navLogoutOverlay')) {
+                    document.body.insertAdjacentHTML('beforeend', `
+                        <div class="logout-overlay" id="navLogoutOverlay">
+                          <div class="logout-modal" role="dialog" aria-modal="true">
+                            <div class="logout-icon">👋</div>
+                            <h3>Log out of BreakRoom?</h3>
+                            <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+                            <div class="logout-actions">
+                              <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+                              <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+                            </div>
+                          </div>
+                        </div>`);
+                }
+                let _navHref = 'login.html';
+                const _navOv = document.getElementById('navLogoutOverlay');
+                document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
+                _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
+                document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+                    ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+                    window.location.href = _navHref;
+                });
+                document.querySelectorAll('.signout-item a').forEach(link => {
+                    link.addEventListener('click', e => {
+                        e.preventDefault();
+                        _navHref = link.href;
+                        _navOv.classList.add('open');
+                        document.body.style.overflow = 'hidden';
+                    });
+                });
+
+                document.querySelector('.profile-pic').addEventListener('click', () => {
+                    const r = (localStorage.getItem('user_role') || '').toLowerCase();
+                    window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
+                });
+            })();
+        </script>
+    <script src="navbar.js"></script>
+    </body>
+</html>

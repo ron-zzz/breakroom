@@ -39,6 +39,29 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 .pill-closed  { background: rgba(239,68,68,0.12);  color: #b91c1c; }
 .pill-revenue { background: rgba(31,42,68,0.08);   color: #1f2a44; }
 
+/* ── Paid / Unpaid Toggle ── */
+.btn-pay-toggle { font-size:0.8rem; padding:6px 14px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-family:inherit; transition:background 0.15s,color 0.15s; }
+.btn-pay-toggle.paid   { background:rgba(34,197,94,0.14); color:#15803d; }
+.btn-pay-toggle.unpaid { background:rgba(239,68,68,0.12); color:#b91c1c; }
+.btn-pay-toggle:hover.paid   { background:rgba(34,197,94,0.24); }
+.btn-pay-toggle:hover.unpaid { background:rgba(239,68,68,0.22); }
+
+/* ── Booking Details Modal ── */
+#bookingDetailOverlay { display:none; position:fixed; inset:0; z-index:1100; background:rgba(15,22,40,0.65); backdrop-filter:blur(6px); align-items:center; justify-content:center; }
+#bookingDetailOverlay.open { display:flex; }
+#bookingDetailModal { background:#fff; border-radius:20px; width:90%; max-width:440px; padding:36px; position:relative; box-shadow:0 24px 64px rgba(15,22,40,0.25); font-family:'Inter',sans-serif; }
+.bdet-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f3f8; font-size:0.9rem; }
+.bdet-row:last-child { border-bottom:none; }
+.bdet-label { color:#6b7a99; font-weight:500; }
+.bdet-val   { color:#1f2a44; font-weight:600; text-align:right; }
+
+/* ── Recent Transactions (no Ref No — 4 cols) ── */
+.orders-card-tx .orders-head { grid-template-columns: 3fr 2fr 1fr 1fr; }
+.orders-card-tx .order-row   { grid-template-columns: 3fr 2fr 1fr 1fr; }
+.tx-pill { display:inline-block; padding:4px 12px; border-radius:20px; font-size:0.78rem; font-weight:700; }
+.tx-pill.paid   { background:rgba(34,197,94,0.12); color:#15803d; }
+.tx-pill.unpaid { background:rgba(239,68,68,0.12); color:#b91c1c; }
+
 /* ── Table Status Dot ── */
 .status-dot {
   width: 10px; height: 10px;
@@ -413,6 +436,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   transition: background 0.15s;
 }
 .settings-close:hover { background: #e8eaf2; }
+/* ── Password show/hide ── */
+.pw-wrap { position: relative; width: 100%; }
+.pw-wrap input { padding-right: 44px !important; width: 100%; box-sizing: border-box; }
+.pw-eye {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; padding: 4px 6px;
+    color: #94a3b8; line-height: 1; display: flex; align-items: center;
+    transition: color 0.15s;
+}
+.pw-eye:hover { color: #1f2a44; }
 .settings-section-title {
   font-size: 0.72rem;
   font-weight: 700;
@@ -595,6 +628,75 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   transition: background 0.15s;
 }
 .logout-btn-confirm:hover { background: #a93226; }
+
+/* ── Full Report Modal ── */
+.report-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1100;
+  background: rgba(15,22,40,0.65); backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px); align-items: center; justify-content: center;
+}
+.report-overlay.open { display: flex; }
+.report-modal {
+  background: #fff; border-radius: 22px; width: 92%; max-width: 520px;
+  max-height: 88vh; overflow-y: auto; padding: 32px;
+  box-shadow: 0 28px 72px rgba(15,22,40,0.24); position: relative;
+  scrollbar-width: thin; scrollbar-color: #c8d0e0 transparent;
+}
+.report-modal::-webkit-scrollbar { width: 5px; }
+.report-modal::-webkit-scrollbar-thumb { background: #c8d0e0; border-radius: 99px; }
+.report-modal-close {
+  position: absolute; top: 16px; right: 16px;
+  background: #f4f6fb; border: none; border-radius: 50%;
+  width: 34px; height: 34px; font-size: 1rem; cursor: pointer;
+  color: #4a5568; display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.report-modal-close:hover { background: #e8eaf2; }
+.report-modal-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem; font-weight: 700; color: #1f2a44; margin-bottom: 4px;
+}
+.report-modal-subtitle { font-size: 0.82rem; color: #8a94a6; margin-bottom: 22px; }
+.report-banner {
+  background: linear-gradient(135deg, #1b2540 0%, #243358 100%);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 22px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.report-banner-stat { display: flex; flex-direction: column; gap: 3px; }
+.report-banner-label {
+  font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.55);
+  text-transform: uppercase; letter-spacing: 0.07em;
+}
+.report-banner-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.45rem; font-weight: 700; color: #fff;
+}
+.report-section-label {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #8a94a6; margin: 18px 0 10px;
+}
+.report-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; border-radius: 12px;
+  background: #f8fafc; margin-bottom: 8px;
+}
+.report-row-icon {
+  font-size: 1.2rem; width: 38px; height: 38px; background: #fff;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 4px rgba(31,42,68,0.1); flex-shrink: 0;
+}
+.report-row-info { flex: 1; min-width: 0; }
+.report-row-name { font-size: 0.9rem; font-weight: 600; color: #1f2a44; }
+.report-row-detail { font-size: 0.76rem; color: #8a94a6; margin-top: 2px; }
+.report-row-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem; font-weight: 700; color: #1f2a44; flex-shrink: 0;
+}
+.report-row-value.muted { color: #b0bac9; font-style: italic; font-weight: 400; font-size: 0.88rem; }
+.report-bar-wrap { height: 5px; background: #e8eaf2; border-radius: 99px; margin-top: 7px; overflow: hidden; }
+.report-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(0.22,1,0.36,1); }
+.report-divider { border: none; border-top: 1px solid #f0f2f7; margin: 18px 0; }
+.report-loading { text-align: center; padding: 32px; color: #8a94a6; font-size: 0.9rem; }
 </style>
 
 </head>
@@ -665,22 +767,22 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   <div class="stats-grid">
     <div class="stat">
       <div class="stat-icon">📅</div>
-      <div class="stat-num">127</div>
+      <div class="stat-num" id="statBookings">—</div>
       <div class="stat-label">Bookings This Month</div>
     </div>
     <div class="stat">
       <div class="stat-icon">🎱</div>
-      <div class="stat-num">5</div>
+      <div class="stat-num" id="statTables">—</div>
       <div class="stat-label">Active Tables</div>
     </div>
     <div class="stat">
       <div class="stat-icon">💰</div>
-      <div class="stat-num">₱38,550</div>
+      <div class="stat-num" id="statRevenue">—</div>
       <div class="stat-label">Revenue This Month</div>
     </div>
     <div class="stat">
       <div class="stat-icon">⭐</div>
-      <div class="stat-num">4.7</div>
+      <div class="stat-num" id="statRating">—</div>
       <div class="stat-label">Average Rating</div>
     </div>
   </div>
@@ -742,63 +844,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </div>
       <a href="#" class="link-action">Full schedule →</a>
     </div>
-    <div class="list-card">
-      <div class="booking-row">
-        <div class="booking-info">
-          <div class="booking-icon">🎱</div>
-          <div>
-            <div class="booking-venue">Juan Dela Cruz</div>
-            <div class="booking-table">Table 3 — 9-Ball</div>
-          </div>
-        </div>
-        <div class="booking-time">Today, 4:00 PM <span class="muted">– 6:00 PM</span></div>
-        <div class="booking-meta">
-          <span class="pill pill-confirmed">Confirmed</span>
-          <button class="btn-mini">Details</button>
-        </div>
-      </div>
-      <div class="booking-row">
-        <div class="booking-info">
-          <div class="booking-icon">🎱</div>
-          <div>
-            <div class="booking-venue">Maria Santos</div>
-            <div class="booking-table">Table 1 — 9-Ball</div>
-          </div>
-        </div>
-        <div class="booking-time">Today, 6:30 PM <span class="muted">– 8:30 PM</span></div>
-        <div class="booking-meta">
-          <span class="pill pill-confirmed">Confirmed</span>
-          <button class="btn-mini">Details</button>
-        </div>
-      </div>
-      <div class="booking-row">
-        <div class="booking-info">
-          <div class="booking-icon">🎱</div>
-          <div>
-            <div class="booking-venue">Rico Bautista</div>
-            <div class="booking-table">Table 3 — 8-Ball</div>
-          </div>
-        </div>
-        <div class="booking-time">Today, 7:00 PM <span class="muted">– 9:00 PM</span></div>
-        <div class="booking-meta">
-          <span class="pill pill-pending">Pending</span>
-          <button class="btn-mini">Details</button>
-        </div>
-      </div>
-      <div class="booking-row">
-        <div class="booking-info">
-          <div class="booking-icon">🏆</div>
-          <div>
-            <div class="booking-venue">BGC Open — Staff Entry</div>
-            <div class="booking-table">Tournament · All tables reserved</div>
-          </div>
-        </div>
-        <div class="booking-time">May 18, 10:00 AM <span class="muted">– All day</span></div>
-        <div class="booking-meta">
-          <span class="pill pill-confirmed">Confirmed</span>
-          <button class="btn-mini">Details</button>
-        </div>
-      </div>
+    <div class="list-card" id="incomingBookingsList">
+      <div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">Loading bookings…</div>
     </div>
   </div>
 
@@ -855,26 +902,26 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <div class="section-block">
       <div class="section-head">
         <div>
-          <span class="section-eyebrow">May 2026</span>
+          <span class="section-eyebrow" id="thisMonthLabel">This Month</span>
           <h2>This Month</h2>
         </div>
       </div>
       <div class="panel panel-dark">
         <div class="metric-row">
           <div class="metric-label"><span class="metric-icon">📅</span> Total Bookings</div>
-          <div class="metric-value">127</div>
+          <div class="metric-value" id="metricBookings">—</div>
         </div>
         <div class="metric-row">
-          <div class="metric-label"><span class="metric-icon">💰</span> Total Revenue</div>
-          <div class="metric-value">₱38,550</div>
+          <div class="metric-label"><span class="metric-icon">💰</span> Total Revenue (Paid)</div>
+          <div class="metric-value" id="metricRevenue">—</div>
         </div>
         <div class="metric-row">
           <div class="metric-label"><span class="metric-icon">⏱️</span> Avg. Session</div>
-          <div class="metric-value">2.4 hrs</div>
+          <div class="metric-value" id="metricSession">—</div>
         </div>
         <div class="metric-row">
           <div class="metric-label"><span class="metric-icon">🏆</span> Tournaments Hosted</div>
-          <div class="metric-value">2</div>
+          <div class="metric-value" id="metricTournaments">—</div>
         </div>
         <button class="btn-block">Full Report →</button>
       </div>
@@ -942,61 +989,14 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </div>
       <a href="#" class="link-action">Full history →</a>
     </div>
-    <div class="orders-card">
+    <div class="orders-card orders-card-tx" id="recentTransactionsList">
       <div class="orders-head">
-        <span>Ref No.</span>
-        <span>Customer / Event</span>
-        <span>Date</span>
+        <span>Customer / Table</span>
+        <span>Date &amp; Time</span>
         <span>Amount</span>
+        <span>Status</span>
       </div>
-      <div class="order-row">
-        <div class="order-id">#BK-9041</div>
-        <div class="order-item">
-          <span class="order-icon">🎱</span>
-          <div>
-            <div class="order-name">Juan Dela Cruz — Table 3</div>
-            <div class="order-date" style="color:#8a93a8;font-size:0.8rem;">2 hrs · 9-Ball</div>
-          </div>
-        </div>
-        <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 15, 2026</div>
-        <div class="order-price">₱300</div>
-      </div>
-      <div class="order-row">
-        <div class="order-id">#BK-9039</div>
-        <div class="order-item">
-          <span class="order-icon">🎱</span>
-          <div>
-            <div class="order-name">Maria Santos — Table 1</div>
-            <div class="order-date" style="color:#8a93a8;font-size:0.8rem;">3 hrs · 9-Ball</div>
-          </div>
-        </div>
-        <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 14, 2026</div>
-        <div class="order-price">₱450</div>
-      </div>
-      <div class="order-row">
-        <div class="order-id">#TN-2210</div>
-        <div class="order-item">
-          <span class="order-icon">🏆</span>
-          <div>
-            <div class="order-name">BGC Open — Registration Fees</div>
-            <div class="order-date" style="color:#8a93a8;font-size:0.8rem;">32 players · ₱250 entry</div>
-          </div>
-        </div>
-        <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 10, 2026</div>
-        <div class="order-price">₱8,000</div>
-      </div>
-      <div class="order-row">
-        <div class="order-id">#BK-9021</div>
-        <div class="order-item">
-          <span class="order-icon">🎱</span>
-          <div>
-            <div class="order-name">Rico Bautista — Table 2</div>
-            <div class="order-date" style="color:#8a93a8;font-size:0.8rem;">4 hrs · 8-Ball</div>
-          </div>
-        </div>
-        <div class="order-date" style="color:#4a5568;font-size:0.88rem;">May 9, 2026</div>
-        <div class="order-price">₱600</div>
-      </div>
+      <div id="txLoadState" style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">Loading transactions…</div>
     </div>
   </div>
 
@@ -1043,6 +1043,17 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 </footer>
 
 <!-- ═══ MANAGE TABLES MODAL ═══ -->
+<!-- Booking Details Modal -->
+<div id="bookingDetailOverlay" onclick="if(event.target===this)closeBookingDetail()">
+  <div id="bookingDetailModal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;color:#1f2a44;">Booking Details</h2>
+      <button onclick="closeBookingDetail()" style="background:#f4f6fb;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;color:#4a5568;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div id="bookingDetailBody"></div>
+  </div>
+</div>
+
 <div class="tables-overlay" id="tablesOverlay">
   <div class="tables-modal" role="dialog" aria-modal="true" aria-label="Manage Tables">
     <div class="tables-modal-header">
@@ -1166,41 +1177,26 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
     <div class="settings-field">
       <label for="s-old-password">Old Password</label>
-      <input type="password" id="s-old-password" placeholder="Enter current password" disabled>
+      <div class="pw-wrap">
+        <input type="password" id="s-old-password" placeholder="Enter current password" disabled>
+        <button class="pw-eye" type="button" tabindex="-1" aria-label="Show password" onclick="togglePw('s-old-password',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+      </div>
       <span class="field-hint" id="hint-old-pw"></span>
     </div>
     <div class="settings-field">
       <label for="s-new-password">New Password</label>
-      <input type="password" id="s-new-password" placeholder="Min. 8 characters" disabled>
+      <div class="pw-wrap">
+        <input type="password" id="s-new-password" placeholder="Min. 8 characters" disabled>
+        <button class="pw-eye" type="button" tabindex="-1" aria-label="Show password" onclick="togglePw('s-new-password',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+      </div>
     </div>
     <div class="settings-field">
       <label for="s-confirm-password">Confirm New Password</label>
-      <input type="password" id="s-confirm-password" placeholder="Re-enter new password" disabled>
+      <div class="pw-wrap">
+        <input type="password" id="s-confirm-password" placeholder="Re-enter new password" disabled>
+        <button class="pw-eye" type="button" tabindex="-1" aria-label="Show password" onclick="togglePw('s-confirm-password',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+      </div>
       <span class="field-hint" id="hint-confirm-pw"></span>
-    </div>
-
-    <!-- Notifications -->
-    <p class="settings-section-title">Notifications</p>
-    <div class="settings-toggle-row">
-      <div class="settings-toggle-info">
-        <span>New Booking Alerts</span>
-        <small>Get notified when a player books a table</small>
-      </div>
-      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
-    </div>
-    <div class="settings-toggle-row">
-      <div class="settings-toggle-info">
-        <span>Cancellation Alerts</span>
-        <small>Notify when a booking is cancelled</small>
-      </div>
-      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
-    </div>
-    <div class="settings-toggle-row">
-      <div class="settings-toggle-info">
-        <span>Daily Revenue Summary</span>
-        <small>End-of-day revenue report via email</small>
-      </div>
-      <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
     </div>
 
     <div class="settings-actions">
@@ -1325,6 +1321,15 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 </div>
 
 <script>
+  function togglePw(id, btn) {
+    const inp  = document.getElementById(id);
+    const show = inp.type === 'password';
+    inp.type   = show ? 'text' : 'password';
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    btn.querySelector('.pw-eye-open').style.display   = show ? 'none' : '';
+    btn.querySelector('.pw-eye-closed').style.display = show ? ''     : 'none';
+  }
+
   const API_USER = 'http://127.0.0.1:5003';
 
   // ── DOM refs ──────────────────────────────────────────────
@@ -2346,6 +2351,414 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   }
 
   initTableOverview();
+
+  // ── Incoming Bookings ─────────────────────────────────────────
+  const _bkList = document.getElementById('incomingBookingsList');
+  let   _recentBookings = [];
+
+  function _fmtDT(isoStr) {
+    if (!isoStr) return '—';
+    const d = new Date(isoStr);
+    const today = new Date();
+    const isToday = d.toDateString() === today.toDateString();
+    const time = d.toLocaleString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true });
+    if (isToday) return `Today, ${time}`;
+    return d.toLocaleString('en-PH', { month: 'short', day: 'numeric' }) + `, ${time}`;
+  }
+
+  function _fmtTime(isoStr) {
+    if (!isoStr) return '—';
+    return new Date(isoStr).toLocaleString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+
+  function renderIncomingBookings(bookings) {
+    if (!bookings.length) {
+      _bkList.innerHTML = '<div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No recent bookings.</div>';
+      return;
+    }
+    _bkList.innerHTML = bookings.map(b => `
+      <div class="booking-row">
+        <div class="booking-info">
+          <div class="booking-icon">🎱</div>
+          <div>
+            <div class="booking-venue">${b.full_name}</div>
+            <div class="booking-table">${b.table_number}</div>
+          </div>
+        </div>
+        <div class="booking-time">${_fmtDT(b.start_time)} <span class="muted">– ${_fmtTime(b.end_time)}</span></div>
+        <div class="booking-meta">
+          <button class="btn-pay-toggle ${b.payment_status}" data-id="${b.booking_id}" data-status="${b.payment_status}"
+            onclick="togglePayment(this)">
+            ${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
+          </button>
+          <button class="btn-mini" onclick="openBookingDetail(${b.booking_id})">Details</button>
+        </div>
+      </div>`).join('');
+  }
+
+  async function loadIncomingBookings() {
+    if (!currentHallId) return;
+    try {
+      const res  = await fetch(`${API_TABLES}/get_bookings?hall_id=${currentHallId}&limit=5`);
+      const data = await res.json();
+      _recentBookings = Array.isArray(data) ? data : [];
+      renderIncomingBookings(_recentBookings);
+    } catch {
+      _bkList.innerHTML = '<div style="padding:24px 28px;text-align:center;color:#e55;font-size:0.9rem;">Could not load bookings.</div>';
+    }
+  }
+
+  async function togglePayment(btn) {
+    const id     = btn.dataset.id;
+    const newSt  = btn.dataset.status === 'paid' ? 'unpaid' : 'paid';
+    try {
+      const res = await fetch(`${API_TABLES}/bookings/${id}/payment_status`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ payment_status: newSt })
+      });
+      const data = await res.json();
+      if (!data.success) return;
+      btn.dataset.status    = newSt;
+      btn.className         = `btn-pay-toggle ${newSt}`;
+      btn.textContent       = newSt === 'paid' ? 'Paid' : 'Unpaid';
+      const bk = _recentBookings.find(b => b.booking_id == id);
+      if (bk) bk.payment_status = newSt;
+    } catch { /* silent */ }
+  }
+
+  function openBookingDetail(id) {
+    const b = _recentBookings.find(b => b.booking_id === id);
+    if (!b) return;
+    const fmt = isoStr => new Date(isoStr).toLocaleString('en-PH', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true
+    });
+    document.getElementById('bookingDetailBody').innerHTML = `
+      <div class="bdet-row"><span class="bdet-label">Player</span><span class="bdet-val">${b.full_name}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Table</span><span class="bdet-val">${b.table_number}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Start</span><span class="bdet-val">${fmt(b.start_time)}</span></div>
+      <div class="bdet-row"><span class="bdet-label">End</span><span class="bdet-val">${fmt(b.end_time)}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Duration</span><span class="bdet-val">${b.reserved_hours} hr${b.reserved_hours !== 1 ? 's' : ''}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Total</span><span class="bdet-val">₱${Number(b.total_amount).toLocaleString('en-PH', {minimumFractionDigits:2})}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Payment Method</span><span class="bdet-val">${b.payment_method || '—'}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Payment Status</span><span class="bdet-val" id="bdetStatus" style="color:${b.payment_status==='paid'?'#15803d':'#b91c1c'}">${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
+    `;
+    document.getElementById('bookingDetailOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBookingDetail() {
+    document.getElementById('bookingDetailOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ── Hall Stats (stats strip + This Month panel) ──────────────
+  async function loadHallStats() {
+    if (!currentHallId) return;
+    try {
+      const res  = await fetch(`${API_TABLES}/hall_stats?hall_id=${currentHallId}`);
+      const data = await res.json();
+      if (!data.success) return;
+      const el = id => document.getElementById(id);
+
+      // Stats strip
+      if (el('statBookings')) el('statBookings').textContent = data.bookings_this_month;
+      if (el('statTables'))   el('statTables').textContent   = data.active_tables;
+      if (el('statRevenue'))  el('statRevenue').textContent  =
+        '₱' + Number(data.revenue_this_month).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      if (el('statRating'))   el('statRating').textContent   =
+        data.avg_rating !== null ? Number(data.avg_rating).toFixed(1) : '—';
+
+      // This Month panel
+      const monthLabel = new Date().toLocaleString('en-PH', { month: 'long', year: 'numeric' });
+      if (el('thisMonthLabel')) el('thisMonthLabel').textContent = monthLabel;
+      if (el('metricBookings')) el('metricBookings').textContent = data.bookings_this_month;
+      if (el('metricRevenue'))  el('metricRevenue').textContent  =
+        '₱' + Number(data.revenue_this_month).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+      if (el('metricSession'))  el('metricSession').textContent  =
+        data.avg_session > 0 ? data.avg_session.toFixed(1) + ' hrs' : '—';
+
+      // Tournaments Hosted this month
+      const userId = localStorage.getItem('user_id');
+      if (userId && el('metricTournaments')) {
+        try {
+          const API_TOUR = 'http://127.0.0.1:5002';
+          const tRes  = await fetch(`${API_TOUR}/tournaments?owner_id=${userId}`);
+          const tData = await tRes.json();
+          if (tData.success) {
+            const now = new Date();
+            const thisMonth = now.getMonth(), thisYear = now.getFullYear();
+            const count = (tData.tournaments || []).filter(t => {
+              const d = new Date(t.tournament_date);
+              return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+            }).length;
+            el('metricTournaments').textContent = count;
+          }
+        } catch { /* tournament service unreachable */ }
+      }
+    } catch { /* silent */ }
+  }
+
+  // ── Recent Transactions ──────────────────────────────────────
+  function renderRecentTransactions(bookings) {
+    const container = document.getElementById('recentTransactionsList');
+    if (!container) return;
+    const loading = document.getElementById('txLoadState');
+    if (loading) loading.remove();
+    if (!bookings.length) {
+      container.insertAdjacentHTML('beforeend', '<div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No transactions yet.</div>');
+      return;
+    }
+    const fmtDT = isoStr => {
+      if (!isoStr) return '—';
+      return new Date(isoStr).toLocaleString('en-PH', {
+        month: 'short', day: 'numeric', year: 'numeric',
+        hour: 'numeric', minute: '2-digit', hour12: true
+      });
+    };
+    container.insertAdjacentHTML('beforeend', bookings.map(b => `
+      <div class="order-row">
+        <div class="order-item">
+          <span class="order-icon">🎱</span>
+          <div>
+            <div class="order-name">${b.full_name} — ${b.table_number}</div>
+            <div class="order-date">${Number(b.reserved_hours)} hr${b.reserved_hours !== 1 ? 's' : ''} · ${b.payment_method || 'Cash on Site'}</div>
+          </div>
+        </div>
+        <div style="font-size:0.88rem;color:#4a5568;">${fmtDT(b.start_time)}</div>
+        <div class="order-price">₱${Number(b.total_amount).toLocaleString('en-PH', {minimumFractionDigits:2})}</div>
+        <div><span class="tx-pill ${b.payment_status}">${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
+      </div>`).join(''));
+  }
+
+  async function loadRecentTransactions() {
+    if (!currentHallId) return;
+    try {
+      const res  = await fetch(`${API_TABLES}/get_bookings?hall_id=${currentHallId}&limit=10`);
+      const data = await res.json();
+      renderRecentTransactions(Array.isArray(data) ? data : []);
+    } catch {
+      const s = document.getElementById('txLoadState');
+      if (s) s.textContent = 'Could not load transactions.';
+    }
+  }
+
+  // Load bookings — fetch hall_id if not yet set by settings panel
+  (async function initIncomingBookings() {
+    if (!currentHallId) {
+      const userId = localStorage.getItem('user_id');
+      if (userId) {
+        try {
+          const res  = await fetch(`${API_USER}/hall/${userId}`);
+          const data = await res.json();
+          if (data.success) currentHallId = data.hall.hall_id;
+        } catch { /* tables.py or user service unreachable */ }
+      }
+    }
+    loadHallStats();
+    loadIncomingBookings();
+    loadRecentTransactions();
+  })();
+</script>
+
+<!-- Full Report Modal -->
+<div class="report-overlay" id="reportOverlay">
+  <div class="report-modal" role="dialog" aria-modal="true" aria-label="Full Report">
+    <button class="report-modal-close" id="reportClose">✕</button>
+    <div class="report-modal-title">📊 Full Report</div>
+    <div class="report-modal-subtitle" id="reportSubtitle">Loading…</div>
+    <div id="reportContent"><div class="report-loading">⏳ Fetching your hall data…</div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const API_TABLES = 'http://127.0.0.1:5001';
+  const API_TOUR   = 'http://127.0.0.1:5002';
+
+  // ── Open / close ─────────────────────────────────────────
+  const overlay = document.getElementById('reportOverlay');
+  const closeBtn = document.getElementById('reportClose');
+
+  function openReport() {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    buildReport();
+  }
+  function closeReport() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  closeBtn.addEventListener('click', closeReport);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeReport(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReport(); });
+
+  // Wire up the Full Report button (inside panel-dark)
+  document.querySelector('.btn-block').addEventListener('click', openReport);
+
+  // ── Build report content ─────────────────────────────────
+  async function buildReport() {
+    const hallId = window.currentHallId;
+    const userId = localStorage.getItem('user_id');
+    const content  = document.getElementById('reportContent');
+    const subtitle = document.getElementById('reportSubtitle');
+    content.innerHTML = '<div class="report-loading">⏳ Fetching your hall data…</div>';
+
+    const now       = new Date();
+    const monthName = now.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
+    subtitle.textContent = monthName;
+
+    // ── Fetch all data in parallel ────────────────────────
+    let monthStats = null, allBookings = [], tournaments = [];
+
+    await Promise.all([
+      // This-month stats
+      hallId
+        ? fetch(`${API_TABLES}/hall_stats?hall_id=${hallId}`)
+            .then(r => r.json())
+            .then(d => { if (d.success) monthStats = d; })
+            .catch(() => {})
+        : Promise.resolve(),
+
+      // All bookings (no limit) for all-time revenue
+      hallId
+        ? fetch(`${API_TABLES}/get_bookings?hall_id=${hallId}`)
+            .then(r => r.json())
+            .then(d => { if (Array.isArray(d)) allBookings = d; })
+            .catch(() => {})
+        : Promise.resolve(),
+
+      // Owner's tournaments
+      userId
+        ? fetch(`${API_TOUR}/tournaments?owner_id=${userId}`)
+            .then(r => r.json())
+            .then(d => { if (d.success) tournaments = d.tournaments || []; })
+            .catch(() => {})
+        : Promise.resolve(),
+    ]);
+
+    // ── Compute all-time booking stats ────────────────────
+    const allTimePaid    = allBookings.filter(b => b.payment_status === 'paid');
+    const allTimeRevenue = allTimePaid.reduce((s, b) => s + (Number(b.total_amount) || 0), 0);
+    const allTimeCount   = allBookings.length;
+    const allTimeHours   = allBookings.reduce((s, b) => s + (Number(b.reserved_hours) || 0), 0);
+    const allTimeAvgSess = allTimeCount > 0 ? (allTimeHours / allTimeCount).toFixed(1) : null;
+
+    // Payment method breakdown (all-time)
+    const methodMap = {};
+    allBookings.forEach(b => {
+      const m = b.payment_method || 'Cash on Site';
+      methodMap[m] = (methodMap[m] || 0) + (Number(b.total_amount) || 0);
+    });
+    const methods = Object.entries(methodMap).sort((a, b) => b[1] - a[1]);
+
+    // ── Tournament stats ─────────────────────────────────
+    const thisMonth  = now.getMonth(), thisYear = now.getFullYear();
+    const monthTours = tournaments.filter(t => {
+      const d = new Date(t.tournament_date);
+      return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+    });
+    const totalTourRevenue = tournaments.reduce((s, t) => {
+      const slots = Number(t.slots) || 0;
+      const fee   = Number(t.registration_fee) || 0;
+      return s + slots * fee;
+    }, 0);
+
+    // ── Month values (from hall_stats) ────────────────────
+    const mBookings = monthStats ? monthStats.bookings_this_month : null;
+    const mRevenue  = monthStats ? monthStats.revenue_this_month  : null;
+    const mSession  = monthStats ? monthStats.avg_session         : null;
+    const mRating   = monthStats ? monthStats.avg_rating          : null;
+
+    // ── Helper renderers ──────────────────────────────────
+    const fmt  = n  => (n  != null && !isNaN(Number(n)))  ? '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+    const fmtN = n  => (n  != null && !isNaN(Number(n)))  ? Number(n).toLocaleString() : '—';
+
+    function row(icon, name, detail, valueStr, barPct, barColor) {
+      const pctLabel = barPct != null ? ` · ${Math.round(barPct)}%` : '';
+      return `
+        <div class="report-row">
+          <div class="report-row-icon">${icon}</div>
+          <div class="report-row-info">
+            <div class="report-row-name">${name}</div>
+            <div class="report-row-detail">${detail}${pctLabel}</div>
+            ${barPct != null ? `<div class="report-bar-wrap"><div class="report-bar-fill" style="width:0%;background:${barColor}"></div></div>` : ''}
+          </div>
+          <div class="report-row-value ${valueStr === '—' || valueStr === '₱0.00' ? 'muted' : ''}">${valueStr}</div>
+        </div>`;
+    }
+
+    // ── Render ────────────────────────────────────────────
+    content.innerHTML = `
+      <div class="report-banner">
+        <div class="report-banner-stat">
+          <div class="report-banner-label">Month Revenue</div>
+          <div class="report-banner-value">${mRevenue != null ? '₱' + Number(mRevenue).toLocaleString('en-PH', {minimumFractionDigits:0}) : '—'}</div>
+        </div>
+        <div class="report-banner-stat">
+          <div class="report-banner-label">Month Bookings</div>
+          <div class="report-banner-value">${mBookings != null ? mBookings : '—'}</div>
+        </div>
+        <div class="report-banner-stat">
+          <div class="report-banner-label">All-Time Revenue</div>
+          <div class="report-banner-value">${'₱' + allTimeRevenue.toLocaleString('en-PH', {minimumFractionDigits:0})}</div>
+        </div>
+        <div class="report-banner-stat">
+          <div class="report-banner-label">Total Bookings</div>
+          <div class="report-banner-value">${allTimeCount}</div>
+        </div>
+      </div>
+
+      <div class="report-section-label">This Month — ${monthName}</div>
+      ${row('📅', 'Bookings', 'Sessions completed', fmtN(mBookings), null, '')}
+      ${row('💰', 'Revenue (Paid)', 'From paid bookings', fmt(mRevenue), null, '')}
+      ${row('⏱️', 'Avg. Session', 'Per booking', mSession != null ? mSession.toFixed(1) + ' hrs' : '—', null, '')}
+      ${row('🏆', 'Tournaments Hosted', 'This month', String(monthTours.length), null, '')}
+      ${mRating != null ? row('⭐', 'Hall Rating', 'From reviews', Number(mRating).toFixed(1) + ' / 5', null, '') : ''}
+
+      <hr class="report-divider">
+
+      <div class="report-section-label">All-Time Performance</div>
+      ${row('📅', 'Total Bookings', 'All sessions ever', fmtN(allTimeCount), null, '')}
+      ${row('💰', 'Total Revenue (Paid)', 'Confirmed payments only', fmt(allTimeRevenue), null, '')}
+      ${row('⏱️', 'Avg. Session Length', 'Per booking', allTimeAvgSess ? allTimeAvgSess + ' hrs' : '—', null, '')}
+      ${row('🏆', 'Tournaments Hosted', 'All time', fmtN(tournaments.length), null, '')}
+
+      ${methods.length ? `
+        <hr class="report-divider">
+        <div class="report-section-label">Revenue by Payment Method</div>
+        ${methods.map(([method, amt]) => {
+          const pct = allTimeRevenue > 0 ? (amt / allTimeRevenue) * 100 : 0;
+          const colors = { 'GCash': '#3b82f6', 'Cash on Site': '#10b981', 'Maya': '#8b5cf6', 'PayMaya': '#8b5cf6' };
+          const color = colors[method] || '#94a3b8';
+          return row('💳', method, fmt(amt), Math.round(pct) + '%', pct, color);
+        }).join('')}
+      ` : ''}
+
+      ${tournaments.length ? `
+        <hr class="report-divider">
+        <div class="report-section-label">Tournament Summary</div>
+        ${row('🏆', 'Total Tournaments', 'All hosted events', fmtN(tournaments.length), null, '')}
+        ${row('🟢', 'Open / Ongoing', 'Currently active', fmtN(tournaments.filter(t => ['open','ongoing'].includes(t.tournament_status)).length), null, '')}
+        ${row('🔒', 'Closed / Cancelled', 'Completed events', fmtN(tournaments.filter(t => ['closed','cancelled'].includes(t.tournament_status)).length), null, '')}
+      ` : ''}`;
+
+    // Animate bars
+    requestAnimationFrame(() => {
+      content.querySelectorAll('.report-bar-fill').forEach(bar => {
+        const parent = bar.closest('.report-row');
+        const detail = parent.querySelector('.report-row-detail').textContent;
+        const match  = detail.match(/(\d+)%/);
+        if (match) {
+          bar.style.width = '0%';
+          requestAnimationFrame(() => { bar.style.width = match[1] + '%'; });
+        }
+      });
+    });
+  }
+})();
 </script>
 
     <script src="navbar.js"></script>

@@ -1,6 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta charset="UTF-8">
         <title>BreakRoom – Book a Table</title>
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
         <link rel="stylesheet" href="styles.css" />
@@ -44,6 +45,244 @@
     transition: background 0.15s;
 }
 .owner-mode-banner .banner-back:hover { background: rgba(255,255,255,0.3); }
+
+/* ── Inline Header Edit Form (edit mode only) ── */
+.edit-header-form {
+    display: none;
+    margin-top: 20px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+}
+.edit-header-fields {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.edit-header-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 140px;
+}
+.edit-header-field label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+}
+.edit-header-field input,
+.edit-header-field select {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+.edit-header-field select { cursor: pointer; }
+.edit-header-field select option { background: #1f2a44; color: #fff; }
+.edit-header-field input::placeholder { color: rgba(255,255,255,0.35); }
+.edit-header-field input:focus,
+.edit-header-field select:focus,
+#edit-hall-desc:focus {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.5);
+}
+#edit-hall-desc::placeholder { color: rgba(255,255,255,0.35); }
+.edit-header-actions { display: flex; align-items: center; gap: 12px; }
+.edit-header-save {
+    background: #fff;
+    color: #1f2a44;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+}
+.edit-header-save:hover:not(:disabled) { background: #f0f2f7; }
+.edit-header-save:disabled { opacity: 0.6; cursor: not-allowed; }
+.edit-header-msg { font-size: 0.82rem; font-weight: 600; }
+.edit-header-msg.ok    { color: #86efac; }
+.edit-header-msg.error { color: #fca5a5; }
+.edit-hours-row { display: flex; align-items: center; gap: 6px; }
+.edit-hours-sep { color: rgba(255,255,255,0.6); font-size: 0.9rem; flex-shrink: 0; }
+.edit-hours-row select { flex: 1; min-width: 0; }
+
+/* ── Card color picker ── */
+.edit-color-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+}
+.edit-color-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 10px;
+    display: block;
+}
+.color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.color-swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+}
+.color-swatch:hover { transform: scale(1.13); }
+.color-swatch.active { border-color: #fff; transform: scale(1.13); }
+.color-swatch-custom {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px dashed rgba(255,255,255,0.45);
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: background 0.15s, border-color 0.15s;
+    position: relative;
+    flex-shrink: 0;
+}
+.color-swatch-custom:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.7); }
+.color-swatch-custom input[type="color"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+}
+/* ── Table schedule modal ── */
+.schedule-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1100;
+    background: rgba(15,22,40,0.6); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+}
+.schedule-overlay.open { display: flex; }
+.schedule-modal {
+    background: #fff; border-radius: 20px; width: 90%; max-width: 460px;
+    max-height: 80vh; overflow-y: auto; padding: 32px;
+    box-shadow: 0 24px 64px rgba(15,22,40,0.22); position: relative;
+    font-family: 'Inter', sans-serif;
+}
+.schedule-modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: #f4f6fb; border: none; border-radius: 50%;
+    width: 34px; height: 34px; font-size: 1rem; cursor: pointer;
+    color: #4a5568; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+}
+.schedule-modal-close:hover { background: #e8eaf2; }
+.schedule-modal-title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700;
+    color: #1f2a44; margin-bottom: 4px;
+}
+.schedule-modal-sub { font-size: 0.82rem; color: #8a94a6; margin-bottom: 20px; }
+.schedule-slot {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px; background: #f8fafc; border-radius: 12px; margin-bottom: 8px;
+}
+.schedule-slot-time { flex: 1; }
+.schedule-slot-time-main { font-size: 0.9rem; font-weight: 600; color: #1f2a44; }
+.schedule-slot-time-sub { font-size: 0.78rem; color: #8a94a6; margin-top: 2px; }
+.schedule-slot-player { font-size: 0.82rem; color: #4a5568; font-weight: 500; text-align: right; }
+.schedule-empty { text-align: center; padding: 28px 0; color: #94a3b8; font-size: 0.9rem; }
+
+/* Details button per table card */
+.table_details_btn {
+    width: 100%;
+    padding: 7px 0;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #4a5568;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 6px;
+    transition: background 0.15s, border-color 0.15s;
+}
+.table_details_btn:hover { background: #eaedfa; border-color: #c7d0e0; }
+
+/* ── Booking result modal ── */
+.booking-result-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1200;
+    background: rgba(15,22,40,0.6); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+}
+.booking-result-overlay.open { display: flex; }
+.booking-result-modal {
+    background: #fff; border-radius: 20px; width: 90%; max-width: 400px;
+    padding: 36px 32px; text-align: center;
+    box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+    font-family: 'Inter', sans-serif;
+}
+.booking-result-icon { font-size: 2.8rem; margin-bottom: 14px; }
+.booking-result-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; color: #1f2a44; margin-bottom: 10px; }
+.booking-result-body { font-size: 0.88rem; color: #4a5568; line-height: 1.8; margin-bottom: 26px; }
+.booking-result-ok {
+    background: #1f2a44; color: #fff; border: none; border-radius: 99px;
+    padding: 11px 40px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.15s;
+}
+.booking-result-ok:hover { background: #2d3e5e; }
+/* select inside .form_group matches date/time input styling */
+.form_group select {
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: #1a2235;
+    background: #f4f6fb; border: 1.5px solid #d8dce8; border-radius: 10px;
+    padding: 10px 14px; outline: none; cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    appearance: none; -webkit-appearance: none;
+}
+.form_group select:focus {
+    border-color: #2a3a5c; box-shadow: 0 0 0 3px rgba(42,58,92,0.08); background: #fff;
+}
+
+/* ── Single-column header (no slideshow) ── */
+.cat_header {
+    grid-template-columns: 1fr;
+    background: linear-gradient(135deg, #0b0745 0%, #1d3a8a 100%);
+    transition: background 0.4s ease;
+}
+
+.color-preview-bar {
+    margin-top: 10px;
+    height: 36px;
+    border-radius: 8px;
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 0.03em;
+}
 </style>
 </head>
     <body>
@@ -52,6 +291,7 @@
             <span id="ownerModeBannerText"></span>
             <button class="banner-back" onclick="history.back()">← Back to Halls</button>
         </div>
+
         <nav class="navbar">
             <div class="navcontent">
                 <div class="logo">
@@ -109,7 +349,7 @@
  
                 <div class="cat_header_htext">Cuespot Billiards Hall</div>
  
-                <div class="cat_header_desc">
+                <div class="cat_header_desc" id="hallDescription">
                     A well-maintained billiards hall with professional-grade tables, great
                     lighting, and a relaxed atmosphere perfect for casual and competitive play.
                 </div>
@@ -137,24 +377,48 @@
                         </div>
                     </div>
                 </div>
-            </div>
- 
-            <div class="cat_header_rside">
-                <div class="slideshow_container">
-                    <img src="booking_assets/cuespot_idle1.jfif" alt="Cuespot Hall" class="cat_header_img active">
-                    <img src="booking_assets/cuespot_idle2.jfif" alt="Cuespot Hall" class="cat_header_img">
-                    <img src="booking_assets/cuespot_idle3.jfif" alt="Cuespot Hall" class="cat_header_img">
-                    
-                    <button class="slide_btn prev" onclick="changeSlide(-1)">❮</button>
-                    <button class="slide_btn next" onclick="changeSlide(1)">❯</button>
-                    
-                    <div class="slide_dots">
-                        <span class="dot active" onclick="currentSlide(0)"></span>
-                        <span class="dot" onclick="currentSlide(1)"></span>
-                        <span class="dot" onclick="currentSlide(2)"></span>
+
+                <!-- Edit form — only visible in edit mode -->
+                <div class="edit-header-form" id="editHeaderForm">
+                    <div class="edit-header-fields">
+                        <div class="edit-header-field">
+                            <label>Hall Name</label>
+                            <input type="text" id="edit-hall-name" placeholder="Hall name">
+                        </div>
+                        <div class="edit-header-field">
+                            <label>Hours</label>
+                            <div class="edit-hours-row">
+                                <select id="edit-hall-open"></select>
+                                <span class="edit-hours-sep">–</span>
+                                <select id="edit-hall-close"></select>
+                            </div>
+                        </div>
+                        <div class="edit-header-field">
+                            <label>Location</label>
+                            <input type="text" id="edit-hall-location" placeholder="e.g. 15 Reyes St., Bacoor, Cavite">
+                        </div>
+                    </div>
+                    <div class="edit-header-field" style="margin-bottom:12px;">
+                        <label>Hall Description</label>
+                        <textarea id="edit-hall-desc" placeholder="Describe your hall — atmosphere, table quality, special features…" rows="3" style="background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.25);border-radius:8px;padding:8px 10px;font-size:0.88rem;color:#fff;font-family:'Inter',sans-serif;outline:none;resize:vertical;width:100%;box-sizing:border-box;transition:background 0.15s,border-color 0.15s;"></textarea>
+                    </div>
+                    <div class="edit-header-actions">
+                        <button class="edit-header-save" id="editHallSave">Save Changes</button>
+                        <span class="edit-header-msg" id="editHallMsg"></span>
+                    </div>
+
+                    <!-- Header colour picker — edit mode only -->
+                    <div class="edit-color-section" id="editColorSection" style="display:none">
+                        <span class="edit-color-label">🎨 Header Background Color</span>
+                        <div class="color-swatches" id="colorSwatches">
+                            <!-- swatches injected by JS -->
+                        </div>
+                        <div class="color-preview-bar" id="colorPreviewBar">Preview</div>
                     </div>
                 </div>
             </div>
+
+
  
         </header>
  
@@ -164,102 +428,8 @@
                     <h2>Choose Your Table</h2>
                     <p>Select from our range of top-quality tables, each meticulously maintained for the best playing experience.</p>
                 </div>
-                <div class="cat_grid">
-                    <div class="table_card">
-                        <div class="table_card_head">
-                            <span class="table_badge">T1</span>
-                            <span class="table_dot available"></span>
-                        </div>
- 
-                        <div class="table_card_top">
-                            <svg viewBox="0 0 90 60" class="table_card_svg">
-                            <use href="#pool-table-svg"></use>
-                            </svg>
-                            <div class="table_availability available">Available</div>
-                        </div>
- 
-                        <div class="table_card_bottom">
-                            <div class="table_title">Table 1</div>
-                            <div class="table_rate">Bookings: <span class="table_rate_value">3 reserved</span></div>
-                            <button class="table_book_btn" type="button">Book Now</button>
-                        </div>
-                    </div>
-                    <div class="table_card">
-                        <div class="table_card_head">
-                            <span class="table_badge">T2</span>
-                            <span class="table_dot available"></span>
-                        </div>
- 
-                        <div class="table_card_top">
-                            <svg viewBox="0 0 90 60" class="table_card_svg">
-                            <use href="#pool-table-svg"></use>
-                            </svg>
-                            <div class="table_availability available">Available</div>
-                        </div>
- 
-                        <div class="table_card_bottom">
-                            <div class="table_title">Table 2</div>
-                            <div class="table_rate">Bookings: <span class="table_rate_value">3 reserved</span></div>
-                            <button class="table_book_btn" type="button">Book Now</button>
-                        </div>
-                    </div>
-                    <div class="table_card occupied">
-                        <div class="table_card_head">
-                            <span class="table_badge">T3</span>
-                            <span class="table_dot occupied"></span>
-                        </div>
- 
-                        <div class="table_card_top">
-                            <svg viewBox="0 0 90 60" class="table_card_svg">
-                            <use href="#pool-table-svg"></use>
-                            </svg>
-                            <div class="table_availability occupied">Reserved</div>
-                        </div>
- 
-                        <div class="table_card_bottom">
-                            <div class="table_title">Table 3</div>
-                            <div class="table_rate">Bookings: <span class="table_rate_value">3 reserved</span></div>
-                            <button class="table_book_btn" type="button" disabled>Reserved</button>
-                        </div>
-                    </div>
-                    <div class="table_card">
-                        <div class="table_card_head">
-                            <span class="table_badge">T4</span>
-                            <span class="table_dot available"></span>
-                        </div>
- 
-                        <div class="table_card_top">
-                            <svg viewBox="0 0 90 60" class="table_card_svg">
-                            <use href="#pool-table-svg"></use>
-                            </svg>
-                            <div class="table_availability available">Available</div>
-                        </div>
- 
-                        <div class="table_card_bottom">
-                            <div class="table_title">Table 4</div>
-                            <div class="table_rate">Bookings: <span class="table_rate_value">3 reserved</span></div>
-                            <button class="table_book_btn" type="button">Book Now</button>
-                        </div>
-                    </div>
-                    <div class="table_card">
-                        <div class="table_card_head">
-                            <span class="table_badge">T5</span>
-                            <span class="table_dot available"></span>
-                        </div>
- 
-                        <div class="table_card_top">
-                            <svg viewBox="0 0 90 60" class="table_card_svg">
-                            <use href="#pool-table-svg"></use>
-                            </svg>
-                            <div class="table_availability available">Available</div>
-                        </div>
- 
-                        <div class="table_card_bottom">
-                            <div class="table_title">Table 5</div>
-                            <div class="table_rate">Bookings: <span class="table_rate_value">3 reserved</span></div>
-                            <button class="table_book_btn" type="button">Book Now</button>
-                        </div>
-                    </div>
+                <div class="cat_grid" id="tablesGrid">
+                    <div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">Loading tables…</div>
                 </div>
             </div>
  
@@ -306,7 +476,22 @@
                         <span class="booking_total_label">Total</span>
                         <div class="booking_total_value">₱<span id="total_price">150</span><span>/ est.</span></div>
                     </div>
-                    
+
+                    <div class="form_group">
+                        <label for="booking_payment">Payment Method</label>
+                        <select id="booking_payment" required>
+                            <option value="">Select payment method</option>
+                            <option value="GCash">GCash</option>
+                            <option value="Maya">Maya</option>
+                            <option value="Cash on Site">Cash on Site</option>
+                        </select>
+                    </div>
+
+                    <div class="form_group" id="booking_phone_group" style="display:none;">
+                        <label for="booking_phone">Phone Number</label>
+                        <input type="tel" id="booking_phone" placeholder="09XXXXXXXXX" maxlength="11" inputmode="numeric">
+                    </div>
+
                     <button class="confirm_booking_btn" type="button">Confirm Booking</button>
                 </div>
             </div>
@@ -360,6 +545,26 @@
             </div>
         </footer>
  
+        <!-- Booking Result Modal -->
+        <div class="booking-result-overlay" id="bookingResultOverlay">
+            <div class="booking-result-modal">
+                <div id="bookingResultIcon" class="booking-result-icon"></div>
+                <div id="bookingResultTitle" class="booking-result-title"></div>
+                <div id="bookingResultBody" class="booking-result-body"></div>
+                <button class="booking-result-ok" id="bookingResultOK">OK</button>
+            </div>
+        </div>
+
+        <!-- Table Schedule Modal -->
+        <div class="schedule-overlay" id="scheduleOverlay">
+            <div class="schedule-modal">
+                <button class="schedule-modal-close" id="scheduleModalClose">✕</button>
+                <div class="schedule-modal-title" id="scheduleModalTitle">Booked Times</div>
+                <div class="schedule-modal-sub" id="scheduleModalSub"></div>
+                <div id="scheduleModalBody"></div>
+            </div>
+        </div>
+
         <svg style="display:none">
             <symbol id="pool-table-svg" viewBox="0 0 90 60">
                 <rect x="2" y="4" width="86" height="52" rx="8" fill="#1a5c2a" stroke="#0f3318" stroke-width="2"/>
@@ -387,19 +592,41 @@
             
             
             const API_BASE = 'http://localhost:5001';
-            const RATE = 150; 
+            let   RATE = 150;
+
+            // Prevent booking past dates / times
+            const _bookingDateInput = document.getElementById('booking_date');
+            const _bookingTimeInput = document.getElementById('booking_time');
+
+            function _todayStr() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            }
+            function _nowTimeStr() {
+                const d = new Date();
+                return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+            }
+
+            _bookingDateInput.min = _todayStr();
+
+            function _syncTimeMin() {
+                if (_bookingDateInput.value === _todayStr()) {
+                    _bookingTimeInput.min = _nowTimeStr();
+                    if (_bookingTimeInput.value && _bookingTimeInput.value < _nowTimeStr()) {
+                        _bookingTimeInput.value = '';
+                    }
+                } else {
+                    _bookingTimeInput.min = '';
+                }
+            }
+
+            _bookingDateInput.addEventListener('change', _syncTimeMin);
             const MIN = 1;
             const MAX = 16;
  
             
             
-            const TABLE_ID_MAP = {
-                'T1': 1,
-                'T2': 2,
-                'T3': 3,
-                'T4': 4,
-                'T5': 5,
-            };
+            let TABLE_ID_MAP = {};
  
             
             
@@ -410,44 +637,6 @@
             
             
             
-            let currentIndex = 0;
-            let autoPlayTimer;
- 
-            function changeSlide(n) {
-                const imgs = document.querySelectorAll('.cat_header_img');
-                currentIndex = (currentIndex + n + imgs.length) % imgs.length;
-                showSlide(currentIndex);
-                resetAutoPlay();
-            }
- 
-            function currentSlide(n) {
-                currentIndex = n;
-                showSlide(currentIndex);
-                resetAutoPlay();
-            }
- 
-            function showSlide(n) {
-                document.querySelectorAll('.cat_header_img').forEach(img => img.classList.remove('active'));
-                document.querySelectorAll('.dot').forEach(dot => dot.classList.remove('active'));
-                document.querySelectorAll('.cat_header_img')[n].classList.add('active');
-                document.querySelectorAll('.dot')[n].classList.add('active');
-            }
- 
-            function autoPlay() {
-                const imgs = document.querySelectorAll('.cat_header_img');
-                currentIndex = (currentIndex + 1) % imgs.length;
-                showSlide(currentIndex);
-            }
- 
-            function resetAutoPlay() {
-                clearInterval(autoPlayTimer);
-                autoPlayTimer = setInterval(autoPlay, 6500);
-            }
- 
-            window.addEventListener('load', () => {
-                autoPlayTimer = setInterval(autoPlay, 6500);
-            });
- 
             
             
             
@@ -500,49 +689,43 @@
             
             async function loadTableStatuses() {
                 try {
-                    const res  = await fetch(`${API_BASE}/get_bookings`);
+                    const hallId = new URLSearchParams(window.location.search).get('hall_id');
+                    const url    = hallId ? `${API_BASE}/get_bookings?hall_id=${hallId}` : `${API_BASE}/get_bookings`;
+                    const res    = await fetch(url);
                     const data = await res.json();
  
                     
                     const countMap = {}; 
                     data.forEach(booking => {
-                        const num = booking.table_number;
-                        countMap[num] = (countMap[num] || 0) + 1;
-                    });
- 
-                    
-                    const now = new Date();
-                    const activeNow = new Set();
-                    data.forEach(booking => {
-                        const start = new Date(booking.start_time);
-                        const end   = new Date(booking.end_time);
-                        if (now >= start && now <= end) {
-                            activeNow.add(booking.table_number);
-                        }
+                        const id = booking.table_id;
+                        countMap[id] = (countMap[id] || 0) + 1;
                     });
  
                     
                     document.querySelectorAll('.table_card').forEach(card => {
                         const badge      = card.querySelector('.table_badge').textContent.trim(); 
-                        const tableNum   = parseInt(badge.replace('T', ''));                      
+                        const tableId    = parseInt(badge.replace('T', ''));                      
                         const dot        = card.querySelector('.table_dot');
                         const avail      = card.querySelector('.table_availability');
                         const btn        = card.querySelector('.table_book_btn');
                         const countLabel = card.querySelector('.table_rate_value');
-                        const count      = countMap[tableNum] || 0;
+                        const count      = countMap[tableId] || 0;
  
                         countLabel.textContent = count + (count === 1 ? ' reserved' : ' reserved');
  
-                        if (activeNow.has(tableNum)) {
-                            
+                        // A card marked 'closed' by the owner keeps a data-attribute so
+                        // this polling loop never restores it to "Available".
+                        const isOwnerClosed = card.dataset.ownerClosed === 'true';
+
+                        if (isOwnerClosed) {
+                            // Always show Unavailable regardless of booking activity
                             card.classList.add('occupied');
                             dot.className   = 'table_dot occupied';
                             avail.className = 'table_availability occupied';
-                            avail.textContent = 'Reserved';
-                            btn.textContent = 'Reserved';
+                            avail.textContent = 'Unavailable';
+                            btn.textContent = 'Unavailable';
                             btn.disabled    = true;
                         } else {
-                            
                             card.classList.remove('occupied');
                             dot.className   = 'table_dot available';
                             avail.className = 'table_availability available';
@@ -572,7 +755,13 @@
                         const badge       = card.querySelector('.table_badge').textContent.trim();
                         selectedTableId   = TABLE_ID_MAP[badge];
                         selectedTableName = card.querySelector('.table_title').textContent;
- 
+
+                        const tableRate = parseFloat(card.dataset.rate);
+                        if (!isNaN(tableRate) && tableRate > 0) {
+                            RATE = tableRate;
+                            setSlider(currentValue, false);
+                        }
+
                         const el = document.getElementById('selected_table');
                         el.textContent = selectedTableName;
                         el.classList.add('selected');
@@ -583,83 +772,209 @@
             
             
             
+            async function loadHallTables() {
+                const hallId  = new URLSearchParams(window.location.search).get('hall_id');
+                const grid    = document.getElementById('tablesGrid');
+                const isPreview = new URLSearchParams(window.location.search).get('mode') === 'preview';
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">Loading tables…</div>';
+
+                try {
+                    if (!hallId) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">No hall selected.</div>';
+                        return;
+                    }
+                    const res  = await fetch(`${API_BASE}/tables?hall_id=${hallId}`);
+                    const data = await res.json();
+
+                    if (!data.success || !data.tables.length) {
+                        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#8a94a6">No tables found for this hall.</div>';
+                        return;
+                    }
+
+                    TABLE_ID_MAP = {};
+                    RATE = data.tables[0].hourly_rate || 150;
+                    data.tables.forEach(t => {
+                        TABLE_ID_MAP[`T${t.table_id}`] = t.table_id;
+                    });
+
+                    grid.innerHTML = data.tables.map(t => {
+                        const isOccupied = t.table_status === 'closed' || t.table_status === 'occupied';
+                        const ownerClosedAttr = isOccupied ? ' data-owner-closed="true"' : '';
+                        const badge = `T${t.table_id}`;
+                        const bookBtn = isPreview
+                            ? `<button class="table_book_btn" type="button" disabled>${isOccupied ? 'Unavailable' : 'Book Now'}</button>`
+                            : `<button class="table_book_btn" type="button"${isOccupied ? ' disabled' : ''}>${isOccupied ? 'Unavailable' : 'Book Now'}</button>`;
+                        const detailsBtn = `<button class="table_details_btn" data-table-id="${t.table_id}" data-table-name="${t.table_number}">📅 Details</button>`;
+                        return `
+                            <div class="table_card${isOccupied ? ' occupied' : ''}" data-rate="${t.hourly_rate}" ${ownerClosedAttr}>
+                                <div class="table_card_head">
+                                    <span class="table_badge">${badge}</span>
+                                    <span class="table_dot ${isOccupied ? 'occupied' : 'available'}"></span>
+                                </div>
+                                <div class="table_card_top">
+                                    <svg viewBox="0 0 90 60" class="table_card_svg"><use href="#pool-table-svg"></use></svg>
+                                    <div class="table_availability ${isOccupied ? 'occupied' : 'available'}">${isOccupied ? 'Unavailable' : 'Available'}</div>
+                                </div>
+                                <div class="table_card_bottom">
+                                    <div class="table_title">${t.table_number}</div>
+                                    <div class="table_rate">&#x20B1;${t.hourly_rate}/hr &mdash; <span class="table_rate_value">0 reserved</span></div>
+                                    ${detailsBtn}
+                                    ${bookBtn}
+                                </div>
+                            </div>`;
+                    }).join('');
+
+                    attachCardListeners();
+                    await loadTableStatuses();
+                } catch (err) {
+                    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#e55">Could not load tables — is tables.py running on port 5001?</div>';
+                    console.error(err);
+                }
+            }
+
+            // ── Booking result modal ─────────────────────────────────
+            const bookingResultOverlay = document.getElementById('bookingResultOverlay');
+            let _pendingScheduleId   = null;
+            let _pendingScheduleName = null;
+
+            document.getElementById('bookingResultOK').addEventListener('click', () => {
+                bookingResultOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+                if (_pendingScheduleId) {
+                    openScheduleModal(_pendingScheduleId, _pendingScheduleName);
+                    _pendingScheduleId   = null;
+                    _pendingScheduleName = null;
+                }
+            });
+
+            function showBookingResult(icon, title, bodyHTML) {
+                document.getElementById('bookingResultIcon').textContent  = icon;
+                document.getElementById('bookingResultTitle').textContent = title;
+                document.getElementById('bookingResultBody').innerHTML    = bodyHTML;
+                bookingResultOverlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            // show phone field for GCash / Maya
+            document.getElementById('booking_payment').addEventListener('change', function () {
+                const phoneGroup = document.getElementById('booking_phone_group');
+                const show = this.value === 'GCash' || this.value === 'Maya';
+                phoneGroup.style.display = show ? '' : 'none';
+                if (!show) document.getElementById('booking_phone').value = '';
+            });
+
+            // strip non-digits and enforce 11-char max live
+            document.getElementById('booking_phone').addEventListener('input', function () {
+                const pos = this.selectionStart;
+                const cleaned = this.value.replace(/\D/g, '').slice(0, 11);
+                this.value = cleaned;
+                this.setSelectionRange(pos, pos);
+            });
+
             document.querySelector('.confirm_booking_btn').addEventListener('click', async function () {
-                
+                if (new URLSearchParams(window.location.search).get('mode') === 'preview') return;
+
                 if (!selectedTableId) {
-                    alert('Please select a table first.');
+                    showBookingResult('⚠️', 'No Table Selected', 'Please select a table before confirming your booking.');
                     return;
                 }
- 
-                const dateVal = document.getElementById('booking_date').value;
-                const timeVal = document.getElementById('booking_time').value;
- 
-                if (!dateVal) { alert('Please pick a date.'); return; }
-                if (!timeVal) { alert('Please pick a time.'); return; }
- 
-                
+
+                const dateVal    = document.getElementById('booking_date').value;
+                const timeVal    = document.getElementById('booking_time').value;
+                const paymentVal = document.getElementById('booking_payment').value;
+
+                if (!dateVal)    { showBookingResult('📅', 'Missing Date', 'Please pick a date for your booking.'); return; }
+                if (!timeVal)    { showBookingResult('🕐', 'Missing Time', 'Please pick a time for your booking.'); return; }
+                if (new Date(`${dateVal}T${timeVal}:00`) < new Date()) {
+                    showBookingResult('⏰', 'Invalid Time', 'The selected date and time is in the past. Please choose a future time slot.');
+                    return;
+                }
+                if (!paymentVal) { showBookingResult('💳', 'No Payment Method', 'Please select a payment method to continue.'); return; }
+
+                const phoneVal = document.getElementById('booking_phone').value.trim();
+                if (paymentVal === 'GCash' || paymentVal === 'Maya') {
+                    if (!phoneVal) {
+                        showBookingResult('📱', 'Phone Number Required', `Please enter your phone number for ${paymentVal} payment.`);
+                        return;
+                    }
+                    if (phoneVal.length !== 11 || !phoneVal.startsWith('09')) {
+                        showBookingResult('📱', 'Invalid Phone Number', 'Phone number must be 11 digits and start with 09 (e.g. 09XXXXXXXXX).');
+                        return;
+                    }
+                }
+
                 const startDT = new Date(`${dateVal}T${timeVal}:00`);
                 const endDT   = new Date(startDT.getTime() + currentValue * 60 * 60 * 1000);
- 
+
                 function toMySQLDatetime(dt) {
-                    return dt.toISOString().replace('T', ' ').substring(0, 19);
+                    const p = n => String(n).padStart(2, '0');
+                    return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())} ${p(dt.getHours())}:${p(dt.getMinutes())}:${p(dt.getSeconds())}`;
                 }
- 
-                
+
                 const customerId = localStorage.getItem('user_id');
                 if (!customerId) {
                     sessionStorage.setItem('login_redirect', 'hall-booking.html');
-                    alert('You must be logged in to book a table.');
                     window.location.href = 'login.html';
                     return;
                 }
- 
+
                 const payload = {
-                    customer_id : parseInt(customerId),
-                    table_id    : selectedTableId,
-                    start_time  : toMySQLDatetime(startDT),
-                    end_time    : toMySQLDatetime(endDT),
-                    hours       : currentValue,
-                    total       : currentValue * RATE,
+                    customer_id    : parseInt(customerId),
+                    table_id       : selectedTableId,
+                    start_time     : toMySQLDatetime(startDT),
+                    end_time       : toMySQLDatetime(endDT),
+                    hours          : currentValue,
+                    total          : currentValue * RATE,
+                    payment_method : paymentVal,
+                    phone_number   : phoneVal || null,
                 };
- 
-                
+
                 this.textContent = 'Booking…';
                 this.disabled    = true;
- 
+
                 try {
-                    const res  = await fetch(`${API_BASE}/add_booking`, {
+                    const res    = await fetch(`${API_BASE}/add_booking`, {
                         method : 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body   : JSON.stringify(payload),
                     });
- 
                     const result = await res.json();
- 
+
                     if (res.ok) {
-                        alert(`${result.message}\n\nTable: ${selectedTableName}\nDate: ${dateVal}\nTime: ${timeVal}\nDuration: ${currentValue} hr(s)\nTotal: ₱${currentValue * RATE}`);
- 
-                        
+                        const fmtDate  = startDT.toLocaleString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
+                        const fmtStart = startDT.toLocaleString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true });
+                        const fmtEnd   = endDT.toLocaleString('en-PH',   { hour: 'numeric', minute: '2-digit', hour12: true });
+                        _pendingScheduleId   = selectedTableId;
+                        _pendingScheduleName = selectedTableName;
+                        showBookingResult('✅', 'Booking Confirmed!', `
+                            <strong>${selectedTableName}</strong><br>
+                            ${fmtDate}<br>
+                            ${fmtStart} – ${fmtEnd}<br>
+                            Duration: ${currentValue} hr${currentValue !== 1 ? 's' : ''}<br>
+                            Total: ₱${currentValue * RATE}<br>
+                            Payment: ${paymentVal}
+                        `);
+
                         selectedTableId   = null;
                         selectedTableName = null;
                         document.querySelectorAll('.table_card').forEach(c => c.classList.remove('selected'));
                         document.getElementById('selected_table').textContent = '— Select a table';
                         document.getElementById('selected_table').classList.remove('selected');
-                        document.getElementById('booking_date').value = '';
-                        document.getElementById('booking_time').value = '';
+                        document.getElementById('booking_date').value    = '';
+                        document.getElementById('booking_time').value    = '';
+                        document.getElementById('booking_payment').value = '';
+                        document.getElementById('booking_phone_group').style.display = 'none';
+                        document.getElementById('booking_phone').value   = '';
                         setSlider(MIN, true);
- 
-                        
                         loadTableStatuses();
                     } else if (res.status === 409) {
-                        alert(`⛔ Booking Conflict!\n\n${result.error}`);
-                    } else if (res.status === 409) {
-                        alert(`⛔ Booking Conflict!\n\n${result.error}`);
+                        showBookingResult('⛔', 'Booking Conflict', result.error);
                     } else {
-                        alert(`Booking failed: ${result.error}`);
+                        showBookingResult('❌', 'Booking Failed', result.error || 'An unexpected error occurred.');
                     }
- 
+
                 } catch (err) {
-                    alert('Could not reach the server. Make sure run_all.py is running.');
+                    showBookingResult('🔌', 'Server Unreachable', 'Could not reach the server. Make sure run_all.py is running.');
                     console.error(err);
                 } finally {
                     this.textContent = 'Confirm Booking';
@@ -670,11 +985,92 @@
             
             
             
-            attachCardListeners();
-            loadTableStatuses();
- 
-            
+            // ── Schedule modal ────────────────────────────────────────
+            const scheduleOverlay = document.getElementById('scheduleOverlay');
+            const scheduleClose   = document.getElementById('scheduleModalClose');
+            const scheduleTitle   = document.getElementById('scheduleModalTitle');
+            const scheduleSub     = document.getElementById('scheduleModalSub');
+            const scheduleBody    = document.getElementById('scheduleModalBody');
+
+            function fmtDate(dtStr) {
+                return new Date(dtStr).toLocaleString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+            function fmtTime(dtStr) {
+                return new Date(dtStr).toLocaleString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true });
+            }
+
+            async function openScheduleModal(tableId, tableName) {
+                scheduleTitle.textContent = `📅 ${tableName} — Booked Times`;
+                scheduleSub.textContent   = 'Upcoming reservations for this table';
+                scheduleBody.innerHTML    = '<div class="schedule-empty">Loading…</div>';
+                scheduleOverlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+                try {
+                    const res  = await fetch(`${API_BASE}/tables/${tableId}/bookings`);
+                    const data = await res.json();
+                    const list = data.bookings || [];
+                    if (!list.length) {
+                        scheduleBody.innerHTML = '<div class="schedule-empty">No upcoming bookings — this table is free!</div>';
+                        return;
+                    }
+                    scheduleBody.innerHTML = list.map(b => `
+                        <div class="schedule-slot">
+                            <div class="schedule-slot-time">
+                                <div class="schedule-slot-time-main">${b.player_name}</div>
+                                <div class="schedule-slot-time-sub">${fmtDate(b.start_time)}</div>
+                            </div>
+                            <div class="schedule-slot-player">${fmtTime(b.start_time)} – ${fmtTime(b.end_time)}</div>
+                        </div>`).join('');
+                } catch (_) {
+                    scheduleBody.innerHTML = '<div class="schedule-empty" style="color:#e55">Could not load schedule.</div>';
+                }
+            }
+
+            scheduleClose.addEventListener('click', () => {
+                scheduleOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+            });
+            scheduleOverlay.addEventListener('click', e => {
+                if (e.target === scheduleOverlay) { scheduleOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { scheduleOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+            });
+
+            // Delegate Details button clicks (works for dynamically rendered cards)
+            document.getElementById('tablesGrid').addEventListener('click', e => {
+                const btn = e.target.closest('.table_details_btn');
+                if (btn) openScheduleModal(btn.dataset.tableId, btn.dataset.tableName);
+            });
+
+            loadHallTables();
             setInterval(loadTableStatuses, 60_000);
+
+            // ── Apply saved header color & description for all visitors (from DB) ──
+            (function () {
+                const hallId = new URLSearchParams(window.location.search).get('hall_id');
+                if (!hallId) return;
+                fetch(`http://localhost:5001/halls/${hallId}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.success) return;
+                        const h = data.hall;
+                        if (h.header_color) {
+                            try {
+                                const color = JSON.parse(h.header_color);
+                                if (color.from && color.to) {
+                                    document.querySelector('.cat_header').style.background =
+                                        `linear-gradient(135deg, ${color.from} 0%, ${color.to} 100%)`;
+                                }
+                            } catch (_) {}
+                        }
+                        if (h.description) {
+                            const descEl = document.getElementById('hallDescription');
+                            if (descEl) descEl.textContent = h.description;
+                        }
+                    })
+                    .catch(() => {});
+            })();
         </script>
     <script>
         // ── Owner mode (preview / edit) ───────────────────────────────
@@ -690,19 +1086,282 @@
 
                 if (mode === 'preview') {
                     bannerTx.textContent = '👁  Preview Mode — This is how players see your hall. Booking is disabled.';
-                    // Hide all Book Now buttons and the Confirm Booking button
+                    // Disable buttons but keep them visible
+                    document.querySelectorAll('.table_book_btn').forEach(el => { el.disabled = true; });
+                    document.querySelectorAll('.confirm_booking_btn').forEach(el => { el.disabled = true; });
+                    // Also observe DOM changes so dynamically-rendered buttons are caught
+                    new MutationObserver(() => {
+                        document.querySelectorAll('.table_book_btn').forEach(el => { el.disabled = true; });
+                        document.querySelectorAll('.confirm_booking_btn').forEach(el => { el.disabled = true; });
+                    }).observe(document.body, { childList: true, subtree: true });
+                } else {
+                    bannerTx.textContent = '✏️  Edit Mode — Update your hall details below, then save.';
                     document.querySelectorAll('.table_book_btn, .confirm_booking_btn').forEach(el => {
                         el.style.display = 'none';
                     });
-                    // Also observe DOM changes so dynamically-rendered buttons are caught
                     new MutationObserver(() => {
                         document.querySelectorAll('.table_book_btn, .confirm_booking_btn').forEach(el => {
                             el.style.display = 'none';
                         });
                     }).observe(document.body, { childList: true, subtree: true });
-                } else {
-                    bannerTx.textContent = '✏️  Edit Mode — You are editing this hall\'s booking page.';
                 }
+            }
+        })();
+    </script>
+    <script>
+        // ── Load hall data from URL params & power the inline header edit form ──
+        (function () {
+            function buildTimeOptions() {
+                const opts = ['<option value="">—</option>'];
+                for (let h = 0; h < 24; h++) {
+                    const period = h < 12 ? 'AM' : 'PM';
+                    const hour   = h === 0 ? 12 : h > 12 ? h - 12 : h;
+                    const label  = `${hour}:00 ${period}`;
+                    opts.push(`<option value="${label}">${label}</option>`);
+                }
+                return opts.join('');
+            }
+            const timeHtml = buildTimeOptions();
+            const oi = document.getElementById('edit-hall-open');
+            const ci = document.getElementById('edit-hall-close');
+            if (oi) oi.innerHTML = timeHtml;
+            if (ci) ci.innerHTML = timeHtml;
+
+            const params    = new URLSearchParams(window.location.search);
+            const mode      = params.get('mode');
+            const hallId    = params.get('hall_id');
+            const hallParam = params.get('hall');
+            const API       = 'http://localhost:5001';
+
+            // Immediately apply the hall name from the URL param (no API wait)
+            if (hallParam) {
+                const decoded  = decodeURIComponent(hallParam);
+                const htext    = document.querySelector('.cat_header_htext');
+                if (htext) htext.textContent = decoded;
+                const infoHall = document.querySelector('.info_value');
+                if (infoHall) infoHall.textContent = decoded;
+            }
+
+            // Fetch authoritative data and update header fields
+            if (hallId) {
+                fetch(`${API}/halls/${hallId}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.success) return;
+                        const h = data.hall;
+
+                        const htext = document.querySelector('.cat_header_htext');
+                        if (htext) htext.textContent = h.hall_name;
+
+                        const infoHall = document.querySelector('.info_value');
+                        if (infoHall) infoHall.textContent = h.hall_name;
+
+                        const locText = document.querySelector('.cat_header_loc_text_body');
+                        if (locText && h.city) locText.textContent = h.city;
+                        const hoursText = document.querySelector('.cat_header_time_text_body');
+                        if (hoursText && h.province) hoursText.textContent = h.province;
+
+                        if (h.avg_rating) {
+                            const ratingText = document.querySelector('.cat_header_rating_text_body');
+                            if (ratingText) ratingText.textContent = `${h.avg_rating} / 5`;
+                        }
+
+                        // Pre-fill the inline edit form if in edit mode
+                        if (mode === 'edit') {
+                            const ni = document.getElementById('edit-hall-name');
+                            const li = document.getElementById('edit-hall-location');
+                            const oi = document.getElementById('edit-hall-open');
+                            const ci = document.getElementById('edit-hall-close');
+                            const di = document.getElementById('edit-hall-desc');
+                            if (ni) ni.value = h.hall_name || '';
+                            if (li) li.value = h.street_address || h.city || '';
+                            if (oi && ci && h.province) {
+                                const parts = h.province.split(' – ');
+                                if (parts.length === 2) {
+                                    oi.value = parts[0].trim();
+                                    ci.value = parts[1].trim();
+                                }
+                            }
+                            if (di) di.value = h.description || '';
+
+                            // Apply saved header color from DB
+                            if (h.header_color) {
+                                try {
+                                    const savedColor = JSON.parse(h.header_color);
+                                    if (savedColor.from && savedColor.to) {
+                                        activeColor = savedColor;
+                                        applyPreview(savedColor);
+                                        // Highlight matching preset swatch if any
+                                        const swatchEls = swatchesEl.querySelectorAll('.color-swatch');
+                                        COLOR_PRESETS.forEach((preset, i) => {
+                                            if (preset.from === savedColor.from && preset.to === savedColor.to) {
+                                                swatchEls[i].classList.add('active');
+                                            }
+                                        });
+                                    }
+                                } catch (_) {}
+                            }
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            // Show the inline edit form and wire up Save
+            if (mode === 'edit') {
+                const form    = document.getElementById('editHeaderForm');
+                if (form) form.style.display = 'block';
+
+                // ── Color picker setup ────────────────────────────────
+                const COLOR_PRESETS = [
+                    { label: 'Midnight Blue',  from: '#0b0745', to: '#1d3a8a' },
+                    { label: 'Emerald Night',  from: '#064e3b', to: '#065f46' },
+                    { label: 'Crimson Hall',   from: '#7f1d1d', to: '#b91c1c' },
+                    { label: 'Royal Purple',   from: '#4c1d95', to: '#6d28d9' },
+                    { label: 'Slate Noir',     from: '#0f172a', to: '#1e293b' },
+                    { label: 'Copper Gold',    from: '#78350f', to: '#b45309' },
+                    { label: 'Ocean Deep',     from: '#0c4a6e', to: '#0369a1' },
+                    { label: 'Rose Noir',      from: '#881337', to: '#9f1239' },
+                ];
+
+                const swatchesEl   = document.getElementById('colorSwatches');
+                const previewEl    = document.getElementById('colorPreviewBar');
+                const colorSection = document.getElementById('editColorSection');
+                if (colorSection) colorSection.style.display = 'block';
+
+                const STORAGE_KEY = `hall_card_color_${hallId}`;
+                let activeColor = null;
+                // Will be set from DB after hall fetch (see below)
+
+                function applyHeaderBg(colorObj) {
+                    const bg = `linear-gradient(135deg, ${colorObj.from} 0%, ${colorObj.to} 100%)`;
+                    document.querySelector('.cat_header').style.background = bg;
+                }
+
+                function applyPreview(colorObj) {
+                    const bg = `linear-gradient(135deg, ${colorObj.from} 0%, ${colorObj.to} 100%)`;
+                    previewEl.style.background = bg;
+                    previewEl.textContent = colorObj.label || 'Custom Color';
+                    applyHeaderBg(colorObj);
+                }
+
+                function setActive(colorObj, swatchEl) {
+                    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+                    if (swatchEl) swatchEl.classList.add('active');
+                    activeColor = colorObj;
+                    applyPreview(colorObj);
+                }
+
+                // Build preset swatches
+                COLOR_PRESETS.forEach(preset => {
+                    const sw = document.createElement('div');
+                    sw.className = 'color-swatch';
+                    sw.style.background = `linear-gradient(135deg, ${preset.from}, ${preset.to})`;
+                    sw.title = preset.label;
+                    sw.addEventListener('click', () => setActive(preset, sw));
+                    swatchesEl.appendChild(sw);
+                });
+
+                // Custom color picker swatch
+                const customSwatch = document.createElement('div');
+                customSwatch.className = 'color-swatch-custom';
+                customSwatch.title = 'Custom color';
+                customSwatch.innerHTML = `🎨<input type="color" id="customColorPicker" value="#1a3a6e">`;
+                swatchesEl.appendChild(customSwatch);
+
+                document.getElementById('customColorPicker').addEventListener('input', function () {
+                    const hex = this.value;
+                    // Darken slightly for the gradient start
+                    const darken = (h) => {
+                        const n = parseInt(h.slice(1), 16);
+                        const r = Math.max(0, (n >> 16) - 30);
+                        const g = Math.max(0, ((n >> 8) & 0xff) - 30);
+                        const b = Math.max(0, (n & 0xff) - 30);
+                        return '#' + [r,g,b].map(x => x.toString(16).padStart(2,'0')).join('');
+                    };
+                    const colorObj = { label: 'Custom', from: darken(hex), to: hex };
+                    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+                    activeColor = colorObj;
+                    applyPreview(colorObj);
+                });
+
+                // Pre-select saved color on load — value comes from DB via the hall fetch above
+                // We read it from h.header_color after the fetch resolves; for now default to first preset
+                applyPreview(COLOR_PRESETS[0]);
+                // ── End color picker ──────────────────────────────────
+
+                const saveBtn = document.getElementById('editHallSave');
+                const msg     = document.getElementById('editHallMsg');
+
+                saveBtn.addEventListener('click', async function () {
+                    const newName  = document.getElementById('edit-hall-name').value.trim();
+                    const newCity  = document.getElementById('edit-hall-location').value.trim();
+                    const openVal  = document.getElementById('edit-hall-open').value;
+                    const closeVal = document.getElementById('edit-hall-close').value;
+                    const newProv  = (openVal && closeVal) ? `${openVal} – ${closeVal}` : '';
+                    const newDesc  = (document.getElementById('edit-hall-desc').value || '').trim();
+
+                    if (!newName) {
+                        msg.textContent = 'Hall name cannot be empty.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+                    if (!openVal || !closeVal) {
+                        msg.textContent = 'Please select both opening and closing times.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+                    if (!hallId) {
+                        msg.textContent = 'No hall ID in URL — cannot save.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+
+                    saveBtn.textContent = 'Saving…';
+                    saveBtn.disabled    = true;
+                    msg.textContent     = '';
+
+                    try {
+                        const payload = { hall_name: newName, city: newCity, street_address: newCity };
+                        if (newProv)  payload.province     = newProv;
+                        if (newDesc)  payload.description  = newDesc;
+                        if (activeColor) payload.header_color = JSON.stringify(activeColor);
+
+                        const res    = await fetch(`${API}/halls/${hallId}`, {
+                            method:  'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body:    JSON.stringify(payload)
+                        });
+                        const result = await res.json();
+                        if (result.success) {
+                            const htext = document.querySelector('.cat_header_htext');
+                            if (htext) htext.textContent = newName;
+                            const infoHall = document.querySelector('.info_value');
+                            if (infoHall) infoHall.textContent = newName;
+                            const locText = document.querySelector('.cat_header_loc_text_body');
+                            if (locText && newCity) locText.textContent = newCity;
+                            const hoursText = document.querySelector('.cat_header_time_text_body');
+                            if (hoursText && newProv) hoursText.textContent = newProv;
+
+                            // Update description live
+                            if (newDesc) {
+                                const descEl = document.getElementById('hallDescription');
+                                if (descEl) descEl.textContent = newDesc;
+                            }
+
+                            msg.textContent = '✓ Changes saved!';
+                            msg.className   = 'edit-header-msg ok';
+                        } else {
+                            msg.textContent = 'Failed: ' + (result.message || 'Unknown error');
+                            msg.className   = 'edit-header-msg error';
+                        }
+                    } catch (_) {
+                        msg.textContent = 'Could not reach the server. Is tables.py running?';
+                        msg.className   = 'edit-header-msg error';
+                    } finally {
+                        saveBtn.textContent = 'Save Changes';
+                        saveBtn.disabled    = false;
+                    }
+                });
             }
         })();
     </script>
