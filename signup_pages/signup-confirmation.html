@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>BreakRoom - Sign Up</title>
+        <link rel="stylesheet" href="../styles.css" />
+        <link rel="icon" type="image/png" href="../index_assets/breakroomicon.png">
+        <style>
+            .policy-modal-overlay {
+              display: none; position: fixed; inset: 0;
+              background: rgba(0,0,0,0.6); z-index: 9999;
+              justify-content: center; align-items: center;
+            }
+            .policy-modal-overlay.active { display: flex; }
+            .policy-modal-box {
+              background: #fff; border-radius: 12px; padding: 40px;
+              max-width: 600px; width: 90%; max-height: 80vh;
+              overflow-y: auto; position: relative;
+            }
+            .policy-modal-close {
+              position: absolute; top: 16px; right: 16px;
+              background: none; border: none; font-size: 1.3rem;
+              cursor: pointer; color: #333;
+            }
+            #policy-modal-content h2 { color: #1f2a44; margin-bottom: 16px; }
+            #policy-modal-content p, #policy-modal-content li { font-size: 0.95rem; line-height: 1.7; color: #444; }
+            #policy-modal-content ul { padding-left: 20px; margin-bottom: 12px; }
+
+            .confirm-card {
+                background: #f8f9fc;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 8px 20px;
+                margin: 20px 0 8px;
+            }
+            .confirm-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 12px 0;
+                border-bottom: 1px solid #e9ecef;
+                gap: 16px;
+            }
+            .confirm-row:last-child { border-bottom: none; }
+            .confirm-label {
+                font-size: 0.8rem;
+                color: #718096;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                white-space: nowrap;
+            }
+            .confirm-value {
+                font-size: 0.95rem;
+                color: #1f2a44;
+                font-weight: 600;
+                text-align: right;
+                word-break: break-all;
+            }
+            .confirm-value.muted {
+                color: #a0aec0;
+                letter-spacing: 3px;
+                font-size: 1.1rem;
+            }
+            .btn-row {
+                display: flex;
+                gap: 12px;
+                margin-top: 16px;
+            }
+            .auth-back-btn {
+                flex: 1;
+                padding: 14px;
+                border: 2px solid #243358;
+                background: transparent;
+                color: #243358;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: background 0.2s;
+                letter-spacing: 0.5px;
+            }
+            .auth-back-btn:hover { background: rgba(36,51,88,0.06); }
+            #confirm-btn { flex: 2; margin-top: 0; }
+        </style>
+    </head>
+    <body>
+        <a href="../index.html" class="back-to-home">← Back to Home</a>
+
+        <div class="auth-container">
+            <div class="auth-image-side">
+                <img src="../logsign_assets/signup_img.jpg" alt="Billiards Table" class="auth-image">
+                <div class="auth-image-overlay"></div>
+            </div>
+
+            <div class="auth-form-side">
+                <div class="auth-content">
+                    <div class="auth-header">
+                        <h1>Confirm Your Info</h1>
+                        <p>Review your details before creating your account</p>
+                    </div>
+
+                    <div class="step-indicator">
+                        <div class="step active">
+                            <div class="step-circle">1</div>
+                        </div>
+                        <div class="step-line active"></div>
+                        <div class="step active">
+                            <div class="step-circle">2</div>
+                        </div>
+                        <div class="step-line active"></div>
+                        <div class="step active current">
+                            <div class="step-circle">3</div>
+                        </div>
+                    </div>
+
+                    <div class="confirm-card">
+                        <div class="confirm-row">
+                            <span class="confirm-label">Full Name</span>
+                            <span class="confirm-value" id="confirm-name">—</span>
+                        </div>
+                        <div class="confirm-row">
+                            <span class="confirm-label">Email</span>
+                            <span class="confirm-value" id="confirm-email">—</span>
+                        </div>
+                        <div class="confirm-row">
+                            <span class="confirm-label">Date of Birth</span>
+                            <span class="confirm-value" id="confirm-dob">—</span>
+                        </div>
+                        <div class="confirm-row">
+                            <span class="confirm-label">Password</span>
+                            <span class="confirm-value muted" id="confirm-password">••••••••</span>
+                        </div>
+                        <!-- Player only -->
+                        <div class="confirm-row" id="row-class" style="display:none">
+                            <span class="confirm-label">Billiard Class</span>
+                            <span class="confirm-value" id="confirm-class">—</span>
+                        </div>
+                        <!-- Owner only -->
+                        <div class="confirm-row" id="row-hall" style="display:none">
+                            <span class="confirm-label">Hall Name</span>
+                            <span class="confirm-value" id="confirm-hall">—</span>
+                        </div>
+                        <div class="confirm-row" id="row-location" style="display:none">
+                            <span class="confirm-label">Location</span>
+                            <span class="confirm-value" id="confirm-location">—</span>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="auth-back-btn" id="back-btn">← Back</button>
+                        <button class="auth-button" id="confirm-btn">Confirm & Finish →</button>
+                    </div>
+
+                    <div class="auth-divider">
+                        <span>Already have an account?</span>
+                    </div>
+                    <a href="../login.html" class="auth-signin-link">LOG IN</a>
+
+                    <p class="auth-footer">
+                        By creating an account, you agree to our <a href="#" onclick="openModal('tos')">Terms of Service</a> and <a href="#" onclick="openModal('privacy')">Privacy Policy</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
+            <div class="policy-modal-box" onclick="event.stopPropagation()">
+                <button class="policy-modal-close" onclick="closeModal()">✕</button>
+                <div id="policy-modal-content"></div>
+            </div>
+        </div>
+
+        <script>
+            const policies = {
+                tos: `
+                    <h2>Terms of Service</h2>
+                    <p>Last updated: May 2026</p>
+                    <p>By using BreakRoom, you agree to the following terms:</p>
+                    <ul>
+                        <li>You must be at least 13 years old to use this platform.</li>
+                        <li>You are responsible for maintaining the security of your account.</li>
+                        <li>Bookings are subject to venue availability and cancellation policies.</li>
+                        <li>BreakRoom reserves the right to suspend accounts that violate our guidelines.</li>
+                        <li>All payments are processed securely. Refunds are subject to our refund policy.</li>
+                        <li>We may update these terms at any time. Continued use means you accept the changes.</li>
+                    </ul>
+                    <p>For questions, contact us at redacted102@example.com.</p>
+                `,
+                privacy: `
+                    <h2>Privacy Policy</h2>
+                    <p>Last updated: May 2026</p>
+                    <p>BreakRoom takes your privacy seriously. Here's how we handle your data:</p>
+                    <ul>
+                        <li>We collect your name, email, and booking history to provide our services.</li>
+                        <li>Your data is never sold to third parties.</li>
+                        <li>We use cookies to improve your browsing experience.</li>
+                        <li>You can request deletion of your account and data at any time.</li>
+                        <li>Payment information is processed securely and not stored on our servers.</li>
+                        <li>We may share anonymized data for analytics purposes only.</li>
+                    </ul>
+                    <p>For privacy concerns, contact us at redacted102@example.com.</p>
+                `
+            };
+            function openModal(type) {
+                document.getElementById('policy-modal-content').innerHTML = policies[type];
+                document.getElementById('policy-modal').classList.add('active');
+            }
+            function closeModal() {
+                document.getElementById('policy-modal').classList.remove('active');
+            }
+        </script>
+
+        <script>
+            const data = JSON.parse(localStorage.getItem('tempSignupData'));
+
+            if (!data) {
+                window.location.href = 'signup-choice.html';
+            } else {
+                const classMap = {
+                    A: 'Class A', B: 'Class B', C: 'Class C',
+                    D: 'Class D', E: 'Class E', NULL: 'Unranked'
+                };
+
+                document.getElementById('confirm-name').textContent =
+                    `${data.firstName} ${data.lastName}`;
+                document.getElementById('confirm-email').textContent = data.email;
+                document.getElementById('confirm-dob').textContent =
+                    new Date(data.dob + 'T00:00:00').toLocaleDateString('en-US', {
+                        year: 'numeric', month: 'long', day: 'numeric'
+                    });
+
+                if (data.role === 'Owner') {
+                    document.getElementById('row-hall').style.display     = 'flex';
+                    document.getElementById('row-location').style.display = 'flex';
+                    document.getElementById('confirm-hall').textContent     = data.hallName;
+                    document.getElementById('confirm-location').textContent = data.hallLocation;
+                } else {
+                    document.getElementById('row-class').style.display  = 'flex';
+                    document.getElementById('confirm-class').textContent =
+                        classMap[data.ranking] || data.ranking || 'Unranked';
+                }
+
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    window.location.href =
+                        data.role === 'Owner' ? 'signup-owner.html' : 'signup-player.html';
+                });
+
+                const confirmBtn = document.getElementById('confirm-btn');
+                confirmBtn.addEventListener('click', async () => {
+                    confirmBtn.disabled     = true;
+                    confirmBtn.textContent  = 'Creating account…';
+
+                    try {
+                        const res    = await fetch('http://127.0.0.1:5000/signup', {
+                            method:  'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body:    JSON.stringify(data)
+                        });
+                        const result = await res.json();
+
+                        if (result.success) {
+                            localStorage.removeItem('tempSignupData');
+                            alert('Account Created! ✅');
+                            window.location.href = '../login.html';
+                        } else {
+                            alert('Error: ' + result.message);
+                            confirmBtn.disabled    = false;
+                            confirmBtn.textContent = 'Confirm & Finish →';
+                        }
+                    } catch (err) {
+                        alert('Connection failed. Is login.py running in your terminal?');
+                        confirmBtn.disabled    = false;
+                        confirmBtn.textContent = 'Confirm & Finish →';
+                    }
+                });
+            }
+        </script>
+    </body>
+</html>

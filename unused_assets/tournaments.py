@@ -9,7 +9,7 @@ def get_db():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        port=3307,
+        port=3306,
         password="",
         database="breakroomdb"
     )
