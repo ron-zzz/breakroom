@@ -154,6 +154,204 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .alert-icon { font-size: 1.1rem; flex-shrink: 0; }
 
+/* ── Manage Tables Modal ── */
+.tables-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(15,22,40,0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+}
+.tables-overlay.open { display: flex; }
+.tables-modal {
+  background: #fff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 780px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+  padding: 36px 36px 32px;
+  position: relative;
+  font-family: 'Inter', sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d0e0 transparent;
+}
+.tables-modal::-webkit-scrollbar { width: 6px; }
+.tables-modal::-webkit-scrollbar-track { background: transparent; }
+.tables-modal::-webkit-scrollbar-thumb { background: #c8d0e0; border-radius: 99px; }
+.tables-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.tables-modal-header h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.35rem;
+  color: #1f2a44;
+}
+.tables-modal-sub {
+  font-size: 0.84rem;
+  color: #8a93a8;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+.manage-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.manage-table-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.manage-table-card.available { border-color: rgba(34,197,94,0.4); }
+.manage-table-card.closed    { border-color: rgba(239,68,68,0.4); background: #fff8f8; }
+.manage-table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.status-dot.closed { background: #ef4444; }
+.tables-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24px 0 12px;
+}
+.tables-section-row .settings-section-title { margin: 0; }
+.tables-add-btn {
+  background: #1f2a44;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.tables-add-btn:hover { background: #2d3f68; }
+.manage-table-remove {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  transition: color 0.15s;
+  margin-top: 2px;
+}
+.manage-table-remove:hover { color: #ef4444; }
+.manage-table-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1f2a44;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-family: 'Inter', sans-serif;
+  background: #fff;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+.manage-table-name:focus { border-color: #1f2a44; outline: none; }
+.manage-table-select {
+  font-size: 0.78rem;
+  color: #4a5568;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 6px;
+  font-family: 'Inter', sans-serif;
+  background: #fff;
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.manage-table-select:focus { border-color: #1f2a44; outline: none; }
+.manage-table-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: #8a93a8;
+}
+.manage-table-rate {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 5px 6px;
+  font-size: 0.82rem;
+  font-family: 'Inter', sans-serif;
+  color: #1f2a44;
+  font-weight: 600;
+  background: #fff;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+.manage-table-rate:focus { border-color: #1f2a44; outline: none; }
+.tables-modal-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+/* ── Create Table & Delete Confirm Modals ── */
+.ctable-overlay,
+.deltable-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15,22,40,0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+}
+.ctable-overlay.open,
+.deltable-overlay.open { display: flex; }
+.ctable-modal {
+  background: #fff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 36px 32px;
+  box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+  font-family: 'Inter', sans-serif;
+}
+.ctable-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.ctable-modal-header h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.25rem;
+  color: #1f2a44;
+}
+.ctable-modal-sub {
+  font-size: 0.84rem;
+  color: #8a93a8;
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+
 /* ── Settings Overlay ── */
 .settings-overlay {
   display: none;
@@ -501,12 +699,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 <!-- ═══ PAGE BODY ═══ -->
 <main class="page-body">
 
-  <!-- ALERT -->
-  <div class="alert-strip">
-    <span class="alert-icon">⚠️</span>
-    Table 3 is reserved back-to-back until 9:00 PM tonight — no walk-in slots available for that table.
-  </div>
-
   <!-- QUICK ACTIONS -->
   <div class="section-block">
     <div class="section-head">
@@ -546,52 +738,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </div>
       <a href="tables.html" class="link-action">Manage all →</a>
     </div>
-    <div class="table-overview-grid">
-      <div class="table-tile available">
-        <div class="table-tile-head">
-          <span class="table-badge-num">T1</span>
-          <span class="status-dot available"></span>
-        </div>
-        <div class="table-tile-label">Table 1</div>
-        <div class="table-tile-sub">Available · 9-Ball</div>
-        <div class="table-tile-revenue">₱1,200 today</div>
-      </div>
-      <div class="table-tile available">
-        <div class="table-tile-head">
-          <span class="table-badge-num">T2</span>
-          <span class="status-dot available"></span>
-        </div>
-        <div class="table-tile-label">Table 2</div>
-        <div class="table-tile-sub">Available · 8-Ball</div>
-        <div class="table-tile-revenue">₱900 today</div>
-      </div>
-      <div class="table-tile occupied">
-        <div class="table-tile-head">
-          <span class="table-badge-num">T3</span>
-          <span class="status-dot occupied"></span>
-        </div>
-        <div class="table-tile-label">Table 3</div>
-        <div class="table-tile-sub">Reserved until 9 PM</div>
-        <div class="table-tile-revenue">₱1,500 today</div>
-      </div>
-      <div class="table-tile available">
-        <div class="table-tile-head">
-          <span class="table-badge-num">T4</span>
-          <span class="status-dot available"></span>
-        </div>
-        <div class="table-tile-label">Table 4</div>
-        <div class="table-tile-sub">Available · 9-Ball</div>
-        <div class="table-tile-revenue">₱750 today</div>
-      </div>
-      <div class="table-tile available">
-        <div class="table-tile-head">
-          <span class="table-badge-num">T5</span>
-          <span class="status-dot available"></span>
-        </div>
-        <div class="table-tile-label">Table 5</div>
-        <div class="table-tile-sub">Available · 8-Ball</div>
-        <div class="table-tile-revenue">₱600 today</div>
-      </div>
+    <div class="table-overview-grid" id="tableOverviewGrid">
+      <p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;grid-column:1/-1;">Loading tables…</p>
     </div>
   </div>
 
@@ -904,6 +1052,69 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <p>&copy; 2026 BreakRoom. All rights reserved.</p>
   </div>
 </footer>
+
+<!-- ═══ MANAGE TABLES MODAL ═══ -->
+<div class="tables-overlay" id="tablesOverlay">
+  <div class="tables-modal" role="dialog" aria-modal="true" aria-label="Manage Tables">
+    <div class="tables-modal-header">
+      <h2>🎱 Manage Tables</h2>
+      <button class="settings-close" id="tablesClose" aria-label="Close">✕</button>
+    </div>
+    <p class="tables-modal-sub">Edit each table's name, status, and hourly rate. Changes are saved to your session.</p>
+    <div class="tables-section-row">
+      <span class="settings-section-title" id="tablesCountLabel">Your Tables</span>
+      <button class="tables-add-btn" id="tablesAddBtn">+ Create Table</button>
+    </div>
+    <div class="manage-tables-grid" id="manageTablesGrid"></div>
+    <div class="tables-modal-footer">
+      <button class="settings-btn-cancel" id="tablesModalClose">Close</button>
+      <button class="settings-btn-edit" id="tablesSaveBtn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CREATE TABLE MODAL ═══ -->
+<div class="ctable-overlay" id="createTableOverlay">
+  <div class="ctable-modal" role="dialog" aria-modal="true" aria-label="Create New Table">
+    <div class="ctable-modal-header">
+      <h2>🎱 Create New Table</h2>
+      <button class="settings-close" id="createTableClose" aria-label="Close">✕</button>
+    </div>
+    <p class="ctable-modal-sub">Set the details for your new table. You can edit these anytime from Manage Tables.</p>
+    <div class="settings-field">
+      <label for="ct-name">Table Name</label>
+      <input type="text" id="ct-name" placeholder="e.g. Table 6">
+    </div>
+    <div class="settings-field">
+      <label for="ct-status">Initial Status</label>
+      <select id="ct-status">
+        <option value="available">Available</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+    <div class="settings-field">
+      <label for="ct-rate">Rate per Hour (₱)</label>
+      <input type="number" id="ct-rate" min="0" placeholder="150">
+    </div>
+    <div class="settings-actions">
+      <button class="settings-btn-cancel" id="createTableCancel">Cancel</button>
+      <button class="settings-btn-edit" id="createTableConfirm">Create Table</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DELETE TABLE CONFIRM ═══ -->
+<div class="deltable-overlay" id="delTableOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true" aria-label="Remove Table">
+    <div class="logout-icon">🗑️</div>
+    <h3>Remove Table?</h3>
+    <p id="delTableMsg">Are you sure? This cannot be undone.</p>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="delTableCancel">Cancel</button>
+      <button class="logout-btn-confirm" id="delTableConfirm">Remove</button>
+    </div>
+  </div>
+</div>
 
 <!-- ═══ HALL SETTINGS OVERLAY ═══ -->
 <div class="settings-overlay" id="settingsOverlay">
@@ -1434,8 +1645,255 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeSettings(); closeLogout(); }
+    if (e.key === 'Escape') { closeSettings(); closeLogout(); closeTablesModal(); closeCreateTableModal(); closeDelTableModal(); }
   });
+
+  // ── Manage Tables Modal ───────────────────────────────────
+  const API_TABLES = 'http://127.0.0.1:5001';
+
+  // Maps frontend status ↔ DB enum ('closed' stored as 'occupied' in DB)
+  const toDbStatus   = s => s === 'closed' ? 'occupied' : 'available';
+  const fromDbStatus = s => (s === 'occupied' || s === 'reserved') ? 'closed' : 'available';
+
+  async function loadTablesFromDb() {
+    const userId = localStorage.getItem('user_id');
+    if (!userId) return [];
+    const res  = await fetch(`${API_TABLES}/tables?owner_id=${userId}`);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message);
+    return data.tables.map(t => ({
+      id:     t.table_id,
+      name:   t.table_number,
+      status: fromDbStatus(t.table_status),
+      rate:   t.hourly_rate
+    }));
+  }
+
+  function updateCountLabel(tables) {
+    const el = document.getElementById('tablesCountLabel');
+    if (el) el.textContent = `Your Tables — ${tables.length}`;
+  }
+
+  function renderManageTables(tables) {
+    const grid = document.getElementById('manageTablesGrid');
+    grid.innerHTML = tables.map((t, idx) => `
+      <div class="manage-table-card ${t.status}" data-idx="${idx}">
+        <div class="manage-table-head">
+          <span class="table-badge-num">T${t.id}</span>
+          <span class="status-dot ${t.status}" id="mtdot-${idx}"></span>
+        </div>
+        <input class="manage-table-name" type="text" value="${t.name.replace(/"/g,'&quot;')}"
+               placeholder="Table name" data-field="name" data-idx="${idx}">
+        <select class="manage-table-select" data-field="status" data-idx="${idx}">
+          <option value="available" ${t.status === 'available' ? 'selected' : ''}>Available</option>
+          <option value="closed"    ${t.status === 'closed'    ? 'selected' : ''}>Closed</option>
+        </select>
+        <div class="manage-table-rate-row">
+          <span>₱</span>
+          <input class="manage-table-rate" type="number" min="0" value="${t.rate}"
+                 data-field="rate" data-idx="${idx}">
+          <span>/hr</span>
+        </div>
+        <button class="manage-table-remove" data-remove="${idx}">✕ Remove table</button>
+      </div>
+    `).join('');
+
+    updateCountLabel(tables);
+
+    grid.querySelectorAll('[data-field]').forEach(el => {
+      const applyChange = (e) => {
+        const idx   = parseInt(e.target.dataset.idx);
+        const field = e.target.dataset.field;
+        const val   = field === 'rate' ? (parseFloat(e.target.value) || 0) : e.target.value;
+        tables[idx][field] = val;
+        if (field === 'status') {
+          const card = grid.querySelector(`.manage-table-card[data-idx="${idx}"]`);
+          card.className = `manage-table-card ${val}`;
+          document.getElementById(`mtdot-${idx}`).className = `status-dot ${val}`;
+        }
+      };
+      el.addEventListener('change', applyChange);
+      el.addEventListener('input',  applyChange);
+    });
+
+    grid.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.remove);
+        openDelTableModal(idx, currentTables[idx].name);
+      });
+    });
+  }
+
+  const tablesOverlay    = document.getElementById('tablesOverlay');
+  const tablesClose      = document.getElementById('tablesClose');
+  const tablesModalClose = document.getElementById('tablesModalClose');
+  const tablesSaveBtn    = document.getElementById('tablesSaveBtn');
+  const tablesAddBtn     = document.getElementById('tablesAddBtn');
+  let currentTables      = [];
+
+  async function openTablesModal() {
+    tablesSaveBtn.disabled    = true;
+    tablesSaveBtn.textContent = 'Loading…';
+    tablesOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try {
+      currentTables = await loadTablesFromDb();
+    } catch (_) {
+      currentTables = [];
+    }
+    renderManageTables(currentTables);
+    tablesSaveBtn.disabled    = false;
+    tablesSaveBtn.textContent = 'Save Changes';
+  }
+
+  function closeTablesModal() {
+    tablesOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  tablesAddBtn.addEventListener('click', openCreateTableModal);
+  tablesClose.addEventListener('click', closeTablesModal);
+  tablesModalClose.addEventListener('click', closeTablesModal);
+  tablesOverlay.addEventListener('click', e => { if (e.target === tablesOverlay) closeTablesModal(); });
+
+  tablesSaveBtn.addEventListener('click', async () => {
+    tablesSaveBtn.disabled    = true;
+    tablesSaveBtn.textContent = 'Saving…';
+    let allOk = true;
+    for (const t of currentTables) {
+      if (!t.id) continue;
+      try {
+        const res  = await fetch(`${API_TABLES}/tables/${t.id}`, {
+          method:  'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({
+            table_number: t.name,
+            hourly_rate:  t.rate,
+            table_status: toDbStatus(t.status)
+          })
+        });
+        const data = await res.json();
+        if (!data.success) allOk = false;
+      } catch (_) { allOk = false; }
+    }
+    if (allOk) {
+      renderTableOverview(currentTables);
+      tablesSaveBtn.textContent = 'Saved ✓';
+      setTimeout(() => { closeTablesModal(); }, 900);
+    } else {
+      alert('Some changes could not be saved. Is the backend running on port 5001?');
+      tablesSaveBtn.textContent = 'Save Changes';
+      tablesSaveBtn.disabled    = false;
+    }
+  });
+
+  // ── Create Table Modal ────────────────────────────────────
+  const createTableOverlay = document.getElementById('createTableOverlay');
+  const createTableClose   = document.getElementById('createTableClose');
+  const createTableCancel  = document.getElementById('createTableCancel');
+  const createTableConfirm = document.getElementById('createTableConfirm');
+  const ctName   = document.getElementById('ct-name');
+  const ctStatus = document.getElementById('ct-status');
+  const ctRate   = document.getElementById('ct-rate');
+
+  function openCreateTableModal() {
+    const nextNum  = currentTables.length + 1;
+    ctName.value   = `Table ${nextNum}`;
+    ctStatus.value = 'available';
+    ctRate.value   = '150';
+    createTableOverlay.classList.add('open');
+  }
+
+  function closeCreateTableModal() {
+    createTableOverlay.classList.remove('open');
+  }
+
+  createTableClose.addEventListener('click', closeCreateTableModal);
+  createTableCancel.addEventListener('click', closeCreateTableModal);
+  createTableOverlay.addEventListener('click', e => { if (e.target === createTableOverlay) closeCreateTableModal(); });
+
+  createTableConfirm.addEventListener('click', async () => {
+    const userId = localStorage.getItem('user_id');
+    const name   = ctName.value.trim() || `Table ${currentTables.length + 1}`;
+    const status = ctStatus.value;
+    const rate   = parseFloat(ctRate.value) || 150;
+
+    createTableConfirm.disabled    = true;
+    createTableConfirm.textContent = 'Creating…';
+    try {
+      const res  = await fetch(`${API_TABLES}/tables`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({
+          owner_id:     userId,
+          table_number: name,
+          hourly_rate:  rate,
+          table_status: toDbStatus(status)
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentTables.push({ id: data.table_id, name, status, rate });
+        renderManageTables(currentTables);
+        renderTableOverview(currentTables);
+        closeCreateTableModal();
+      } else {
+        alert('Failed to create table: ' + data.message);
+      }
+    } catch (_) {
+      alert('Could not reach the server. Is tables.py running on port 5001?');
+    }
+    createTableConfirm.disabled    = false;
+    createTableConfirm.textContent = 'Create Table';
+  });
+
+  // ── Delete Table Confirm Modal ────────────────────────────
+  const delTableOverlay = document.getElementById('delTableOverlay');
+  const delTableCancel  = document.getElementById('delTableCancel');
+  const delTableConfirm = document.getElementById('delTableConfirm');
+  const delTableMsg     = document.getElementById('delTableMsg');
+  let pendingDeleteIdx  = -1;
+
+  function openDelTableModal(idx, name) {
+    pendingDeleteIdx = idx;
+    delTableMsg.textContent = `Are you sure you want to remove "${name}"? This cannot be undone.`;
+    delTableOverlay.classList.add('open');
+  }
+
+  function closeDelTableModal() {
+    delTableOverlay.classList.remove('open');
+    pendingDeleteIdx = -1;
+  }
+
+  delTableCancel.addEventListener('click', closeDelTableModal);
+  delTableOverlay.addEventListener('click', e => { if (e.target === delTableOverlay) closeDelTableModal(); });
+
+  delTableConfirm.addEventListener('click', async () => {
+    if (pendingDeleteIdx < 0) { closeDelTableModal(); return; }
+    const table = currentTables[pendingDeleteIdx];
+    delTableConfirm.disabled    = true;
+    delTableConfirm.textContent = 'Removing…';
+    try {
+      const res  = await fetch(`${API_TABLES}/tables/${table.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        currentTables.splice(pendingDeleteIdx, 1);
+        renderManageTables(currentTables);
+        renderTableOverview(currentTables);
+        closeDelTableModal();
+      } else {
+        alert(data.message);
+      }
+    } catch (_) {
+      alert('Could not reach the server. Is tables.py running on port 5001?');
+    }
+    delTableConfirm.disabled    = false;
+    delTableConfirm.textContent = 'Remove';
+  });
+
+  // Hijack the Manage Tables quick card to open modal
+  document.querySelector('a.quick-card[href="tables.html"]')
+    ?.addEventListener('click', e => { e.preventDefault(); openTablesModal(); });
 
   // ── Owner hub auth + greeting ─────────────────────────────
   const OWNER_ID = (function () {
@@ -1553,6 +2011,44 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     ?.addEventListener('click', () => { sessionStorage.setItem('open_host_modal', '1'); });
 
   loadOwnerTournaments();
+
+  // ── Table Overview ────────────────────────────────────────
+  function renderTableOverview(tables) {
+    const grid = document.getElementById('tableOverviewGrid');
+    if (!grid) return;
+    if (!tables.length) {
+      grid.innerHTML = '<p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;grid-column:1/-1;">No tables yet — add them from Manage Tables.</p>';
+      return;
+    }
+    grid.innerHTML = tables.map((t, idx) => {
+      const tileClass  = t.status === 'closed' ? 'occupied' : 'available';
+      const dotClass   = tileClass;
+      const statusText = t.status === 'closed' ? 'Closed' : 'Available';
+      return `
+        <div class="table-tile ${tileClass}">
+          <div class="table-tile-head">
+            <span class="table-badge-num">T${idx + 1}</span>
+            <span class="status-dot ${dotClass}"></span>
+          </div>
+          <div class="table-tile-label">${t.name}</div>
+          <div class="table-tile-sub">${statusText}</div>
+          <div class="table-tile-revenue">₱${t.rate}/hr</div>
+        </div>`;
+    }).join('');
+  }
+
+  async function initTableOverview() {
+    try {
+      const tables = await loadTablesFromDb();
+      currentTables = tables;
+      renderTableOverview(tables);
+    } catch (_) {
+      const grid = document.getElementById('tableOverviewGrid');
+      if (grid) grid.innerHTML = '<p style="color:#e55;font-size:0.88rem;padding:12px 0;grid-column:1/-1;">Could not load tables — is tables.py running on port 5001?</p>';
+    }
+  }
+
+  initTableOverview();
 </script>
     <script src="navbar.js"></script>
 </body>

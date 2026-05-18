@@ -8,9 +8,50 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>.navbar { background: linear-gradient(160deg, #243358 0%, #1b2540 100%); }</style>
+<style>.navbar { background: linear-gradient(160deg, #243358 0%, #1b2540 100%); }
+
+/* ── Owner mode banner ── */
+.owner-mode-banner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    padding: 12px 32px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    align-items: center;
+    gap: 12px;
+}
+.owner-mode-banner.preview {
+    background: linear-gradient(90deg, #1f2a44, #2d3f68);
+    color: #fff;
+}
+.owner-mode-banner.edit {
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    color: #fff;
+}
+.owner-mode-banner .banner-back {
+    margin-left: auto;
+    padding: 5px 14px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background 0.15s;
+}
+.owner-mode-banner .banner-back:hover { background: rgba(255,255,255,0.3); }
+</style>
 </head>
     <body>
+        <!-- Owner mode banner (shown when accessed via Edit or Preview from tables.html) -->
+        <div class="owner-mode-banner" id="ownerModeBanner">
+            <span id="ownerModeBannerText"></span>
+            <button class="banner-back" onclick="history.back()">← Back to Halls</button>
+        </div>
         <nav class="navbar">
             <div class="navcontent">
                 <div class="logo">
@@ -635,6 +676,36 @@
             
             setInterval(loadTableStatuses, 60_000);
         </script>
+    <script>
+        // ── Owner mode (preview / edit) ───────────────────────────────
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            const mode   = params.get('mode'); // 'preview' | 'edit' | null
+
+            if (mode === 'preview' || mode === 'edit') {
+                const banner   = document.getElementById('ownerModeBanner');
+                const bannerTx = document.getElementById('ownerModeBannerText');
+                banner.classList.add(mode);
+                banner.style.display = 'flex';
+
+                if (mode === 'preview') {
+                    bannerTx.textContent = '👁  Preview Mode — This is how players see your hall. Booking is disabled.';
+                    // Hide all Book Now buttons and the Confirm Booking button
+                    document.querySelectorAll('.table_book_btn, .confirm_booking_btn').forEach(el => {
+                        el.style.display = 'none';
+                    });
+                    // Also observe DOM changes so dynamically-rendered buttons are caught
+                    new MutationObserver(() => {
+                        document.querySelectorAll('.table_book_btn, .confirm_booking_btn').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                    }).observe(document.body, { childList: true, subtree: true });
+                } else {
+                    bannerTx.textContent = '✏️  Edit Mode — You are editing this hall\'s booking page.';
+                }
+            }
+        })();
+    </script>
     <script>
         (function () {
             const name    = localStorage.getItem('user_name')    || 'Guest';
