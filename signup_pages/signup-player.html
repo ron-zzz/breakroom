@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
     <head>
         <title>BreakRoom - Sign Up</title>
@@ -45,7 +45,7 @@
         </style>
     </head>
     <body>
-        <a href="../index.html" class="back-to-home">← Back to Home</a>
+        <a href="../index.html" class="back-to-home">â† Back to Home</a>
         <a href="signup-choice.html" class="back-to-choice">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
@@ -107,11 +107,11 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="password">Password</label>
-                                <input type="password" id="password" name="password" placeholder="••••••••" required>
+                                <input type="password" id="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
                             </div>
                             <div class="form-group">
                                 <label for="confirm-password">Confirm Password</label>
-                                <input type="password" id="confirm-password" name="confirm-password" placeholder="••••••••" required>
+                                <input type="password" id="confirm-password" name="confirm-password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required>
                             </div>
                         </div>
 
@@ -132,7 +132,7 @@
 
                         <input type="hidden" id="is-owner" name="is-owner" value="false">
 
-                        <button type="button" class="auth-button" id="next-btn">NEXT →</button>
+                        <button type="button" class="auth-button" id="next-btn">NEXT â†’</button>
                     </form>
 
                     <div class="auth-divider">
@@ -151,7 +151,7 @@
         <!-- Policy Modal -->
         <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
             <div class="policy-modal-box" onclick="event.stopPropagation()">
-                <button class="policy-modal-close" onclick="closeModal()">✕</button>
+                <button class="policy-modal-close" onclick="closeModal()">âœ•</button>
                 <div id="policy-modal-content"></div>
             </div>
         </div>
@@ -184,7 +184,7 @@
                         <li>Payment information is processed securely and not stored on our servers.</li>
                         <li>We may share anonymized data for analytics purposes only.</li>
                     </ul>
-                    <p>For privacy concerns, contact us at redacted102@example.com.</p>
+                    <p>For privacy concerns, contact us at redacted1@example.com.</p>
                 `
             };
             function openModal(type) {
@@ -220,7 +220,7 @@
                     setTimeout(() => {
                         confirmInput.style.borderColor = '';
                         confirmInput.style.boxShadow   = '';
-                        confirmInput.placeholder = '••••••••';
+                        confirmInput.placeholder = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
                     }, 3000);
                     return;
                 }

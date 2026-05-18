@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
     <head>
         <title>BreakRoom - Login</title>
@@ -7,7 +7,7 @@
 
         <!-- Forgot Password + Modal CSS -->
         <style>
-        /* ── Forgot Password Modal ── */
+        /* â”€â”€ Forgot Password Modal â”€â”€ */
         .fp-overlay {
           display: none;
           position: fixed;
@@ -114,7 +114,7 @@
         </style>
     </head>
     <body>
-        <a href="index.html" class="back-to-home">← Back to Home</a>
+        <a href="index.html" class="back-to-home">â† Back to Home</a>
         <div class="auth-container">
             <div class="auth-image-side">
                 <img src="logsign_assets/login_img.jpg" alt="Billiards Table" class="auth-image">
@@ -146,7 +146,7 @@
                                 type="password" 
                                 id="password" 
                                 name="password" 
-                                placeholder="••••••••"
+                                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                                 required
                             >
                         </div>
@@ -180,7 +180,7 @@
         <!-- Forgot Password Modal -->
         <div class="fp-overlay" id="fpOverlay">
           <div class="fp-box">
-            <button class="fp-close" id="fpClose">✕</button>
+            <button class="fp-close" id="fpClose">âœ•</button>
             <h3>Reset Password</h3>
             <p>Enter the email address on your account and choose a new password.</p>
 
@@ -201,13 +201,13 @@
         <!-- Policy Modal -->
         <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
             <div class="policy-modal-box" onclick="event.stopPropagation()">
-                <button class="policy-modal-close" onclick="closeModal()">✕</button>
+                <button class="policy-modal-close" onclick="closeModal()">âœ•</button>
                 <div id="policy-modal-content"></div>
             </div>
         </div>
 
         <script>
-            // ── Forgot Password ──────────────────────────────────────
+            // â”€â”€ Forgot Password â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             const fpOverlay = document.getElementById('fpOverlay');
             const fpMsg     = document.getElementById('fpMsg');
 
@@ -254,7 +254,7 @@
                 }
 
                 btn.disabled = true;
-                btn.textContent = 'Resetting…';
+                btn.textContent = 'Resettingâ€¦';
                 try {
                     const res  = await fetch('http://127.0.0.1:5000/reset-password', {
                         method:  'POST',
@@ -263,7 +263,7 @@
                     });
                     const data = await res.json();
                     if (data.success) {
-                        fpMsg.textContent = '✅ Password reset! You can now log in.';
+                        fpMsg.textContent = 'âœ… Password reset! You can now log in.';
                         fpMsg.className = 'fp-msg success';
                         setTimeout(() => fpOverlay.classList.remove('active'), 2000);
                     } else {
@@ -279,7 +279,7 @@
                 }
             });
 
-            // ── Modal ────────────────────────────────────────────────
+            // â”€â”€ Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             const policies = {
                 tos: `
                     <h2>Terms of Service</h2>
@@ -293,7 +293,7 @@
                         <li>All payments are processed securely. Refunds are subject to our refund policy.</li>
                         <li>We may update these terms at any time. Continued use means you accept the changes.</li>
                     </ul>
-                    <p>For questions, contact us at redacted102@example.com.</p>
+                    <p>For questions, contact us at redacted1@example.com.</p>
                 `,
                 privacy: `
                     <h2>Privacy Policy</h2>
@@ -307,7 +307,7 @@
                         <li>Payment information is processed securely and not stored on our servers.</li>
                         <li>We may share anonymized data for analytics purposes only.</li>
                     </ul>
-                    <p>For privacy concerns, contact us at redacted102@example.com.</p>
+                    <p>For privacy concerns, contact us at redacted1@example.com.</p>
                 `
             };
 
@@ -320,11 +320,11 @@
                 document.getElementById('policy-modal').classList.remove('active');
             }
 
-            // ── "Just registered" toast ──────────────────────────────
+            // â”€â”€ "Just registered" toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             // signup-picture.html redirects here with ?registered=1
             if (new URLSearchParams(window.location.search).get('registered') === '1') {
                 const toast = document.createElement('div');
-                toast.textContent = '✅ Account created! Please log in.';
+                toast.textContent = 'âœ… Account created! Please log in.';
                 Object.assign(toast.style, {
                     position:     'fixed',
                     top:          '20px',
@@ -342,7 +342,7 @@
                 setTimeout(() => toast.remove(), 4000);
             }
 
-            // ── Login ────────────────────────────────────────────────
+            // â”€â”€ Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             document.querySelector('.auth-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const email    = document.getElementById('email').value.trim();

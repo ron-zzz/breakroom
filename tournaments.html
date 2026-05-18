@@ -357,7 +357,7 @@
           <div class="menu-divider"></div>
           <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
           <div class="menu-divider"></div>
-          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
         </ul>
       </li>
     </ul>
@@ -533,7 +533,7 @@
                 </div>
                 <div class="footer_section">
                     <h4>Contact</h4>
-                    <p>Email: <a href="mailto:redacted102@example.com">redacted102@example.com</a></p>
+                    <p>Email: <a href="mailto:redacted1@example.com">redacted1@example.com</a></p>
                     <p>Phone: <a href="tel:+1234567890">+1 (234) 567-890</a></p>
                     <p>Address: 123 Billiards Ave, Game City, GC 12345</p>
                 </div>
@@ -819,6 +819,24 @@
                       font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
                       background:#fff; outline:none; width:100%; box-sizing:border-box;">
                 </div>
+                <div style="display:flex; flex-direction:column; gap:5px; min-width:130px;">
+                  <label style="font-size:0.75rem; font-weight:600; color:#4a5568;">Payment</label>
+                  <select id="walkinPayment" onchange="toggleWalkinPhone(this.value)"
+                    style="border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 12px;
+                      font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
+                      background:#fff; outline:none; cursor:pointer;">
+                    <option value="Cash on Site">Cash on Site</option>
+                    <option value="GCash">GCash</option>
+                    <option value="PayMaya">PayMaya</option>
+                  </select>
+                </div>
+                <div id="walkinPhoneWrap" style="display:none; flex-direction:column; gap:5px; flex:1; min-width:140px;">
+                  <label style="font-size:0.75rem; font-weight:600; color:#4a5568;">Phone <span style="color:#e55;">*</span></label>
+                  <input id="walkinPhone" type="tel" placeholder="09XXXXXXXXX" maxlength="11"
+                    style="border:1.5px solid #e2e8f0; border-radius:8px; padding:9px 12px;
+                      font-size:0.88rem; font-family:'Inter',sans-serif; color:#1f2a44;
+                      background:#fff; outline:none; width:100%; box-sizing:border-box;">
+                </div>
                 <button id="walkinAddBtn" style="
                   background:#1f2a44; color:#fff; border:none; border-radius:8px;
                   padding:9px 20px; font-size:0.88rem; font-weight:700;
@@ -840,6 +858,7 @@
   const userId   = localStorage.getItem('user_id');
   const userRole = localStorage.getItem('user_role');   // 'Owner' or 'Customer'
   const isOwner  = userRole === 'Owner';
+  if (isOwner) { const s = document.querySelector('a[href="shop_pages/shop.html"]')?.closest('li'); if (s) s.style.display = 'none'; }
 
   // Set of tournament_ids the current player is already registered in
   // Key: tournament_id (string), value: { payment_method, payment_status }
@@ -886,12 +905,6 @@
     if (btn) btn.style.display = 'flex';
   }
 
-  // ── Open host modal from ownerhub redirect ───────────────
-  if (sessionStorage.getItem('open_host_modal') === '1') {
-    sessionStorage.removeItem('open_host_modal');
-    // Defer so the rest of the script (hostOverlay const) finishes first
-    setTimeout(() => openHostModal(), 0);
-  }
 
   // ════════════════════════════════════════════════════════
   //  NOTICE MODAL (replaces alert)
@@ -1027,6 +1040,9 @@
       }
 
       dbTournaments = data.tournaments;
+      if (isOwner) {
+        dbTournaments = dbTournaments.filter(t => String(t.organizer_id) === String(userId));
+      }
 
       if (!dbTournaments.length) {
         grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🏆</div><h3>No tournaments yet</h3><p>Check back soon — hall owners post new tournaments here all the time.</p></div>';
@@ -1769,6 +1785,9 @@
     document.getElementById('participantsEmpty').style.display = 'none';
     document.getElementById('walkinName').value = '';
     document.getElementById('walkinEmail').value = '';
+    document.getElementById('walkinPayment').value = 'Cash on Site';
+    document.getElementById('walkinPhone').value = '';
+    document.getElementById('walkinPhoneWrap').style.display = 'none';
     document.getElementById('walkinMsg').textContent = '';
     openParticipantsModal();
     await refreshParticipantsTable(tournamentId);
@@ -1865,15 +1884,28 @@
     }
   }
 
+  function toggleWalkinPhone(val) {
+    const wrap = document.getElementById('walkinPhoneWrap');
+    wrap.style.display = (val === 'GCash' || val === 'PayMaya') ? 'flex' : 'none';
+  }
+
   document.getElementById('walkinAddBtn').addEventListener('click', async () => {
-    const name  = document.getElementById('walkinName').value.trim();
-    const email = document.getElementById('walkinEmail').value.trim();
-    const msgEl = document.getElementById('walkinMsg');
+    const name    = document.getElementById('walkinName').value.trim();
+    const email   = document.getElementById('walkinEmail').value.trim();
+    const payment = document.getElementById('walkinPayment').value;
+    const phone   = document.getElementById('walkinPhone').value.trim();
+    const msgEl   = document.getElementById('walkinMsg');
 
     if (!name) {
       msgEl.style.color = '#e55';
       msgEl.textContent = 'Player name is required.';
       document.getElementById('walkinName').focus();
+      return;
+    }
+    if ((payment === 'GCash' || payment === 'PayMaya') && !phone) {
+      msgEl.style.color = '#e55';
+      msgEl.textContent = 'Phone number is required for e-wallet payments.';
+      document.getElementById('walkinPhone').focus();
       return;
     }
     if (!currentParticipantTid) return;
@@ -1886,14 +1918,22 @@
       const res  = await fetch(`${API}/tournaments/${currentParticipantTid}/registrations/walkin`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ owner_id: userId, player_name: name, player_email: email || undefined })
+        body:    JSON.stringify({
+          owner_id: userId, player_name: name,
+          player_email: email || undefined,
+          payment_method: payment,
+          phone_number: phone || undefined
+        })
       });
       const data = await res.json();
       if (data.success) {
         msgEl.style.color = '#15803d';
         msgEl.textContent = 'Walk-in player added.';
-        document.getElementById('walkinName').value  = '';
-        document.getElementById('walkinEmail').value = '';
+        document.getElementById('walkinName').value    = '';
+        document.getElementById('walkinEmail').value   = '';
+        document.getElementById('walkinPayment').value = 'Cash on Site';
+        document.getElementById('walkinPhone').value   = '';
+        document.getElementById('walkinPhoneWrap').style.display = 'none';
         await refreshParticipantsTable(currentParticipantTid);
       } else {
         msgEl.style.color = '#e55';

@@ -550,14 +550,20 @@ def add_walkin(tournament_id):
     if err:
         return err
 
-    owner_id    = data.get("owner_id")
-    player_name = (data.get("player_name") or "").strip()
-    player_email = (data.get("player_email") or "").strip()
+    owner_id       = data.get("owner_id")
+    player_name    = (data.get("player_name")    or "").strip()
+    player_email   = (data.get("player_email")   or "").strip()
+    payment_method = (data.get("payment_method") or "Cash on Site").strip()
+    phone_number   = (data.get("phone_number")   or "").strip()
 
     if not owner_id:
         return jsonify({"success": False, "message": "owner_id is required"}), 400
     if not player_name:
         return jsonify({"success": False, "message": "player_name is required"}), 400
+    if payment_method in ("GCash", "PayMaya") and not phone_number:
+        return jsonify({"success": False, "message": "Phone number is required for e-wallet payments"}), 400
+
+    payment_status = "Paid" if payment_method in ("GCash", "PayMaya") else "Unpaid"
 
     db     = get_db()
     cursor = db.cursor(dictionary=True)
@@ -567,7 +573,7 @@ def add_walkin(tournament_id):
             return err
 
         cursor.execute(
-            "SELECT slots, tournament_status FROM tournament WHERE tournament_id = %s",
+            "SELECT slots, tournament_status, allowed_class FROM tournament WHERE tournament_id = %s",
             (tournament_id,)
         )
         t = cursor.fetchone()
@@ -583,12 +589,15 @@ def add_walkin(tournament_id):
         if filled >= t["slots"]:
             return jsonify({"success": False, "message": "This tournament is full"}), 409
 
+        walkin_class = (t.get("allowed_class") or "").strip() or None
+
         cursor.execute("""
             INSERT INTO tournament_registration
                 (tournament_id, customer_id, billiard_class, payment_method, payment_status,
-                 player_name, player_email)
-            VALUES (%s, NULL, NULL, 'Cash on Site', 'Unpaid', %s, %s)
-        """, (tournament_id, player_name, player_email or None))
+                 phone_number, player_name, player_email)
+            VALUES (%s, NULL, %s, %s, %s, %s, %s, %s)
+        """, (tournament_id, walkin_class, payment_method, payment_status,
+              phone_number or None, player_name, player_email or None))
         db.commit()
         return jsonify({"success": True, "message": "Walk-in added",
                         "registration_id": cursor.lastrowid})
