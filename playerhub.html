@@ -34,7 +34,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 999;
+    z-index: 1100;
     background: rgba(15,22,40,0.55);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
@@ -358,7 +358,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
                             <div class="menu-divider"></div>
                             <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
                             <div class="menu-divider"></div>
-                            <li class="signout-item"><a href="../logout.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
+                            <li class="signout-item"><a href="index.html"><span class="menu-icon">🚪</span> Sign Out</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -510,46 +510,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         </div>
         <a href="tournaments.html" class="link-action">All events →</a>
       </div>
-      <div class="panel panel-light">
-        <div class="tournament-row">
-          <div class="tournament-info">
-            <span class="tournament-icon">🏆</span>
-            <div>
-              <div class="tournament-name">BGC Open</div>
-              <div class="tournament-date">May 18 · 9-Ball · BGC Branch</div>
-            </div>
-          </div>
-          <div class="tournament-prize">
-            <div class="tournament-prize-label">Prize Pool</div>
-            <div class="tournament-prize-amount">₱15,000</div>
-          </div>
-        </div>
-        <div class="tournament-row">
-          <div class="tournament-info">
-            <span class="tournament-icon">🎱</span>
-            <div>
-              <div class="tournament-name">Monthly 8-Ball League</div>
-              <div class="tournament-date">May 25 · 8-Ball · Makati Branch</div>
-            </div>
-          </div>
-          <div class="tournament-prize">
-            <div class="tournament-prize-label">Prize Pool</div>
-            <div class="tournament-prize-amount">₱8,500</div>
-          </div>
-        </div>
-        <div class="tournament-row">
-          <div class="tournament-info">
-            <span class="tournament-icon">⭐</span>
-            <div>
-              <div class="tournament-name">Elite Invitational</div>
-              <div class="tournament-date">Jun 7 · 9-Ball · BGC Branch</div>
-            </div>
-          </div>
-          <div class="tournament-prize">
-            <div class="tournament-prize-label">Prize Pool</div>
-            <div class="tournament-prize-amount">₱30,000</div>
-          </div>
-        </div>
+      <div class="panel panel-light" id="hub-tournaments-panel">
+        <div style="padding:24px;text-align:center;color:#94a3b8;font-size:0.9rem;">Loading…</div>
       </div>
     </div>
 
@@ -585,7 +547,10 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <span class="section-eyebrow">Shop</span>
         <h2>Recent Orders</h2>
       </div>
-      <a href="shop.html" class="link-action">Shop again →</a>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <button id="clearOrdersBtn" style="background:none;border:none;font-size:0.85rem;color:#c0392b;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;padding:0;">Clear History</button>
+        <a href="shop_pages/shop.html" class="link-action">Shop again →</a>
+      </div>
     </div>
     <div class="orders-card">
       <div class="orders-head">
@@ -717,6 +682,19 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <div class="logout-actions">
       <button class="logout-btn-cancel" id="logoutCancel">Stay</button>
       <button class="logout-btn-confirm" id="logoutConfirm">Log Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CLEAR HISTORY CONFIRM MODAL ═══ -->
+<div class="logout-overlay" id="clearHistoryOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true" aria-label="Clear Order History">
+    <div class="logout-icon">🗑️</div>
+    <h3>Clear order history?</h3>
+    <p>All your order records will be permanently deleted.<br>This cannot be undone.</p>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="clearHistoryCancel">Cancel</button>
+      <button class="logout-btn-confirm" id="clearHistoryConfirm">Clear</button>
     </div>
   </div>
 </div>
@@ -1057,7 +1035,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
     document.getElementById('navLogoutConfirm').addEventListener('click', () => {
         ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
-        window.location.href = _navHref;
+        window.location.href = 'index.html';
     });
     document.querySelectorAll('.signout-item a').forEach(link => {
         link.addEventListener('click', e => {
@@ -1192,24 +1170,95 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('open'); });
 
-    // ── Load orders: DB first, localStorage fallback ──────────
+    // ── Load orders from DB ──────────────────────────────────
     const userId = localStorage.getItem('user_id');
     if (userId) {
         fetch(`http://127.0.0.1:5004/orders/${userId}`)
             .then(r => r.json())
             .then(data => {
-                if (data.success && data.orders.length) {
-                    renderOrders(data.orders);
-                } else {
-                    renderOrders(JSON.parse(localStorage.getItem('breakroom_orders') || '[]'));
-                }
+                renderOrders(data.success ? data.orders : []);
             })
             .catch(() => {
-                renderOrders(JSON.parse(localStorage.getItem('breakroom_orders') || '[]'));
+                renderOrders([]);
             });
     } else {
-        renderOrders(JSON.parse(localStorage.getItem('breakroom_orders') || '[]'));
+        renderOrders([]);
     }
+
+    // ── Clear History ────────────────────────────────────────
+    const clearOverlay  = document.getElementById('clearHistoryOverlay');
+    const clearCancel   = document.getElementById('clearHistoryCancel');
+    const clearConfirm  = document.getElementById('clearHistoryConfirm');
+
+    document.getElementById('clearOrdersBtn').addEventListener('click', () => {
+        if (!userId) return;
+        clearOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    });
+    clearCancel.addEventListener('click', () => {
+        clearOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+    });
+    clearOverlay.addEventListener('click', e => {
+        if (e.target === clearOverlay) { clearOverlay.classList.remove('open'); document.body.style.overflow = ''; }
+    });
+    clearConfirm.addEventListener('click', () => {
+        fetch(`http://127.0.0.1:5004/orders/${userId}`, { method: 'DELETE' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    renderOrders([]);
+                    clearOverlay.classList.remove('open');
+                    document.body.style.overflow = '';
+                }
+            })
+            .catch(() => {});
+    });
+})();
+
+// ── Upcoming Tournaments ─────────────────────────────────────
+(function () {
+    const panel = document.getElementById('hub-tournaments-panel');
+    const MODE_ICON = { '8-ball': '🎱', '9-ball': '🎱', '10-ball': '🎱', snooker: '🟢' };
+    const SHOW = ['open', 'upcoming', 'ongoing'];
+
+    fetch('http://127.0.0.1:5002/tournaments')
+        .then(r => r.json())
+        .then(data => {
+            if (!data.success) throw new Error();
+            const list = data.tournaments
+                .filter(t => SHOW.includes(t.tournament_status))
+                .sort((a, b) => new Date(a.tournament_date) - new Date(b.tournament_date))
+                .slice(0, 5);
+
+            if (!list.length) {
+                panel.innerHTML = '<div style="padding:24px;text-align:center;color:#94a3b8;font-size:0.9rem;">No open tournaments right now.</div>';
+                return;
+            }
+
+            panel.innerHTML = list.map(t => {
+                const date = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+                const mode = t.game_mode.split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+                const icon = MODE_ICON[t.game_mode] || '🏆';
+                const prize = Number(t.prize_amount).toLocaleString();
+                return `<div class="tournament-row">
+                    <div class="tournament-info">
+                        <span class="tournament-icon">${icon}</span>
+                        <div>
+                            <div class="tournament-name">${t.tournament_name}</div>
+                            <div class="tournament-date">${date} · ${mode} · ${t.hall_name}</div>
+                        </div>
+                    </div>
+                    <div class="tournament-prize">
+                        <div class="tournament-prize-label">Prize Pool</div>
+                        <div class="tournament-prize-amount">₱${prize}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        })
+        .catch(() => {
+            panel.innerHTML = '<div style="padding:24px;text-align:center;color:#94a3b8;font-size:0.9rem;">Could not load tournaments.</div>';
+        });
 })();
 </script>
 </body>

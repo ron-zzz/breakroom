@@ -3,7 +3,7 @@ from flask_cors import CORS
 import mysql.connector
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, methods=["GET", "POST", "DELETE", "OPTIONS"])
 
 def get_db():
     return mysql.connector.connect(
@@ -71,9 +71,9 @@ def get_orders(user_id):
         cursor.execute(
             """
             SELECT order_id,
-                   total_amount  AS total,
+                   total_amount   AS total,
                    payment_method AS payment,
-                   DATE_FORMAT(created_at, '%%b %%d, %%Y') AS date
+                   created_at
             FROM   shop_orders
             WHERE  user_id = %s
             ORDER  BY created_at DESC
@@ -84,6 +84,11 @@ def get_orders(user_id):
         orders = cursor.fetchall()
 
         for order in orders:
+            if order.get('created_at'):
+                order['date'] = order['created_at'].strftime('%b %d, %Y')
+            else:
+                order['date'] = ''
+            del order['created_at']
             cursor.execute(
                 """
                 SELECT item_name AS name, quantity AS qty, unit_price AS price
@@ -96,6 +101,27 @@ def get_orders(user_id):
 
         return jsonify({"success": True, "orders": orders})
     except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route("/orders/<int:user_id>", methods=["DELETE"])
+def delete_orders(user_id):
+    db     = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute("SELECT order_id FROM shop_orders WHERE user_id = %s", (user_id,))
+        order_ids = [r[0] for r in cursor.fetchall()]
+        if order_ids:
+            fmt = ','.join(['%s'] * len(order_ids))
+            cursor.execute(f"DELETE FROM shop_order_items WHERE order_id IN ({fmt})", order_ids)
+            cursor.execute("DELETE FROM shop_orders WHERE user_id = %s", (user_id,))
+        db.commit()
+        return jsonify({"success": True})
+    except Exception as e:
+        db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
     finally:
         cursor.close()

@@ -5911,8 +5911,8 @@ margin-left: 40px;
 
 /* ORDERS TABLE */
 .orders-card { background:#fff; border-radius:18px; box-shadow:0 18px 30px rgba(0,0,0,0.08); overflow:hidden; }
-.orders-head { display:grid; grid-template-columns:1fr 2fr 1fr 1fr auto; gap:16px; padding:18px 28px; background:#f5f7fa; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#666; }
-.order-row { display:grid; grid-template-columns:1fr 2fr 1fr 1fr auto; gap:16px; align-items:center; padding:22px 28px; border-top:1px solid rgba(31,42,68,0.08); }
+.orders-head { display:grid; grid-template-columns:1fr 2fr 1fr 1fr 100px; gap:16px; padding:18px 28px; background:#f5f7fa; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#666; }
+.order-row { display:grid; grid-template-columns:1fr 2fr 1fr 1fr 100px; gap:16px; align-items:center; padding:22px 28px; border-top:1px solid rgba(31,42,68,0.08); }
 .order-id { font-family:monospace; color:#666; font-size:0.9rem; }
 .order-item { display:flex; align-items:center; gap:12px; }
 .order-icon { color:#1f2a44; }
@@ -6330,7 +6330,7 @@ margin-left: 40px;
 
   .orders-head {
     display: grid;
-    grid-template-columns: 1fr 2fr 1fr 1fr auto;
+    grid-template-columns: 1fr 2fr 1fr 1fr 100px;
     gap: 16px;
     padding: 15px 26px;
     background: #f5f7fa;
@@ -6344,7 +6344,7 @@ margin-left: 40px;
 
   .order-row {
     display: grid;
-    grid-template-columns: 1fr 2fr 1fr 1fr auto;
+    grid-template-columns: 1fr 2fr 1fr 1fr 100px;
     gap: 16px;
     align-items: center;
     padding: 18px 26px;

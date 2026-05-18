@@ -8,6 +8,118 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <style>
+        /* ── Upcoming Tournaments Section ── */
+        .upcoming-tournaments {
+            padding: 72px 5%;
+            background: #f5f7fa;
+        }
+        .upcoming-tournaments-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 36px;
+        }
+        .upcoming-tournaments-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            color: #1f2a44;
+            margin: 6px 0 0;
+        }
+        .upcoming-view-all {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #1f2a44;
+            text-decoration: none;
+            opacity: 0.6;
+            transition: opacity 0.15s;
+            white-space: nowrap;
+            margin-bottom: 4px;
+        }
+        .upcoming-view-all:hover { opacity: 1; }
+        .upcoming-tournaments-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .upcoming-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(31,42,68,0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-decoration: none;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        .upcoming-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 32px rgba(31,42,68,0.13);
+        }
+        .upcoming-card-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+        .upcoming-card-status.open     { background: #e6f9f0; color: #1a7a4a; }
+        .upcoming-card-status.upcoming { background: #eef2ff; color: #4361ee; }
+        .upcoming-card-status.ongoing  { background: #fff3e0; color: #e67e22; }
+        .upcoming-card-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1f2a44;
+            line-height: 1.3;
+        }
+        .upcoming-card-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.82rem;
+            color: #6b7a99;
+        }
+        .upcoming-card-meta span { display: flex; align-items: center; gap: 6px; }
+        .upcoming-card-footer {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #f0f2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        .upcoming-card-slots { color: #6b7a99; }
+        .upcoming-card-slots strong { color: #1f2a44; }
+        .upcoming-card-join {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #1f2a44;
+            background: #f0f2f7;
+            border-radius: 8px;
+            padding: 5px 12px;
+        }
+        .upcoming-tournaments-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 900px) {
+            .upcoming-tournaments-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            .upcoming-tournaments-grid { grid-template-columns: 1fr; }
+            .upcoming-tournaments-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+        }
+
         .nav-user-name {
             font-size: 0.9rem; font-weight: 600; color: #fff;
             margin-right: 8px; white-space: nowrap;
@@ -124,6 +236,20 @@
             </div>
         </div>
         
+        <!-- ── Upcoming Tournaments ── -->
+        <section class="upcoming-tournaments" id="upcomingSection">
+            <div class="upcoming-tournaments-header">
+                <div>
+                    <span class="section-eyebrow">Live &amp; Open</span>
+                    <h2>Upcoming Tournaments</h2>
+                </div>
+                <a href="tournaments.html" class="upcoming-view-all">View all →</a>
+            </div>
+            <div class="upcoming-tournaments-grid" id="upcomingGrid">
+                <div class="upcoming-tournaments-empty">Loading tournaments…</div>
+            </div>
+        </section>
+
         <div class="owner_now">
             <div class="owner_now_left">
                 <img src="index_assets/owner.jpeg" alt="owner" class="owner_now_img">
@@ -436,6 +562,54 @@
                 } else {
                     navItem.innerHTML = '<a href="login.html"><img src="index_assets/profile.jpg" alt="Profile" class="profile-pic"></a>';
                 }
+            })();
+
+            // ── Upcoming Tournaments ───────────────────────────────────────
+            (function () {
+                const grid    = document.getElementById('upcomingGrid');
+                const SHOW    = ['open', 'upcoming', 'ongoing'];
+                const STATUS_LABEL = { open: '● Open', upcoming: '○ Upcoming', ongoing: '● Ongoing' };
+                const MODE_ICON    = { '8-ball': '🎱', '9-ball': '🎱', '10-ball': '🎱', snooker: '🟢' };
+
+                fetch('http://127.0.0.1:5002/tournaments')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.success) throw new Error();
+                        const tournaments = data.tournaments
+                            .filter(t => SHOW.includes(t.tournament_status))
+                            .sort((a, b) => new Date(a.tournament_date) - new Date(b.tournament_date))
+                            .slice(0, 3);
+
+                        if (!tournaments.length) {
+                            grid.innerHTML = '<div class="upcoming-tournaments-empty">No open tournaments right now. Check back soon!</div>';
+                            return;
+                        }
+
+                        grid.innerHTML = tournaments.map(t => {
+                            const date     = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
+                            const slotsLeft = t.slots - (t.registered_count || 0);
+                            const icon     = MODE_ICON[t.game_mode] || '🎱';
+                            const mode     = t.game_mode.split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+                            const status   = t.tournament_status;
+                            return `
+                                <a class="upcoming-card" href="tournaments.html">
+                                    <div class="upcoming-card-status ${status}">${STATUS_LABEL[status]}</div>
+                                    <div class="upcoming-card-name">${t.tournament_name}</div>
+                                    <div class="upcoming-card-meta">
+                                        <span>📅 ${date}</span>
+                                        <span>${icon} ${mode}</span>
+                                        <span>🏛️ ${t.hall_name}</span>
+                                    </div>
+                                    <div class="upcoming-card-footer">
+                                        <div class="upcoming-card-slots"><strong>${slotsLeft}</strong> slots left</div>
+                                        <div class="upcoming-card-join">Register →</div>
+                                    </div>
+                                </a>`;
+                        }).join('');
+                    })
+                    .catch(() => {
+                        grid.innerHTML = '<div class="upcoming-tournaments-empty">Could not load tournaments. Visit the <a href="tournaments.html">Tournaments</a> page to see all events.</div>';
+                    });
             })();
 
             function authLogout() {

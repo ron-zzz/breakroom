@@ -1797,9 +1797,6 @@
                 total: subtotal + 150,
                 payment: document.querySelector('input[name="payment"]:checked')?.value || 'cod'
             };
-            const saved = JSON.parse(localStorage.getItem('breakroom_orders') || '[]');
-            saved.unshift(order);
-            localStorage.setItem('breakroom_orders', JSON.stringify(saved));
             const uid = localStorage.getItem('user_id');
             if (uid) {
                 fetch('http://127.0.0.1:5004/orders', {
