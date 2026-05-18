@@ -138,27 +138,6 @@
                         return;
                     }
 
-                    const userId = signupResult.user_id;
-
-                    // ── Step 2: upload picture (if one was chosen) ─
-                    const picFile = input.files[0];
-                    if (picFile) {
-                        const formData = new FormData();
-                        formData.append('user_id', userId);
-                        formData.append('picture', picFile);
-
-                        const picRes    = await fetch('http://127.0.0.1:5000/upload-picture', {
-                            method: 'POST',
-                            body:   formData     // multipart — no Content-Type header
-                        });
-                        const picResult = await picRes.json();
-
-                        if (!picResult.success) {
-                            // Non-fatal: account was created, picture just didn't save
-                            console.warn('Picture upload failed:', picResult.message);
-                        }
-                    }
-
                     // ── Done ──────────────────────────────────────
                     localStorage.removeItem('tempSignupData');
                     alert('Account Created! ✅');

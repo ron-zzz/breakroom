@@ -27,7 +27,7 @@ def get_user(user_id):
         cursor.execute(
             """
             SELECT user_id, full_name, email, date_of_birth,
-                   role, billiard_class, profile_picture, created_at
+                   role, billiard_class, created_at
             FROM   users
             WHERE  user_id = %s
             """,

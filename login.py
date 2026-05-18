@@ -1,20 +1,10 @@
-import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
-from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 CORS(app)
-
-# ── Profile picture config ───────────────────────────────────
-UPLOAD_FOLDER      = os.path.join(os.path.dirname(__file__), "profile_assets")
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # ── DB connection ────────────────────────────────────────────
 def get_db():
@@ -128,47 +118,6 @@ def signup():
 
 
 # ════════════════════════════════════════════════════════════
-#  POST /upload-picture
-#  Called right after /signup from signup-picture.html.
-#  Receives multipart/form-data:
-#    user_id  — int returned by /signup
-#    picture  — image file (optional, user may click Skip)
-# ════════════════════════════════════════════════════════════
-@app.route("/upload-picture", methods=["POST"])
-def upload_picture():
-    user_id = request.form.get("user_id")
-    picture = request.files.get("picture")
-
-    if not user_id:
-        return jsonify({"success": False, "message": "user_id is required"}), 400
-
-    db     = get_db()
-    cursor = db.cursor()
-    try:
-        pic_path = None
-
-        if picture and picture.filename and allowed_file(picture.filename):
-            filename = secure_filename(f"user_{user_id}_{picture.filename}")
-            picture.save(os.path.join(UPLOAD_FOLDER, filename))
-            pic_path = f"profile_assets/{filename}"
-
-        cursor.execute(
-            "UPDATE users SET profile_picture = %s WHERE user_id = %s",
-            (pic_path, user_id)
-        )
-        db.commit()
-
-        return jsonify({"success": True, "message": "Profile complete ✅"})
-
-    except Exception as e:
-        db.rollback()
-        return jsonify({"success": False, "message": str(e)}), 500
-    finally:
-        cursor.close()
-        db.close()
-
-
-# ════════════════════════════════════════════════════════════
 #  POST /login
 #  Payload: { email, password }
 #  Returns role capitalised ('Customer' / 'Owner') to match
@@ -189,7 +138,7 @@ def login():
     try:
         cursor.execute(
             """
-            SELECT user_id, full_name, email, password_hash, role, profile_picture
+            SELECT user_id, full_name, email, password_hash, role
             FROM   users
             WHERE  email = %s
             """,
@@ -208,8 +157,7 @@ def login():
                     "user_id":         user["user_id"],
                     "name":            user["full_name"],
                     "email":           user["email"],
-                    "role":            user["role"].capitalize(),
-                    "profile_picture": user["profile_picture"]
+                    "role":            user["role"].capitalize()
                 }
             })
         else:
