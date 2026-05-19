@@ -1272,8 +1272,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const userId = localStorage.getItem('user_id');
     if (!userId) return;
 
-    const API_TABLES  = 'http://127.0.0.1:5001';
-    const API_ORDERS  = 'http://127.0.0.1:5004';
+    const API_TABLES  = 'http://localhost:5001';
+    const API_ORDERS  = 'http://localhost:5004';
     const now         = new Date();
     const thisMonth   = now.getMonth();
     const thisYear    = now.getFullYear();
@@ -1739,7 +1739,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 <script>
 // ── Recent Bookings ───────────────────────────────────────────
 (function () {
-    const API_TABLES    = 'http://127.0.0.1:5001';
+    const API_TABLES    = 'http://localhost:5001';
     const listEl        = document.getElementById('recent-bookings-list');
     const overlay       = document.getElementById('bookingDetailOverlay');
     const content       = document.getElementById('bookingDetailContent');

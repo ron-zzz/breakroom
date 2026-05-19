@@ -2483,7 +2483,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       const userId = localStorage.getItem('user_id');
       if (userId && el('metricTournaments')) {
         try {
-          const API_TOUR = 'http://127.0.0.1:5002';
+          const API_TOUR = 'http://localhost:5002';
           const tRes  = await fetch(`${API_TOUR}/tournaments?owner_id=${userId}`);
           const tData = await tRes.json();
           if (tData.success) {
@@ -2574,8 +2574,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
 <script>
 (function () {
-  const API_TABLES = 'http://127.0.0.1:5001';
-  const API_TOUR   = 'http://127.0.0.1:5002';
+  const API_TABLES = 'http://localhost:5001';
+  const API_TOUR   = 'http://localhost:5002';
 
   // ── Open / close ─────────────────────────────────────────
   const overlay = document.getElementById('reportOverlay');
