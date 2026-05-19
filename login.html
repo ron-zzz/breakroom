@@ -35,43 +35,47 @@
         .fp-box {
           background: #fff;
           border-radius: 16px;
-          padding: 36px;
+          padding: 26px 28px 22px;
           width: 90%;
-          max-width: 420px;
+          max-width: 360px;
           position: relative;
           font-family: 'Inter', sans-serif;
           box-shadow: 0 24px 64px rgba(15,22,40,0.22);
         }
         .fp-close {
           position: absolute;
-          top: 14px; right: 16px;
+          top: 12px; right: 14px;
           background: none; border: none;
-          font-size: 1.2rem; cursor: pointer; color: #666;
+          font-size: 1.1rem; cursor: pointer; color: #666;
         }
         .fp-box h3 {
           font-family: 'Space Grotesk', sans-serif;
           color: #1f2a44;
-          margin-bottom: 6px;
+          margin-bottom: 4px;
+          font-size: 1.1rem;
         }
-        .fp-box p { font-size: 0.88rem; color: #64748b; margin-bottom: 20px; }
-        .fp-label { display: block; font-size: 0.8rem; font-weight: 600; color: #4a5568; margin-bottom: 5px; }
+        .fp-box p { font-size: 0.84rem; color: #64748b; margin-bottom: 14px; }
+        .fp-label { display: block; font-size: 0.78rem; font-weight: 600; color: #4a5568; margin-bottom: 4px; }
         .fp-input {
-          width: 100%; padding: 10px 14px;
+          width: 100%; padding: 9px 12px;
           border: 1.5px solid #e2e8f0; border-radius: 10px;
-          font-size: 0.9rem; font-family: 'Inter', sans-serif;
+          font-size: 0.88rem; font-family: 'Inter', sans-serif;
           color: #1f2a44; background: #f8fafc; outline: none;
-          box-sizing: border-box; margin-bottom: 14px;
+          box-sizing: border-box; margin-bottom: 12px;
           transition: border-color 0.15s;
         }
         .fp-input:focus { border-color: #1f2a44; background: #fff; }
+        /* Eye icon fix: pw-wrap extends height by margin-bottom; strip it from input, apply to wrap */
+        .fp-box .pw-wrap { margin-bottom: 12px; }
+        .fp-box .pw-wrap .fp-input { margin-bottom: 0; }
         .fp-btn {
-          width: 100%; padding: 12px;
+          width: 100%; padding: 11px;
           background: #1f2a44; color: #fff;
           border: none; border-radius: 10px;
-          font-size: 0.92rem; font-weight: 700;
+          font-size: 0.9rem; font-weight: 700;
           font-family: 'Inter', sans-serif;
           cursor: pointer; transition: background 0.15s;
-          margin-top: 4px;
+          margin-top: 2px;
         }
         .fp-btn:hover { background: #2d3f68; }
         .fp-btn:disabled { background: #94a3b8; cursor: not-allowed; }
@@ -196,7 +200,7 @@
         <!-- Forgot Password Modal -->
         <div class="fp-overlay" id="fpOverlay">
           <div class="fp-box">
-            <button class="fp-close" id="fpClose">âœ•</button>
+            <button class="fp-close" id="fpClose">✕</button>
             <h3>Reset Password</h3>
             <p>Enter the email address on your account and choose a new password.</p>
 
@@ -217,7 +221,7 @@
         <!-- Policy Modal -->
         <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
             <div class="policy-modal-box" onclick="event.stopPropagation()">
-                <button class="policy-modal-close" onclick="closeModal()">âœ•</button>
+                <button class="policy-modal-close" onclick="closeModal()">✕</button>
                 <div id="policy-modal-content"></div>
             </div>
         </div>
@@ -279,7 +283,7 @@
                 }
 
                 btn.disabled = true;
-                btn.textContent = 'Resettingâ€¦';
+                btn.textContent = 'Resetting…';
                 try {
                     const res  = await fetch('http://localhost:5000/reset-password', {
                         method:  'POST',
@@ -288,7 +292,7 @@
                     });
                     const data = await res.json();
                     if (data.success) {
-                        fpMsg.textContent = 'âœ… Password reset! You can now log in.';
+                        fpMsg.textContent = '✅ Password reset! You can now log in.';
                         fpMsg.className = 'fp-msg success';
                         setTimeout(() => fpOverlay.classList.remove('active'), 2000);
                     } else {
@@ -349,7 +353,7 @@
             // signup-picture.html redirects here with ?registered=1
             if (new URLSearchParams(window.location.search).get('registered') === '1') {
                 const toast = document.createElement('div');
-                toast.textContent = 'âœ… Account created! Please log in.';
+                toast.textContent = '✅ Account created! Please log in.';
                 Object.assign(toast.style, {
                     position:     'fixed',
                     top:          '20px',

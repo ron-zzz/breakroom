@@ -85,7 +85,7 @@
         </style>
     </head>
     <body>
-        <a href="../index.html" class="back-to-home">â† Back to Home</a>
+        <a href="../index.html" class="back-to-home">← Back to Home</a>
 
         <div class="auth-container">
             <div class="auth-image-side">
@@ -117,39 +117,39 @@
                     <div class="confirm-card">
                         <div class="confirm-row">
                             <span class="confirm-label">Full Name</span>
-                            <span class="confirm-value" id="confirm-name">â€”</span>
+                            <span class="confirm-value" id="confirm-name">—</span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Email</span>
-                            <span class="confirm-value" id="confirm-email">â€”</span>
+                            <span class="confirm-value" id="confirm-email">—</span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Date of Birth</span>
-                            <span class="confirm-value" id="confirm-dob">â€”</span>
+                            <span class="confirm-value" id="confirm-dob">—</span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Password</span>
-                            <span class="confirm-value muted" id="confirm-password">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</span>
+                            <span class="confirm-value muted" id="confirm-password">••••••••</span>
                         </div>
                         <!-- Player only -->
                         <div class="confirm-row" id="row-class" style="display:none">
                             <span class="confirm-label">Billiard Class</span>
-                            <span class="confirm-value" id="confirm-class">â€”</span>
+                            <span class="confirm-value" id="confirm-class">—</span>
                         </div>
                         <!-- Owner only -->
                         <div class="confirm-row" id="row-hall" style="display:none">
                             <span class="confirm-label">Hall Name</span>
-                            <span class="confirm-value" id="confirm-hall">â€”</span>
+                            <span class="confirm-value" id="confirm-hall">—</span>
                         </div>
                         <div class="confirm-row" id="row-location" style="display:none">
                             <span class="confirm-label">Location</span>
-                            <span class="confirm-value" id="confirm-location">â€”</span>
+                            <span class="confirm-value" id="confirm-location">—</span>
                         </div>
                     </div>
 
                     <div class="btn-row">
-                        <button class="auth-back-btn" id="back-btn">â† Back</button>
-                        <button class="auth-button" id="confirm-btn">Confirm & Finish â†’</button>
+                        <button class="auth-back-btn" id="back-btn">← Back</button>
+                        <button class="auth-button" id="confirm-btn">Confirm & Finish →</button>
                     </div>
 
                     <div class="auth-divider">
@@ -166,7 +166,7 @@
 
         <div id="policy-modal" class="policy-modal-overlay" onclick="closeModal()">
             <div class="policy-modal-box" onclick="event.stopPropagation()">
-                <button class="policy-modal-close" onclick="closeModal()">âœ•</button>
+                <button class="policy-modal-close" onclick="closeModal()">✕</button>
                 <div id="policy-modal-content"></div>
             </div>
         </div>
@@ -249,7 +249,7 @@
                 const confirmBtn = document.getElementById('confirm-btn');
                 confirmBtn.addEventListener('click', async () => {
                     confirmBtn.disabled     = true;
-                    confirmBtn.textContent  = 'Creating accountâ€¦';
+                    confirmBtn.textContent  = 'Creating account…';
 
                     try {
                         const res    = await fetch('http://localhost:5000/signup', {
@@ -261,17 +261,17 @@
 
                         if (result.success) {
                             localStorage.removeItem('tempSignupData');
-                            alert('Account Created! âœ…');
+                            alert('Account Created! ✅');
                             window.location.href = '../login.html';
                         } else {
                             alert('Error: ' + result.message);
                             confirmBtn.disabled    = false;
-                            confirmBtn.textContent = 'Confirm & Finish â†’';
+                            confirmBtn.textContent = 'Confirm & Finish →';
                         }
                     } catch (err) {
                         alert('Connection failed. Is login.py running in your terminal?');
                         confirmBtn.disabled    = false;
-                        confirmBtn.textContent = 'Confirm & Finish â†’';
+                        confirmBtn.textContent = 'Confirm & Finish →';
                     }
                 });
             }

@@ -721,10 +721,10 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html">Contact</a></li>
       <li class="account-item">
-        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+        <div class="nav-avatar" id="nav-avatar">?</div>
         <ul class="dropdown-menu account-dropdown-menu">
           <li class="account-info">
-            <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+            <div class="account-info-avatar" id="dropdown-avatar">?</div>
             <div class="account-info-text">
               <span class="account-info-name">Juan dela Cruz</span>
               <span class="account-info-email">redacted103@example.com</span>
@@ -732,7 +732,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             </div>
           </li>
           <div class="menu-divider"></div>
-          <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+          <li><a href="#" id="navAccSettingsLink"><span class="menu-icon">⚙️</span> Account Settings</a></li>
           <div class="menu-divider"></div>
           <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
         </ul>
@@ -1135,15 +1135,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <label for="s-address">Street Address</label>
       <input type="text" id="s-address" disabled>
     </div>
-    <div class="settings-row">
-      <div class="settings-field">
-        <label for="s-city">City</label>
-        <input type="text" id="s-city" disabled>
-      </div>
-      <div class="settings-field">
-        <label for="s-province">Province</label>
-        <input type="text" id="s-province" disabled>
-      </div>
+    <div class="settings-field">
+      <label for="s-location">Location</label>
+      <input type="text" id="s-location" placeholder="City, Province" disabled>
     </div>
     <div class="settings-row">
       <div class="settings-field">
@@ -1342,8 +1336,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   // Hall fields
   const fHallName  = document.getElementById('s-hallname');
   const fAddress   = document.getElementById('s-address');
-  const fCity      = document.getElementById('s-city');
-  const fProvince  = document.getElementById('s-province');
+  const fLocation  = document.getElementById('s-location');
   const fPostal    = document.getElementById('s-postal');
   const fContact   = document.getElementById('s-contact');
 
@@ -1359,7 +1352,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const hintOldPw  = document.getElementById('hint-old-pw');
   const hintConPw  = document.getElementById('hint-confirm-pw');
 
-  const hallFields    = [fHallName, fAddress, fCity, fProvince, fPostal, fContact];
+  const hallFields    = [fHallName, fAddress, fLocation, fPostal, fContact];
   const profileFields = [fFirstName, fLastName, fEmail];
   const passwordFields = [fOldPw, fNewPw, fConfirmPw];
   const allInputs     = [...hallFields, ...profileFields, ...passwordFields];
@@ -1391,6 +1384,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   settingsClose.addEventListener('click', closeSettings);
   settingsCancel.addEventListener('click', closeSettings);
   settingsOverlay.addEventListener('click', e => { if (e.target === settingsOverlay) closeSettings(); });
+  const navAccLink = document.getElementById('navAccSettingsLink');
+  if (navAccLink) navAccLink.addEventListener('click', e => { e.preventDefault(); openSettings(); });
 
   // ── Fetch hall + owner data from DB ──────────────────────
   async function fetchAndFill() {
@@ -1431,15 +1426,13 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         currentHallId    = h.hall_id;
         fHallName.value  = str(h.hall_name);
         fAddress.value   = str(h.street_address);
-        fCity.value      = str(h.city);
-        fProvince.value  = str(h.province);
+        fLocation.value  = str(h.location);
         fPostal.value    = str(h.postal_code);
         fContact.value   = str(h.contact_number);
         originalHall = {
           hall_name:      str(h.hall_name),
           street_address: str(h.street_address),
-          city:           str(h.city),
-          province:       str(h.province),
+          location:       str(h.location),
           postal_code:    str(h.postal_code),
           contact_number: str(h.contact_number)
         };
@@ -1528,8 +1521,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const newHall = {
       hall_name:      fHallName.value.trim(),
       street_address: fAddress.value.trim(),
-      city:           fCity.value.trim(),
-      province:       fProvince.value.trim(),
+      location:       fLocation.value.trim(),
       postal_code:    fPostal.value.trim(),
       contact_number: fContact.value.trim()
     };
@@ -1670,8 +1662,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const pic     = picture ? picture : 'index_assets/profile.jpg';
     const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
 
-    document.querySelectorAll('.profile-pic, .account-info-avatar')
-        .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+    const parts    = name.trim().split(' ');
+    const initials = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || '?';
+    const navAv    = document.getElementById('nav-avatar');
+    if (navAv) navAv.textContent = initials;
+    const dropAv   = document.getElementById('dropdown-avatar');
+    if (dropAv) dropAv.textContent = initials;
 
     const nameEl  = document.querySelector('.account-info-name');
     const emailEl = document.querySelector('.account-info-email');
@@ -1711,7 +1707,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         });
     });
 
-    document.querySelector('.profile-pic').addEventListener('click', () => {
+    document.getElementById('nav-avatar').addEventListener('click', () => {
         const r = (localStorage.getItem('user_role') || '').toLowerCase();
         window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
     });
@@ -1773,7 +1769,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     grid.innerHTML = tables.map((t, idx) => `
       <div class="manage-table-card ${t.status}" data-idx="${idx}">
         <div class="manage-table-head">
-          <span class="table-badge-num">T${t.id}</span>
+          <span class="table-badge-num">T${idx + 1}</span>
           <span class="status-dot ${t.status}" id="mtdot-${idx}"></span>
         </div>
         <input class="manage-table-name" type="text" value="${t.name.replace(/"/g,'&quot;')}"
@@ -1825,16 +1821,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const tablesAddBtn     = document.getElementById('tablesAddBtn');
   let currentTables      = [];
 
-  async function openTablesModal() {
-    tablesSaveBtn.disabled    = true;
-    tablesSaveBtn.textContent = 'Loading…';
+  function openTablesModal() {
     tablesOverlay.classList.add('open');
     document.body.style.overflow = 'hidden';
-    try {
-      currentTables = await loadTablesFromDb();
-    } catch (_) {
-      currentTables = [];
-    }
     renderManageTables(currentTables);
     tablesSaveBtn.disabled    = false;
     tablesSaveBtn.textContent = 'Save Changes';

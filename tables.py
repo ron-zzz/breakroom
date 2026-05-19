@@ -11,7 +11,7 @@ def get_db():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
         user=os.getenv("DB_USER", "root"),
-        port=int(os.getenv("DB_PORT", "3306")),
+        port=int(os.getenv("DB_PORT", "3307")),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "breakroomdb")
     )
@@ -71,7 +71,7 @@ def add_booking():
 def get_bookings():
     hall_id = request.args.get('hall_id')
     limit   = int(request.args.get('limit', 0))
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         base = """
@@ -113,7 +113,7 @@ def update_payment_status(booking_id):
     status = data.get('payment_status')
     if status not in ('paid', 'unpaid'):
         return jsonify({"success": False, "message": "Invalid status"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor()
     try:
         cursor.execute(
@@ -136,7 +136,7 @@ def get_tables():
     hall_id  = request.args.get('hall_id')
     if not owner_id and not hall_id:
         return jsonify({"success": False, "message": "owner_id or hall_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         if owner_id:
@@ -235,7 +235,7 @@ def toggle_table_status(table_id):
     so the front-end stays consistent.
     """
     data = request.get_json(silent=True) or {}
-    db     = get_db_connection()
+    db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         # ── 1. Fetch current status ───────────────────────────────────────
@@ -303,12 +303,12 @@ def delete_table(table_id):
 
 @app.route('/halls/<int:hall_id>', methods=['GET'])
 def get_hall(hall_id):
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
             SELECT bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
-                   bh.street_address, bh.city, bh.province,
+                   bh.street_address, bh.location, bh.hours,
                    bh.postal_code, bh.contact_number, bh.header_color,
                    COUNT(DISTINCT bt.table_id)   AS table_count,
                    ROUND(AVG(hr.star_rating), 1) AS avg_rating
@@ -317,7 +317,7 @@ def get_hall(hall_id):
             LEFT JOIN hall_review    hr ON hr.hall_id = bh.hall_id
             WHERE  bh.hall_id = %s
             GROUP  BY bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
-                      bh.street_address, bh.city, bh.province,
+                      bh.street_address, bh.location, bh.hours,
                       bh.postal_code, bh.contact_number, bh.header_color
         """, (hall_id,))
         row = cursor.fetchone()
@@ -338,11 +338,11 @@ def update_hall(hall_id):
     data = request.get_json(silent=True)
     if not data:
         return jsonify({"success": False, "message": "Request body must be valid JSON"}), 400
-    allowed = {'hall_name', 'description', 'street_address', 'city', 'province', 'header_color'}
+    allowed = {'hall_name', 'description', 'street_address', 'location', 'hours', 'header_color'}
     updates = {k: v for k, v in data.items() if k in allowed}
     if not updates:
         return jsonify({"success": False, "message": "No updatable fields provided"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor()
     try:
         set_clause = ", ".join(f"{k} = %s" for k in updates)
@@ -363,7 +363,7 @@ def get_player_bookings():
     customer_id = request.args.get('customer_id')
     if not customer_id:
         return jsonify({"success": False, "message": "customer_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -394,7 +394,7 @@ def get_player_bookings():
 
 @app.route('/tables/<int:table_id>/bookings', methods=['GET'])
 def get_table_bookings(table_id):
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -426,7 +426,7 @@ def hall_stats():
     hall_id = request.args.get('hall_id')
     if not hall_id:
         return jsonify({"success": False, "message": "hall_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -473,7 +473,7 @@ def get_halls():
     try:
         cursor.execute("""
             SELECT bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
-                   bh.street_address, bh.city, bh.province, bh.header_color,
+                   bh.street_address, bh.location, bh.hours, bh.header_color,
                    COUNT(DISTINCT bt.table_id)   AS table_count,
                    MIN(bt.hourly_rate)            AS min_rate,
                    ROUND(AVG(hr.star_rating), 1) AS avg_rating
@@ -481,7 +481,7 @@ def get_halls():
             LEFT JOIN billiard_table bt ON bt.hall_id = bh.hall_id
             LEFT JOIN hall_review    hr ON hr.hall_id = bh.hall_id
             GROUP  BY bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
-                      bh.street_address, bh.city, bh.province, bh.header_color
+                      bh.street_address, bh.location, bh.hours, bh.header_color
             ORDER  BY bh.hall_id ASC
         """)
         rows = cursor.fetchall()
@@ -502,7 +502,7 @@ def player_stats():
     player_id = request.args.get('player_id')
     if not player_id:
         return jsonify({"success": False, "message": "player_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""

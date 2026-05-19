@@ -264,10 +264,22 @@
 }
 
 /* ── Single-column header (no slideshow) ── */
+:root {
+    --hdr-from: #0b0745;
+    --hdr-to: #1d3a8a;
+}
 .cat_header {
     grid-template-columns: 1fr;
     background: linear-gradient(135deg, #0b0745 0%, #1d3a8a 100%);
     transition: background 0.4s ease;
+}
+.table_badge,
+.table_book_btn {
+    background: linear-gradient(135deg, var(--hdr-from), var(--hdr-to)) !important;
+}
+.table_card_head,
+.table_card_top {
+    background: color-mix(in srgb, var(--hdr-from) 10%, #f2f5fa) !important;
 }
 
 .color-preview-bar {
@@ -320,10 +332,10 @@
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
                     <li class="account-item">
-                        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        <div class="nav-avatar" id="nav-avatar">?</div>
                         <ul class="dropdown-menu account-dropdown-menu">
                             <li class="account-info">
-                                <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+                                <div class="account-info-avatar" id="dropdown-avatar">?</div>
                                 <div class="account-info-text">
                                     <span class="account-info-name">Juan dela Cruz</span>
                                     <span class="account-info-email">redacted103@example.com</span>
@@ -331,7 +343,7 @@
                                 </div>
                             </li>
                             <div class="menu-divider"></div>
-                            <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+                            <li><a href="#" id="navAccSettingsLink"><span class="menu-icon">⚙️</span> Account Settings</a></li>
                             <div class="menu-divider"></div>
                             <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
                         </ul>
@@ -1061,6 +1073,8 @@
                                 if (color.from && color.to) {
                                     document.querySelector('.cat_header').style.background =
                                         `linear-gradient(135deg, ${color.from} 0%, ${color.to} 100%)`;
+                                    document.documentElement.style.setProperty('--hdr-from', color.from);
+                                    document.documentElement.style.setProperty('--hdr-to', color.to);
                                 }
                             } catch (_) {}
                         }
@@ -1157,9 +1171,9 @@
                         if (infoHall) infoHall.textContent = h.hall_name;
 
                         const locText = document.querySelector('.cat_header_loc_text_body');
-                        if (locText && h.city) locText.textContent = h.city;
+                        if (locText && h.location) locText.textContent = h.location;
                         const hoursText = document.querySelector('.cat_header_time_text_body');
-                        if (hoursText && h.province) hoursText.textContent = h.province;
+                        if (hoursText && h.hours) hoursText.textContent = h.hours;
 
                         if (h.avg_rating) {
                             const ratingText = document.querySelector('.cat_header_rating_text_body');
@@ -1174,9 +1188,9 @@
                             const ci = document.getElementById('edit-hall-close');
                             const di = document.getElementById('edit-hall-desc');
                             if (ni) ni.value = h.hall_name || '';
-                            if (li) li.value = h.street_address || h.city || '';
-                            if (oi && ci && h.province) {
-                                const parts = h.province.split(' – ');
+                            if (li) li.value = h.location || '';
+                            if (oi && ci && h.hours) {
+                                const parts = h.hours.split(' – ');
                                 if (parts.length === 2) {
                                     oi.value = parts[0].trim();
                                     ci.value = parts[1].trim();
@@ -1233,8 +1247,20 @@
                 // Will be set from DB after hall fetch (see below)
 
                 function applyHeaderBg(colorObj) {
-                    const bg = `linear-gradient(135deg, ${colorObj.from} 0%, ${colorObj.to} 100%)`;
-                    document.querySelector('.cat_header').style.background = bg;
+                    const gradient = `linear-gradient(135deg, ${colorObj.from} 0%, ${colorObj.to} 100%)`;
+                    document.querySelector('.cat_header').style.background = gradient;
+
+                    // Update CSS vars (picked up by cards rendered after this call)
+                    document.documentElement.style.setProperty('--hdr-from', colorObj.from);
+                    document.documentElement.style.setProperty('--hdr-to', colorObj.to);
+
+                    // Directly repaint already-rendered cards for live preview
+                    const n = parseInt(colorObj.from.replace('#', ''), 16);
+                    const tint = `rgba(${(n>>16)&0xff},${(n>>8)&0xff},${n&0xff},0.10)`;
+                    document.querySelectorAll('.table_badge').forEach(el => el.style.background = gradient);
+                    document.querySelectorAll('.table_book_btn').forEach(el => el.style.background = gradient);
+                    document.querySelectorAll('.table_card_head').forEach(el => el.style.background = tint);
+                    document.querySelectorAll('.table_card_top').forEach(el => el.style.background = tint);
                 }
 
                 function applyPreview(colorObj) {
@@ -1321,8 +1347,8 @@
                     msg.textContent     = '';
 
                     try {
-                        const payload = { hall_name: newName, city: newCity, street_address: newCity };
-                        if (newProv)  payload.province     = newProv;
+                        const payload = { hall_name: newName, location: newCity, street_address: newCity };
+                        if (newProv)  payload.hours        = newProv;
                         if (newDesc)  payload.description  = newDesc;
                         if (activeColor) payload.header_color = JSON.stringify(activeColor);
 
@@ -1376,8 +1402,12 @@
             const pic     = picture ? picture : 'index_assets/profile.jpg';
             const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
 
-            document.querySelectorAll('.profile-pic, .account-info-avatar')
-                .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+            const parts    = name.trim().split(' ');
+            const initials = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || '?';
+            const navAv    = document.getElementById('nav-avatar');
+            if (navAv) navAv.textContent = initials;
+            const dropAv   = document.getElementById('dropdown-avatar');
+            if (dropAv) dropAv.textContent = initials;
 
             const nameEl  = document.querySelector('.account-info-name');
             const emailEl = document.querySelector('.account-info-email');
@@ -1417,7 +1447,7 @@
                 });
             });
 
-            document.querySelector('.profile-pic').addEventListener('click', () => {
+            document.getElementById('nav-avatar').addEventListener('click', () => {
                 const r = (localStorage.getItem('user_role') || '').toLowerCase();
                 window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
             });

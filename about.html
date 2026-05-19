@@ -39,10 +39,10 @@
                     <li><a href="about.html">About</a></li>
                     <li><a href="contact.html">Contact</a></li>
                     <li class="account-item">
-                        <img src="index_assets/profile.jpg" alt="Profile" class="profile-pic">
+                        <div class="nav-avatar" id="nav-avatar">?</div>
                         <ul class="dropdown-menu account-dropdown-menu">
                             <li class="account-info">
-                                <img src="index_assets/profile.jpg" alt="Profile" class="account-info-avatar">
+                                <div class="account-info-avatar" id="dropdown-avatar">?</div>
                                 <div class="account-info-text">
                                     <span class="account-info-name">Juan dela Cruz</span>
                                     <span class="account-info-email">redacted103@example.com</span>
@@ -50,7 +50,7 @@
                                 </div>
                             </li>
                             <div class="menu-divider"></div>
-                            <li><a href="account-settings.html"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+                            <li><a href="#" id="navAccSettingsLink"><span class="menu-icon">⚙️</span> Account Settings</a></li>
                             <div class="menu-divider"></div>
                             <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
                         </ul>
@@ -296,8 +296,12 @@
             const pic     = picture ? picture : 'index_assets/profile.jpg';
             const tag     = role.toLowerCase() === 'owner' ? '🏠 Owner' : (role ? '🎱 Player' : '');
 
-            document.querySelectorAll('.profile-pic, .account-info-avatar')
-                .forEach(img => { img.src = pic; img.onerror = () => { img.src = 'index_assets/profile.jpg'; }; });
+            const parts    = name.trim().split(' ');
+            const initials = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || '?';
+            const navAv    = document.getElementById('nav-avatar');
+            if (navAv) navAv.textContent = initials;
+            const dropAv   = document.getElementById('dropdown-avatar');
+            if (dropAv) dropAv.textContent = initials;
 
             const nameEl  = document.querySelector('.account-info-name');
             const emailEl = document.querySelector('.account-info-email');
@@ -337,7 +341,7 @@
                 });
             });
 
-            document.querySelector('.profile-pic').addEventListener('click', () => {
+            document.getElementById('nav-avatar').addEventListener('click', () => {
                 const r = (localStorage.getItem('user_role') || '').toLowerCase();
                 window.location.href = r === 'owner' ? 'ownerhub.html' : (r ? 'playerhub.html' : 'login.html');
             });

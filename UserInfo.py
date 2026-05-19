@@ -11,7 +11,7 @@ def get_db():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
         user=os.getenv("DB_USER", "root"),
-        port=int(os.getenv("DB_PORT", "3306")),
+        port=int(os.getenv("DB_PORT", "3307")),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "breakroomdb")
     )
@@ -193,7 +193,7 @@ def get_hall(owner_id):
     try:
         cursor.execute(
             """
-            SELECT hall_id, hall_name, street_address, city, province,
+            SELECT hall_id, hall_name, street_address, location, hours,
                    postal_code, contact_number, created_at
             FROM   billiard_hall
             WHERE  owner_id = %s
@@ -205,7 +205,7 @@ def get_hall(owner_id):
         if not hall:
             return jsonify({"success": False, "message": "No hall found for this owner"}), 404
 
-        str_fields = ["hall_name", "street_address", "city", "province",
+        str_fields = ["hall_name", "street_address", "location", "hours",
                       "postal_code", "contact_number"]
         for k, v in hall.items():
             if hasattr(v, 'isoformat'):
@@ -228,7 +228,7 @@ def get_hall(owner_id):
 def update_hall(hall_id):
     data = request.json or {}
 
-    allowed = ["hall_name", "street_address", "city", "province",
+    allowed = ["hall_name", "street_address", "location", "hours",
                "postal_code", "contact_number"]
     updates = {}
     for field in allowed:
@@ -252,7 +252,7 @@ def update_hall(hall_id):
 
         cursor2 = db.cursor(dictionary=True)
         cursor2.execute(
-            "SELECT hall_id, hall_name, street_address, city, province FROM billiard_hall WHERE hall_id = %s",
+            "SELECT hall_id, hall_name, street_address, location, hours FROM billiard_hall WHERE hall_id = %s",
             (hall_id,)
         )
         row = cursor2.fetchone()

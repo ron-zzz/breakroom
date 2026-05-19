@@ -11,7 +11,7 @@ def get_db():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
         user=os.getenv("DB_USER", "root"),
-        port=int(os.getenv("DB_PORT", "3306")),
+        port=int(os.getenv("DB_PORT", "3307")),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "breakroomdb")
     )
@@ -80,21 +80,15 @@ def signup():
         # The owner is immediately linked to their hall so they
         # can start adding tables after logging in.
         if role == "owner" and hall_name:
-            city     = hall_location or ""
-            province = ""
-            # Try to split "City, Province" if the user typed a comma
-            if hall_location and "," in hall_location:
-                parts    = hall_location.split(",", 1)
-                city     = parts[0].strip()
-                province = parts[1].strip()
+            location = (hall_location or "").strip()
 
             cursor.execute(
                 """
                 INSERT INTO billiard_hall
-                    (owner_id, hall_name, street_address, city, province)
-                VALUES (%s, %s, %s, %s, %s)
+                    (owner_id, hall_name, street_address, location)
+                VALUES (%s, %s, %s, %s)
                 """,
-                (user_id, hall_name, "", city, province)
+                (user_id, hall_name, "", location)
             )
 
         db.commit()
