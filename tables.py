@@ -11,7 +11,7 @@ def get_db():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
         user=os.getenv("DB_USER", "root"),
-        port=int(os.getenv("DB_PORT", "3306")),
+        port=int(os.getenv("DB_PORT", "3307")),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "breakroomdb")
     )
@@ -71,7 +71,7 @@ def add_booking():
 def get_bookings():
     hall_id = request.args.get('hall_id')
     limit   = int(request.args.get('limit', 0))
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         base = """
@@ -113,7 +113,7 @@ def update_payment_status(booking_id):
     status = data.get('payment_status')
     if status not in ('paid', 'unpaid'):
         return jsonify({"success": False, "message": "Invalid status"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor()
     try:
         cursor.execute(
@@ -136,7 +136,7 @@ def get_tables():
     hall_id  = request.args.get('hall_id')
     if not owner_id and not hall_id:
         return jsonify({"success": False, "message": "owner_id or hall_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         if owner_id:
@@ -235,7 +235,7 @@ def toggle_table_status(table_id):
     so the front-end stays consistent.
     """
     data = request.get_json(silent=True) or {}
-    db     = get_db_connection()
+    db     = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         # ── 1. Fetch current status ───────────────────────────────────────
@@ -303,7 +303,7 @@ def delete_table(table_id):
 
 @app.route('/halls/<int:hall_id>', methods=['GET'])
 def get_hall(hall_id):
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -342,7 +342,7 @@ def update_hall(hall_id):
     updates = {k: v for k, v in data.items() if k in allowed}
     if not updates:
         return jsonify({"success": False, "message": "No updatable fields provided"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor()
     try:
         set_clause = ", ".join(f"{k} = %s" for k in updates)
@@ -363,7 +363,7 @@ def get_player_bookings():
     customer_id = request.args.get('customer_id')
     if not customer_id:
         return jsonify({"success": False, "message": "customer_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -394,7 +394,7 @@ def get_player_bookings():
 
 @app.route('/tables/<int:table_id>/bookings', methods=['GET'])
 def get_table_bookings(table_id):
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -426,7 +426,7 @@ def hall_stats():
     hall_id = request.args.get('hall_id')
     if not hall_id:
         return jsonify({"success": False, "message": "hall_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -502,7 +502,7 @@ def player_stats():
     player_id = request.args.get('player_id')
     if not player_id:
         return jsonify({"success": False, "message": "player_id required"}), 400
-    db = get_db_connection()
+    db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
@@ -553,4 +553,4 @@ def player_stats():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5001)

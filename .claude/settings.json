@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Process -Id 2848 2>&1; \\(Get-WmiObject Win32_Process -Filter \"ProcessId=2848\"\\).ExecutablePath)",
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Recurse -Directory | Where-Object {$_.Name -match \"k8s|kubernetes|helm|charts\"} | Select-Object -ExpandProperty FullName)"
+    ]
+  }
+}
