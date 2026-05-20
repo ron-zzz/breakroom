@@ -232,25 +232,92 @@
 /* ── Booking result modal ── */
 .booking-result-overlay {
     display: none; position: fixed; inset: 0; z-index: 1200;
-    background: rgba(15,22,40,0.6); backdrop-filter: blur(6px);
+    background: rgba(15,22,40,0.55); backdrop-filter: blur(8px);
     align-items: center; justify-content: center;
 }
 .booking-result-overlay.open { display: flex; }
+
+@keyframes brm-pop {
+    from { opacity: 0; transform: scale(0.82) translateY(24px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+@keyframes brm-icon-in {
+    from { transform: scale(0) rotate(-15deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+}
+@keyframes brm-check-draw {
+    from { stroke-dashoffset: 60; }
+    to   { stroke-dashoffset: 0; }
+}
+@keyframes brm-fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
 .booking-result-modal {
-    background: #fff; border-radius: 20px; width: 90%; max-width: 400px;
-    padding: 36px 32px; text-align: center;
-    box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+    background: #fff; border-radius: 24px; width: 90%; max-width: 400px;
+    text-align: center; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(15,22,40,0.28);
     font-family: 'Inter', sans-serif;
+    animation: brm-pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-.booking-result-icon { font-size: 2.8rem; margin-bottom: 14px; }
-.booking-result-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 700; color: #1f2a44; margin-bottom: 10px; }
-.booking-result-body { font-size: 0.88rem; color: #4a5568; line-height: 1.8; margin-bottom: 26px; }
+.brm-top { padding: 36px 32px 24px; }
+.brm-icon-wrap {
+    width: 76px; height: 76px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 22px;
+    animation: brm-icon-in 0.42s 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.brm-icon-wrap.success {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    box-shadow: 0 8px 28px rgba(34,197,94,0.38);
+}
+.brm-icon-wrap.error {
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    box-shadow: 0 8px 28px rgba(220,38,38,0.3);
+}
+.brm-icon-wrap.warning {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    box-shadow: 0 8px 28px rgba(217,119,6,0.3);
+}
+.brm-icon-wrap.info {
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+    box-shadow: 0 8px 28px rgba(37,99,235,0.3);
+}
+.booking-result-icon { font-size: 2.2rem; line-height: 1; color: #fff; display: flex; align-items: center; justify-content: center; }
+.brm-check-svg { display: block; }
+.brm-check-path {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: brm-check-draw 0.45s 0.52s ease forwards;
+}
+.booking-result-title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.22rem; font-weight: 700; color: #1f2a44;
+    margin-bottom: 8px;
+    animation: brm-fade-up 0.35s 0.28s ease both;
+}
+.booking-result-body {
+    font-size: 0.875rem; color: #64748b; line-height: 1.9;
+    animation: brm-fade-up 0.35s 0.38s ease both;
+}
+.brm-footer {
+    background: #f8fafc; border-top: 1px solid #edf0f7;
+    padding: 18px 32px;
+    animation: brm-fade-up 0.35s 0.46s ease both;
+}
 .booking-result-ok {
-    background: #1f2a44; color: #fff; border: none; border-radius: 99px;
-    padding: 11px 40px; font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.15s;
+    background: linear-gradient(135deg, #1f2a44 0%, #2d3e5e 100%);
+    color: #fff; border: none; border-radius: 12px; width: 100%;
+    padding: 13px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(31,42,68,0.22);
+    transition: transform 0.15s, box-shadow 0.15s;
 }
-.booking-result-ok:hover { background: #2d3e5e; }
+.booking-result-ok:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(31,42,68,0.32);
+}
+.booking-result-ok:active { transform: translateY(0); }
 /* select inside .form_group matches date/time input styling */
 .form_group select {
     font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: #1a2235;
@@ -560,10 +627,16 @@
         <!-- Booking Result Modal -->
         <div class="booking-result-overlay" id="bookingResultOverlay">
             <div class="booking-result-modal">
-                <div id="bookingResultIcon" class="booking-result-icon"></div>
-                <div id="bookingResultTitle" class="booking-result-title"></div>
-                <div id="bookingResultBody" class="booking-result-body"></div>
-                <button class="booking-result-ok" id="bookingResultOK">OK</button>
+                <div class="brm-top">
+                    <div id="bookingResultIconWrap" class="brm-icon-wrap success">
+                        <div id="bookingResultIcon" class="booking-result-icon"></div>
+                    </div>
+                    <div id="bookingResultTitle" class="booking-result-title"></div>
+                    <div id="bookingResultBody" class="booking-result-body"></div>
+                </div>
+                <div class="brm-footer">
+                    <button class="booking-result-ok" id="bookingResultOK">OK</button>
+                </div>
             </div>
         </div>
 
@@ -859,10 +932,27 @@
                 }
             });
 
-            function showBookingResult(icon, title, bodyHTML) {
-                document.getElementById('bookingResultIcon').textContent  = icon;
+            function showBookingResult(icon, title, bodyHTML, type = 'info') {
+                const iconDiv  = document.getElementById('bookingResultIcon');
+                const iconWrap = document.getElementById('bookingResultIconWrap');
+                iconWrap.className = 'brm-icon-wrap ' + type;
+
+                if (type === 'success') {
+                    iconDiv.innerHTML = `<svg class="brm-check-svg" viewBox="0 0 44 44" width="44" height="44" fill="none">
+                        <polyline class="brm-check-path" points="9,24 19,33 35,13"
+                            stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>`;
+                } else {
+                    iconDiv.textContent = icon;
+                }
+
                 document.getElementById('bookingResultTitle').textContent = title;
                 document.getElementById('bookingResultBody').innerHTML    = bodyHTML;
+
+                // Re-trigger animations each time modal opens
+                const modal = document.querySelector('.booking-result-modal');
+                [modal, iconWrap].forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
+
                 bookingResultOverlay.classList.add('open');
                 document.body.style.overflow = 'hidden';
             }
@@ -887,7 +977,7 @@
                 if (new URLSearchParams(window.location.search).get('mode') === 'preview') return;
 
                 if (!selectedTableId) {
-                    showBookingResult('⚠️', 'No Table Selected', 'Please select a table before confirming your booking.');
+                    showBookingResult('⚠️', 'No Table Selected', 'Please select a table before confirming your booking.', 'warning');
                     return;
                 }
 
@@ -895,22 +985,22 @@
                 const timeVal    = document.getElementById('booking_time').value;
                 const paymentVal = document.getElementById('booking_payment').value;
 
-                if (!dateVal)    { showBookingResult('📅', 'Missing Date', 'Please pick a date for your booking.'); return; }
-                if (!timeVal)    { showBookingResult('🕐', 'Missing Time', 'Please pick a time for your booking.'); return; }
+                if (!dateVal)    { showBookingResult('📅', 'Missing Date', 'Please pick a date for your booking.', 'warning'); return; }
+                if (!timeVal)    { showBookingResult('🕐', 'Missing Time', 'Please pick a time for your booking.', 'warning'); return; }
                 if (new Date(`${dateVal}T${timeVal}:00`) < new Date()) {
-                    showBookingResult('⏰', 'Invalid Time', 'The selected date and time is in the past. Please choose a future time slot.');
+                    showBookingResult('⏰', 'Invalid Time', 'The selected date and time is in the past. Please choose a future time slot.', 'warning');
                     return;
                 }
-                if (!paymentVal) { showBookingResult('💳', 'No Payment Method', 'Please select a payment method to continue.'); return; }
+                if (!paymentVal) { showBookingResult('💳', 'No Payment Method', 'Please select a payment method to continue.', 'warning'); return; }
 
                 const phoneVal = document.getElementById('booking_phone').value.trim();
                 if (paymentVal === 'GCash' || paymentVal === 'Maya') {
                     if (!phoneVal) {
-                        showBookingResult('📱', 'Phone Number Required', `Please enter your phone number for ${paymentVal} payment.`);
+                        showBookingResult('📱', 'Phone Number Required', `Please enter your phone number for ${paymentVal} payment.`, 'warning');
                         return;
                     }
                     if (phoneVal.length !== 11 || !phoneVal.startsWith('09')) {
-                        showBookingResult('📱', 'Invalid Phone Number', 'Phone number must be 11 digits and start with 09 (e.g. 09XXXXXXXXX).');
+                        showBookingResult('📱', 'Invalid Phone Number', 'Phone number must be 11 digits and start with 09 (e.g. 09XXXXXXXXX).', 'warning');
                         return;
                     }
                 }
@@ -963,9 +1053,9 @@
                             ${fmtDate}<br>
                             ${fmtStart} – ${fmtEnd}<br>
                             Duration: ${currentValue} hr${currentValue !== 1 ? 's' : ''}<br>
-                            Total: ₱${currentValue * RATE}<br>
+                            Total: &#8369;${currentValue * RATE}<br>
                             Payment: ${paymentVal}
-                        `);
+                        `, 'success');
 
                         selectedTableId   = null;
                         selectedTableName = null;
@@ -980,13 +1070,13 @@
                         setSlider(MIN, true);
                         loadTableStatuses();
                     } else if (res.status === 409) {
-                        showBookingResult('⛔', 'Booking Conflict', result.error);
+                        showBookingResult('⛔', 'Booking Conflict', result.error, 'error');
                     } else {
-                        showBookingResult('❌', 'Booking Failed', result.error || 'An unexpected error occurred.');
+                        showBookingResult('❌', 'Booking Failed', result.error || 'An unexpected error occurred.', 'error');
                     }
 
                 } catch (err) {
-                    showBookingResult('🔌', 'Server Unreachable', 'Could not reach the server. Make sure run_all.py is running.');
+                    showBookingResult('🔌', 'Server Unreachable', 'Could not reach the server. Make sure run_all.py is running.', 'error');
                     console.error(err);
                 } finally {
                     this.textContent = 'Confirm Booking';
@@ -1460,5 +1550,154 @@
             }
         })();
     </script>
+    <!-- ═══ NAV ACCOUNT SETTINGS OVERLAY ═══ -->
+<div class="settings-overlay" id="navSettingsOverlay">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="Account Settings">
+    <div class="settings-modal-header">
+      <h2>⚙ Account Settings</h2>
+      <button class="settings-close" id="navSettingsClose">✕</button>
+    </div>
+    <p class="settings-section-title">Profile</p>
+    <div class="settings-row">
+      <div class="settings-field"><label for="ns-firstname">First Name</label><input type="text" id="ns-firstname" disabled></div>
+      <div class="settings-field"><label for="ns-lastname">Last Name</label><input type="text" id="ns-lastname" disabled></div>
+    </div>
+    <div class="settings-field"><label for="ns-email">Email Address</label><input type="email" id="ns-email" disabled></div>
+    <div id="ns-player-section" style="display:none">
+      <p class="settings-section-title">Player Info</p>
+      <div class="settings-field">
+        <label for="ns-bilclass">Billiard Class</label>
+        <select id="ns-bilclass" disabled>
+          <option value="">— Not set —</option>
+          <option value="A">Class A (Highest)</option>
+          <option value="B">Class B</option>
+          <option value="C">Class C</option>
+          <option value="D">Class D</option>
+          <option value="E">Class E (Lowest)</option>
+        </select>
+        <span class="field-helper">Required to join tournaments.</span>
+      </div>
+    </div>
+    <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
+    <div class="settings-field">
+      <label for="ns-old-pw">Old Password</label>
+      <div class="pw-wrap"><input type="password" id="ns-old-pw" placeholder="Enter current password" disabled><button class="pw-eye" type="button" tabindex="-1" onclick="nsTogglePw('ns-old-pw',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <span class="field-hint" id="ns-hint-old-pw"></span>
+    </div>
+    <div class="settings-field">
+      <label for="ns-new-pw">New Password</label>
+      <div class="pw-wrap"><input type="password" id="ns-new-pw" placeholder="Min. 8 characters" disabled><button class="pw-eye" type="button" tabindex="-1" onclick="nsTogglePw('ns-new-pw',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+    </div>
+    <div class="settings-field">
+      <label for="ns-confirm-pw">Confirm New Password</label>
+      <div class="pw-wrap"><input type="password" id="ns-confirm-pw" placeholder="Re-enter new password" disabled><button class="pw-eye" type="button" tabindex="-1" onclick="nsTogglePw('ns-confirm-pw',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <span class="field-hint" id="ns-hint-confirm-pw"></span>
+    </div>
+    <div class="settings-actions">
+      <button class="settings-btn-cancel" id="navSettingsCancel">Cancel</button>
+      <button class="settings-btn-edit" id="navSettingsActionBtn">Edit Profile</button>
+    </div>
+  </div>
+</div>
+<script>
+function nsTogglePw(id, btn) {
+    const inp = document.getElementById(id), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.querySelector('.pw-eye-open').style.display  = show ? 'none' : '';
+    btn.querySelector('.pw-eye-closed').style.display = show ? '' : 'none';
+}
+(function () {
+    const API = 'http://localhost:5000';
+    const ov = document.getElementById('navSettingsOverlay');
+    const link = document.getElementById('navAccSettingsLink');
+    const fFirst = document.getElementById('ns-firstname'), fLast = document.getElementById('ns-lastname');
+    const fEmail = document.getElementById('ns-email'), fBil = document.getElementById('ns-bilclass');
+    const fOld = document.getElementById('ns-old-pw'), fNew = document.getElementById('ns-new-pw'), fCon = document.getElementById('ns-confirm-pw');
+    const hOld = document.getElementById('ns-hint-old-pw'), hCon = document.getElementById('ns-hint-confirm-pw');
+    const aBtn = document.getElementById('navSettingsActionBtn'), pSec = document.getElementById('ns-player-section');
+    const allInputs = [fFirst, fLast, fEmail, fBil, fOld, fNew, fCon];
+    let editing = false, origData = {}, pwOk = true, matchOk = true;
+    function setEditing(v) { editing = v; allInputs.forEach(el => { if (el) el.disabled = !v; }); aBtn.textContent = v ? 'Save Changes' : 'Edit Profile'; }
+    function clearPw() { [fOld, fNew, fCon].forEach(f => { if (f) f.value = ''; }); hOld.textContent = ''; hOld.className = 'field-hint'; hCon.textContent = ''; hCon.className = 'field-hint'; pwOk = true; matchOk = true; }
+    async function fill() {
+        const uid = localStorage.getItem('user_id'), role = localStorage.getItem('user_role');
+        pSec.style.display = role === 'customer' ? '' : 'none';
+        if (!uid) return;
+        try {
+            const data = await (await fetch(`${API}/user/${uid}`)).json();
+            if (!data.success) return;
+            const u = data.user, p = (u.full_name || '').split(' ');
+            fFirst.value = p[0] || ''; fLast.value = p.slice(1).join(' ') || ''; fEmail.value = u.email || '';
+            if (fBil) fBil.value = (u.billiard_class || '').toUpperCase();
+            origData = { first: fFirst.value, last: fLast.value, email: fEmail.value, billiard_class: fBil ? fBil.value : '' };
+        } catch (_) {
+            const n = localStorage.getItem('user_name') || '', p = n.split(' ');
+            fFirst.value = p[0] || ''; fLast.value = p.slice(1).join(' ') || ''; fEmail.value = localStorage.getItem('user_email') || '';
+            if (fBil) fBil.value = localStorage.getItem('user_billiard_class') || '';
+            origData = { first: fFirst.value, last: fLast.value, email: fEmail.value, billiard_class: fBil ? fBil.value : '' };
+        }
+    }
+    async function open() { setEditing(false); clearPw(); await fill(); ov.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function close() { ov.classList.remove('open'); document.body.style.overflow = ''; setEditing(false); clearPw(); }
+    if (link) link.addEventListener('click', e => { e.preventDefault(); open(); });
+    document.getElementById('navSettingsClose').addEventListener('click', close);
+    document.getElementById('navSettingsCancel').addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    fOld.addEventListener('blur', async () => {
+        if (!fOld.value) { hOld.textContent = ''; hOld.className = 'field-hint'; pwOk = true; return; }
+        const uid = localStorage.getItem('user_id');
+        try {
+            const r = await fetch(`${API}/user/${uid}/password`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ old_password: fOld.value, new_password: '__CHECK_ONLY__' }) });
+            pwOk = r.status !== 401;
+            hOld.textContent = pwOk ? '✓ Password confirmed' : '✗ Incorrect password';
+            hOld.className = 'field-hint ' + (pwOk ? 'ok' : 'error');
+        } catch (_) { pwOk = true; }
+    });
+    fCon.addEventListener('input', () => {
+        if (!fCon.value) { hCon.textContent = ''; hCon.className = 'field-hint'; matchOk = true; return; }
+        matchOk = fCon.value === fNew.value;
+        hCon.textContent = matchOk ? '✓ Passwords match' : '✗ Passwords do not match';
+        hCon.className = 'field-hint ' + (matchOk ? 'ok' : 'error');
+    });
+    aBtn.addEventListener('click', async () => {
+        if (!editing) { setEditing(true); return; }
+        const uid = localStorage.getItem('user_id');
+        const nf = fFirst.value.trim(), nl = fLast.value.trim(), ne = fEmail.value.trim(), nb = fBil ? fBil.value : '';
+        const changed = nf !== origData.first || nl !== origData.last || ne !== origData.email || nb !== origData.billiard_class;
+        const pwTried = fOld.value || fNew.value || fCon.value;
+        if (!changed && !pwTried) { close(); return; }
+        if (pwTried) {
+            if (!fOld.value || !fNew.value) { hOld.textContent = '✗ Fill in all password fields'; hOld.className = 'field-hint error'; return; }
+            if (fNew.value.length < 8) { hOld.textContent = '✗ New password must be at least 8 characters'; hOld.className = 'field-hint error'; return; }
+            if (!matchOk) { hCon.textContent = '✗ Passwords do not match'; hCon.className = 'field-hint error'; return; }
+            if (!pwOk) { hOld.textContent = '✗ Incorrect password'; hOld.className = 'field-hint error'; return; }
+        }
+        aBtn.disabled = true; aBtn.textContent = 'Saving…';
+        let ok = true;
+        if (changed) {
+            try {
+                const d = await (await fetch(`${API}/user/${uid}/profile`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first_name: nf, last_name: nl, email: ne, billiard_class: nb }) })).json();
+                if (d.success) {
+                    localStorage.setItem('user_name', d.full_name); localStorage.setItem('user_email', ne);
+                    if (nb) localStorage.setItem('user_billiard_class', nb); else localStorage.removeItem('user_billiard_class');
+                    const pts = d.full_name.trim().split(' ');
+                    const ini = ((pts[0]?.[0] || '') + (pts[1]?.[0] || pts[0]?.[1] || '')).toUpperCase() || '?';
+                    const nAv = document.getElementById('nav-avatar'); if (nAv) nAv.textContent = ini;
+                    const dAv = document.getElementById('dropdown-avatar'); if (dAv) dAv.textContent = ini;
+                } else { ok = false; alert(d.message || 'Failed to save profile.'); }
+            } catch (_) { ok = false; alert('Could not connect to server.'); }
+        }
+        if (pwTried && ok) {
+            try {
+                const d = await (await fetch(`${API}/user/${uid}/password`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ old_password: fOld.value, new_password: fNew.value }) })).json();
+                if (!d.success) { ok = false; hOld.textContent = d.message || 'Password update failed.'; hOld.className = 'field-hint error'; }
+            } catch (_) { ok = false; alert('Could not connect to server.'); }
+        }
+        aBtn.disabled = false; aBtn.textContent = 'Save Changes';
+        if (ok) close();
+    });
+})();
+</script>
+
     </body>
 </html>

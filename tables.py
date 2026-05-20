@@ -466,6 +466,45 @@ def hall_stats():
         db.close()
 
 
+@app.route('/weekly_revenue', methods=['GET'])
+def weekly_revenue():
+    hall_id = request.args.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        # DAYOFWEEK: 1=Sun 2=Mon 3=Tue 4=Wed 5=Thu 6=Fri 7=Sat
+        # YEARWEEK mode 1 = ISO week (Monday start)
+        cursor.execute("""
+            SELECT
+                DAYOFWEEK(b.start_time) AS dow,
+                COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue
+            FROM booking b
+            JOIN billiard_table bt ON b.table_id = bt.table_id
+            WHERE bt.hall_id = %s
+              AND YEARWEEK(b.start_time, 1) = YEARWEEK(NOW(), 1)
+            GROUP BY DAYOFWEEK(b.start_time)
+        """, (hall_id,))
+        rows = cursor.fetchall()
+        dow_map = {r['dow']: float(r['revenue']) for r in rows}
+        days = [
+            {'day': 'Mon', 'revenue': dow_map.get(2, 0)},
+            {'day': 'Tue', 'revenue': dow_map.get(3, 0)},
+            {'day': 'Wed', 'revenue': dow_map.get(4, 0)},
+            {'day': 'Thu', 'revenue': dow_map.get(5, 0)},
+            {'day': 'Fri', 'revenue': dow_map.get(6, 0)},
+            {'day': 'Sat', 'revenue': dow_map.get(7, 0)},
+            {'day': 'Sun', 'revenue': dow_map.get(1, 0)},
+        ]
+        return jsonify({"success": True, "days": days})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
 @app.route('/halls', methods=['GET'])
 def get_halls():
     db = get_db()
@@ -474,9 +513,9 @@ def get_halls():
         cursor.execute("""
             SELECT bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
                    bh.street_address, bh.location, bh.hours, bh.header_color,
-                   COUNT(DISTINCT bt.table_id)   AS table_count,
-                   MIN(bt.hourly_rate)            AS min_rate,
-                   ROUND(AVG(hr.star_rating), 1) AS avg_rating
+                   COUNT(DISTINCT bt.table_id)          AS table_count,
+                   ROUND(AVG(bt.hourly_rate), 0)         AS avg_rate,
+                   ROUND(AVG(hr.star_rating), 1)         AS avg_rating
             FROM   billiard_hall bh
             LEFT JOIN billiard_table bt ON bt.hall_id = bh.hall_id
             LEFT JOIN hall_review    hr ON hr.hall_id = bh.hall_id
@@ -486,7 +525,7 @@ def get_halls():
         """)
         rows = cursor.fetchall()
         for r in rows:
-            for k in ('min_rate', 'avg_rating'):
+            for k in ('avg_rate', 'avg_rating'):
                 if r[k] is not None:
                     r[k] = float(r[k])
         return jsonify({"success": True, "halls": rows})

@@ -1809,6 +1809,23 @@ footer {
   outline: none;
 }
 
+.form-group input.input-error {
+  border-color: #e53e3e;
+  background-color: #fff5f5;
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.12);
+}
+
+.form-group .field-error-msg {
+  font-size: 0.8rem;
+  color: #e53e3e;
+  margin-top: 4px;
+  display: none;
+}
+
+.form-group .field-error-msg.visible {
+  display: block;
+}
+
 .form-options {
   display: flex;
   justify-content: space-between;

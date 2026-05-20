@@ -1525,5 +1525,154 @@
         })();
         </script>
 
+    <!-- ═══ NAV ACCOUNT SETTINGS OVERLAY ═══ -->
+<div class="settings-overlay" id="navSettingsOverlay">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="Account Settings">
+    <div class="settings-modal-header">
+      <h2>⚙ Account Settings</h2>
+      <button class="settings-close" id="navSettingsClose">✕</button>
+    </div>
+    <p class="settings-section-title">Profile</p>
+    <div class="settings-row">
+      <div class="settings-field"><label for="ns-firstname">First Name</label><input type="text" id="ns-firstname" disabled></div>
+      <div class="settings-field"><label for="ns-lastname">Last Name</label><input type="text" id="ns-lastname" disabled></div>
+    </div>
+    <div class="settings-field"><label for="ns-email">Email Address</label><input type="email" id="ns-email" disabled></div>
+    <div id="ns-player-section" style="display:none">
+      <p class="settings-section-title">Player Info</p>
+      <div class="settings-field">
+        <label for="ns-bilclass">Billiard Class</label>
+        <select id="ns-bilclass" disabled>
+          <option value="">— Not set —</option>
+          <option value="A">Class A (Highest)</option>
+          <option value="B">Class B</option>
+          <option value="C">Class C</option>
+          <option value="D">Class D</option>
+          <option value="E">Class E (Lowest)</option>
+        </select>
+        <span class="field-helper">Required to join tournaments.</span>
+      </div>
+    </div>
+    <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
+    <div class="settings-field">
+      <label for="ns-old-pw">Old Password</label>
+      <div class="pw-wrap"><input type="password" id="ns-old-pw" placeholder="Enter current password" disabled><button class="pw-eye" type="button" tabindex="-1" onclick="nsTogglePw('ns-old-pw',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <span class="field-hint" id="ns-hint-old-pw"></span>
+    </div>
+    <div class="settings-field">
+      <label for="ns-new-pw">New Password</label>
+      <div class="pw-wrap"><input type="password" id="ns-new-pw" placeholder="Min. 8 characters" disabled><button class="pw-eye" type="button" tabindex="-1" onclick="nsTogglePw('ns-new-pw',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+    </div>
+    <div class="settings-field">
+      <label for="ns-confirm-pw">Confirm New Password</label>
+      <div class="pw-wrap"><input type="password" id="ns-confirm-pw" placeholder="Re-enter new password" disabled><button class="pw-eye" type="button" tabindex="-1" onclick="nsTogglePw('ns-confirm-pw',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <span class="field-hint" id="ns-hint-confirm-pw"></span>
+    </div>
+    <div class="settings-actions">
+      <button class="settings-btn-cancel" id="navSettingsCancel">Cancel</button>
+      <button class="settings-btn-edit" id="navSettingsActionBtn">Edit Profile</button>
+    </div>
+  </div>
+</div>
+<script>
+function nsTogglePw(id, btn) {
+    const inp = document.getElementById(id), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.querySelector('.pw-eye-open').style.display  = show ? 'none' : '';
+    btn.querySelector('.pw-eye-closed').style.display = show ? '' : 'none';
+}
+(function () {
+    const API = 'http://localhost:5000';
+    const ov = document.getElementById('navSettingsOverlay');
+    const link = document.getElementById('navAccSettingsLink');
+    const fFirst = document.getElementById('ns-firstname'), fLast = document.getElementById('ns-lastname');
+    const fEmail = document.getElementById('ns-email'), fBil = document.getElementById('ns-bilclass');
+    const fOld = document.getElementById('ns-old-pw'), fNew = document.getElementById('ns-new-pw'), fCon = document.getElementById('ns-confirm-pw');
+    const hOld = document.getElementById('ns-hint-old-pw'), hCon = document.getElementById('ns-hint-confirm-pw');
+    const aBtn = document.getElementById('navSettingsActionBtn'), pSec = document.getElementById('ns-player-section');
+    const allInputs = [fFirst, fLast, fEmail, fBil, fOld, fNew, fCon];
+    let editing = false, origData = {}, pwOk = true, matchOk = true;
+    function setEditing(v) { editing = v; allInputs.forEach(el => { if (el) el.disabled = !v; }); aBtn.textContent = v ? 'Save Changes' : 'Edit Profile'; }
+    function clearPw() { [fOld, fNew, fCon].forEach(f => { if (f) f.value = ''; }); hOld.textContent = ''; hOld.className = 'field-hint'; hCon.textContent = ''; hCon.className = 'field-hint'; pwOk = true; matchOk = true; }
+    async function fill() {
+        const uid = localStorage.getItem('user_id'), role = localStorage.getItem('user_role');
+        pSec.style.display = role === 'customer' ? '' : 'none';
+        if (!uid) return;
+        try {
+            const data = await (await fetch(`${API}/user/${uid}`)).json();
+            if (!data.success) return;
+            const u = data.user, p = (u.full_name || '').split(' ');
+            fFirst.value = p[0] || ''; fLast.value = p.slice(1).join(' ') || ''; fEmail.value = u.email || '';
+            if (fBil) fBil.value = (u.billiard_class || '').toUpperCase();
+            origData = { first: fFirst.value, last: fLast.value, email: fEmail.value, billiard_class: fBil ? fBil.value : '' };
+        } catch (_) {
+            const n = localStorage.getItem('user_name') || '', p = n.split(' ');
+            fFirst.value = p[0] || ''; fLast.value = p.slice(1).join(' ') || ''; fEmail.value = localStorage.getItem('user_email') || '';
+            if (fBil) fBil.value = localStorage.getItem('user_billiard_class') || '';
+            origData = { first: fFirst.value, last: fLast.value, email: fEmail.value, billiard_class: fBil ? fBil.value : '' };
+        }
+    }
+    async function open() { setEditing(false); clearPw(); await fill(); ov.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function close() { ov.classList.remove('open'); document.body.style.overflow = ''; setEditing(false); clearPw(); }
+    if (link) link.addEventListener('click', e => { e.preventDefault(); open(); });
+    document.getElementById('navSettingsClose').addEventListener('click', close);
+    document.getElementById('navSettingsCancel').addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    fOld.addEventListener('blur', async () => {
+        if (!fOld.value) { hOld.textContent = ''; hOld.className = 'field-hint'; pwOk = true; return; }
+        const uid = localStorage.getItem('user_id');
+        try {
+            const r = await fetch(`${API}/user/${uid}/password`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ old_password: fOld.value, new_password: '__CHECK_ONLY__' }) });
+            pwOk = r.status !== 401;
+            hOld.textContent = pwOk ? '✓ Password confirmed' : '✗ Incorrect password';
+            hOld.className = 'field-hint ' + (pwOk ? 'ok' : 'error');
+        } catch (_) { pwOk = true; }
+    });
+    fCon.addEventListener('input', () => {
+        if (!fCon.value) { hCon.textContent = ''; hCon.className = 'field-hint'; matchOk = true; return; }
+        matchOk = fCon.value === fNew.value;
+        hCon.textContent = matchOk ? '✓ Passwords match' : '✗ Passwords do not match';
+        hCon.className = 'field-hint ' + (matchOk ? 'ok' : 'error');
+    });
+    aBtn.addEventListener('click', async () => {
+        if (!editing) { setEditing(true); return; }
+        const uid = localStorage.getItem('user_id');
+        const nf = fFirst.value.trim(), nl = fLast.value.trim(), ne = fEmail.value.trim(), nb = fBil ? fBil.value : '';
+        const changed = nf !== origData.first || nl !== origData.last || ne !== origData.email || nb !== origData.billiard_class;
+        const pwTried = fOld.value || fNew.value || fCon.value;
+        if (!changed && !pwTried) { close(); return; }
+        if (pwTried) {
+            if (!fOld.value || !fNew.value) { hOld.textContent = '✗ Fill in all password fields'; hOld.className = 'field-hint error'; return; }
+            if (fNew.value.length < 8) { hOld.textContent = '✗ New password must be at least 8 characters'; hOld.className = 'field-hint error'; return; }
+            if (!matchOk) { hCon.textContent = '✗ Passwords do not match'; hCon.className = 'field-hint error'; return; }
+            if (!pwOk) { hOld.textContent = '✗ Incorrect password'; hOld.className = 'field-hint error'; return; }
+        }
+        aBtn.disabled = true; aBtn.textContent = 'Saving…';
+        let ok = true;
+        if (changed) {
+            try {
+                const d = await (await fetch(`${API}/user/${uid}/profile`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first_name: nf, last_name: nl, email: ne, billiard_class: nb }) })).json();
+                if (d.success) {
+                    localStorage.setItem('user_name', d.full_name); localStorage.setItem('user_email', ne);
+                    if (nb) localStorage.setItem('user_billiard_class', nb); else localStorage.removeItem('user_billiard_class');
+                    const pts = d.full_name.trim().split(' ');
+                    const ini = ((pts[0]?.[0] || '') + (pts[1]?.[0] || pts[0]?.[1] || '')).toUpperCase() || '?';
+                    const nAv = document.getElementById('nav-avatar'); if (nAv) nAv.textContent = ini;
+                    const dAv = document.getElementById('dropdown-avatar'); if (dAv) dAv.textContent = ini;
+                } else { ok = false; alert(d.message || 'Failed to save profile.'); }
+            } catch (_) { ok = false; alert('Could not connect to server.'); }
+        }
+        if (pwTried && ok) {
+            try {
+                const d = await (await fetch(`${API}/user/${uid}/password`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ old_password: fOld.value, new_password: fNew.value }) })).json();
+                if (!d.success) { ok = false; hOld.textContent = d.message || 'Password update failed.'; hOld.className = 'field-hint error'; }
+            } catch (_) { ok = false; alert('Could not connect to server.'); }
+        }
+        aBtn.disabled = false; aBtn.textContent = 'Save Changes';
+        if (ok) close();
+    });
+})();
+</script>
+
     </body>
 </html>

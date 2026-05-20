@@ -859,42 +859,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         </div>
       </div>
       <div class="panel panel-light">
-        <div class="revenue-bar-wrap">
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Mon</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:62%"></div></div>
-            <span class="revenue-bar-amt">₱4,800</span>
-          </div>
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Tue</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:48%"></div></div>
-            <span class="revenue-bar-amt">₱3,750</span>
-          </div>
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Wed</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:70%"></div></div>
-            <span class="revenue-bar-amt">₱5,400</span>
-          </div>
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Thu</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:55%"></div></div>
-            <span class="revenue-bar-amt">₱4,200</span>
-          </div>
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Fri</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:88%"></div></div>
-            <span class="revenue-bar-amt">₱6,800</span>
-          </div>
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Sat</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:100%"></div></div>
-            <span class="revenue-bar-amt">₱7,700</span>
-          </div>
-          <div class="revenue-bar-row">
-            <span class="revenue-bar-day">Sun</span>
-            <div class="revenue-bar-track"><div class="revenue-bar-fill" style="width:82%"></div></div>
-            <span class="revenue-bar-amt">₱6,300</span>
-          </div>
+        <div class="revenue-bar-wrap" id="revenueBarWrap">
+          <div style="padding:20px;text-align:center;color:#8a93a8;font-size:0.88rem;">Loading…</div>
         </div>
       </div>
     </div>
@@ -2489,6 +2455,39 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     } catch { /* silent */ }
   }
 
+  // ── Weekly Revenue Chart ─────────────────────────────────────
+  async function loadWeeklyRevenue() {
+    if (!currentHallId) return;
+    const wrap = document.getElementById('revenueBarWrap');
+    if (!wrap) return;
+    try {
+      const res  = await fetch(`${API_TABLES}/weekly_revenue?hall_id=${currentHallId}`);
+      const data = await res.json();
+      if (!data.success) { wrap.innerHTML = '<div style="padding:20px;text-align:center;color:#c0392b;font-size:0.88rem;">Could not load chart.</div>'; return; }
+
+      const days = data.days;
+      const maxRev = Math.max(...days.map(d => d.revenue), 1);
+
+      // Highlight today's bar
+      const todayDow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
+
+      wrap.innerHTML = days.map(d => {
+        const pct     = ((d.revenue / maxRev) * 100).toFixed(1);
+        const amt     = '&#8369;' + Number(d.revenue).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        const isToday = d.day === todayDow;
+        return `<div class="revenue-bar-row">
+          <span class="revenue-bar-day" style="${isToday ? 'font-weight:700;color:#1f2a44;' : ''}">${d.day}</span>
+          <div class="revenue-bar-track">
+            <div class="revenue-bar-fill" style="width:${pct}%;${isToday ? 'background:#2d6be4;' : ''}"></div>
+          </div>
+          <span class="revenue-bar-amt">${amt}</span>
+        </div>`;
+      }).join('');
+    } catch {
+      wrap.innerHTML = '<div style="padding:20px;text-align:center;color:#8a93a8;font-size:0.88rem;">Revenue chart unavailable.</div>';
+    }
+  }
+
   // ── Recent Transactions ──────────────────────────────────────
   function renderRecentTransactions(bookings) {
     const container = document.getElementById('recentTransactionsList');
@@ -2546,6 +2545,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       }
     }
     loadHallStats();
+    loadWeeklyRevenue();
     loadIncomingBookings();
     loadRecentTransactions();
   })();

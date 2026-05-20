@@ -275,7 +275,7 @@
             // ── Card builder ──────────────────────────────────────────────
             function buildCard(h) {
                 const rating  = h.avg_rating != null ? h.avg_rating.toFixed(1) : '—';
-                const price   = h.min_rate   != null ? `₱${Math.round(h.min_rate)}/hr` : 'N/A';
+                const price   = h.avg_rate   != null ? `₱${Math.round(h.avg_rate)}/hr` : 'N/A';
                 const loc     = h.location || 'Location N/A';
                 const hours   = h.hours || '';
                 const locLine = [loc, hours].filter(Boolean).join(', ');
@@ -319,7 +319,7 @@
                 card.className = 'table-card';
                 card.dataset.hallId  = h.hall_id;
                 card.dataset.rating  = h.avg_rating || 0;
-                card.dataset.price   = h.min_rate   || 0;
+                card.dataset.price   = h.avg_rate   || 0;
                 card.dataset.name    = h.hall_name;
                 card.innerHTML = `
                     <div class="table-card-header" style="${headerStyle}">
@@ -425,7 +425,7 @@
                 btn.classList.add('active');
                 const sorted = [...allHalls].sort((a, b) => {
                     if (type === 'rating') return (b.avg_rating || 0) - (a.avg_rating || 0);
-                    if (type === 'price')  return (a.min_rate   || 0) - (b.min_rate   || 0);
+                    if (type === 'price')  return (a.avg_rate   || 0) - (b.avg_rate   || 0);
                     if (type === 'name')   return a.hall_name.localeCompare(b.hall_name);
                     return 0;
                 });
