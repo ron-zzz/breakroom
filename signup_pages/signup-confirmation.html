@@ -101,11 +101,11 @@
                     </div>
 
                     <div class="step-indicator">
-                        <div class="step active">
+                        <div class="step active" onclick="location.href='signup-choice.html'">
                             <div class="step-circle">1</div>
                         </div>
                         <div class="step-line active"></div>
-                        <div class="step active">
+                        <div class="step active" onclick="goToStep2()">
                             <div class="step-circle">2</div>
                         </div>
                         <div class="step-line active"></div>
@@ -216,6 +216,11 @@
         </script>
 
         <script>
+            function goToStep2() {
+                const d = JSON.parse(localStorage.getItem('tempSignupData') || 'null');
+                location.href = (d && d.role === 'Owner') ? 'signup-owner.html' : 'signup-player.html';
+            }
+
             const data = JSON.parse(localStorage.getItem('tempSignupData'));
 
             if (!data) {

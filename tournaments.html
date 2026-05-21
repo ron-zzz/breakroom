@@ -402,8 +402,8 @@
                         <label class="sidebar-label">Entry Fee</label>
                         <div class="sidebar-range">
                             <span class="range-label">₱0</span>
-                            <input type="range" class="sidebar-slider" min="0" max="1000" value="1000" step="50">
-                            <span class="range-label" id="fee-max">₱1000</span>
+                            <input type="range" class="sidebar-slider" min="0" max="10000" value="10000" step="100">
+                            <span class="range-label" id="fee-max">₱10k+</span>
                         </div>
                     </div>
                     <div class="sidebar-group">
@@ -517,17 +517,17 @@
                 <div class="footer_section">
                     <h4>Quick Links</h4>
                     <ul>
-                        <li><a href="#">Home</a></li>
-                        <li><a href="#">Booking</a></li>
-                        <li><a href="#">Shop</a></li>
-                        <li><a href="#">Tournaments</a></li>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="hall-booking.html">Booking</a></li>
+                        <li><a href="shop_pages/shop.html">Shop</a></li>
+                        <li><a href="tournaments.html">Tournaments</a></li>
                     </ul>
                 </div>
                 <div class="footer_section">
                     <h4>Support</h4>
                     <ul>
-                        <li><a href="#">About Us</a></li>
-                        <li><a href="#">Contact</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
                         <li><a href="#">FAQ</a></li>
                         <li><a href="#">Terms & Conditions</a></li>
                     </ul>
@@ -1041,9 +1041,6 @@
       }
 
       dbTournaments = data.tournaments;
-      if (isOwner) {
-        dbTournaments = dbTournaments.filter(t => String(t.organizer_id) === String(userId));
-      }
 
       if (!dbTournaments.length) {
         grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🏆</div><h3>No tournaments yet</h3><p>Check back soon — hall owners post new tournaments here all the time.</p></div>';
@@ -1621,7 +1618,7 @@
   let isGrid = true;
   let activeStatus = 'all';
   let activeFormat = 'all';
-  let maxFee = 1000;
+  let maxFee = 10000;
   let maxPrize = 50000;
 
   function toggleView() {
@@ -1720,7 +1717,7 @@
 
   document.querySelectorAll('.sidebar-slider')[0].addEventListener('input', function () {
     maxFee = parseInt(this.value);
-    document.getElementById('fee-max').textContent = '₱' + maxFee.toLocaleString();
+    document.getElementById('fee-max').textContent = maxFee >= 10000 ? '₱10k+' : '₱' + maxFee.toLocaleString();
     applyFilters();
   });
 

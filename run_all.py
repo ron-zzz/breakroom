@@ -1,3 +1,10 @@
+import subprocess, sys
+try:
+    import groq
+except ImportError:
+    print("[run_all] Installing groq...")
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'groq', '-q'])
+
 import threading
 from login       import app as login_app
 from tables      import app as tables_app

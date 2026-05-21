@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="step-indicator">
-                        <div class="step active">
+                        <div class="step active" onclick="location.href='signup-choice.html'">
                             <div class="step-circle">1</div>
                         </div>
                         <div class="step-line active"></div>
@@ -106,14 +106,15 @@
                             <div class="form-group">
                                 <label for="dob">Date of Birth</label>
                                 <input type="date" id="dob" name="dob" required>
+                                <small id="dob-error" style="display:none;color:#e53e3e;font-size:0.78rem;margin-top:4px;">You must be at least 13 years old to sign up.</small>
                             </div>
                             <div class="form-group">
                                 <label for="gender">Gender</label>
                                 <select id="gender" name="gender" class="auth-select" required>
-                                    <option value="">Select gender</option>
                                     <option value="Male">Male</option>
                                     <option value="Female">Female</option>
-                                    <option value="Prefer not to say">Prefer not to say</option>
+                                    <option value="Others">Others</option>
+                                    <option value="Prefer not to say" selected>Prefer not to say</option>
                                 </select>
                             </div>
                         </div>
@@ -296,6 +297,34 @@
                 checkForm();
             });
 
+            function fieldError(el, msg) {
+                el.style.borderColor = '#e53e3e';
+                el.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                const orig = el.placeholder;
+                el.placeholder = msg;
+                el.value = '';
+                setTimeout(() => {
+                    el.style.borderColor = '';
+                    el.style.boxShadow   = '';
+                    el.placeholder = orig;
+                }, 3000);
+            }
+
+            ['first-name', 'last-name'].forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('keydown', e => {
+                    const allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab','Enter','Home','End'];
+                    if (!/^[a-zA-Z]$/.test(e.key) && !allowed.includes(e.key) && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                    }
+                });
+                el.addEventListener('input', () => {
+                    let v = el.value.replace(/[^A-Za-z]/g, '');
+                    if (v.length > 0) v = v[0].toUpperCase() + v.slice(1).toLowerCase();
+                    if (el.value !== v) el.value = v;
+                });
+            });
+
             nextBtn.addEventListener('click', () => {
                 const password        = document.getElementById('password').value;
                 const confirmPassword = document.getElementById('confirm-password').value;
@@ -313,6 +342,53 @@
                         confirmInput.style.boxShadow   = '';
                         confirmInput.placeholder = '••••••••';
                     }, 3000);
+                    return;
+                }
+
+                const firstEl = document.getElementById('first-name');
+                const lastEl  = document.getElementById('last-name');
+                if (!/^[A-Za-z]+$/.test(firstEl.value.trim())) {
+                    fieldError(firstEl, 'Letters only — no numbers or symbols');
+                    return;
+                }
+                if (!/^[A-Za-z]+$/.test(lastEl.value.trim())) {
+                    fieldError(lastEl, 'Letters only — no numbers or symbols');
+                    return;
+                }
+
+                const dobEl  = document.getElementById('dob');
+                const dobErr = document.getElementById('dob-error');
+                if (!dobEl.value) {
+                    dobEl.style.borderColor = '#e53e3e';
+                    dobEl.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                    if (dobErr) { dobErr.textContent = 'Please enter your date of birth.'; dobErr.style.display = ''; }
+                    setTimeout(() => {
+                        dobEl.style.borderColor = '';
+                        dobEl.style.boxShadow   = '';
+                        if (dobErr) dobErr.style.display = 'none';
+                    }, 3000);
+                    return;
+                }
+                const [yr, mo, dy] = dobEl.value.split('-').map(Number);
+                const dob   = new Date(yr, mo - 1, dy);
+                const today = new Date();
+                const age   = today.getFullYear() - dob.getFullYear() -
+                              (today < new Date(today.getFullYear(), dob.getMonth(), dob.getDate()) ? 1 : 0);
+                if (age < 13) {
+                    dobEl.style.borderColor = '#e53e3e';
+                    dobEl.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
+                    if (dobErr) { dobErr.textContent = 'You must be at least 13 years old to sign up.'; dobErr.style.display = ''; }
+                    setTimeout(() => {
+                        dobEl.style.borderColor = '';
+                        dobEl.style.boxShadow   = '';
+                        if (dobErr) dobErr.style.display = 'none';
+                    }, 3000);
+                    return;
+                }
+
+                const emailEl = document.getElementById('email');
+                if (!/^[^@]+@(gmail\.com|yahoo\.com|hotmail\.com)$/i.test(emailEl.value.trim())) {
+                    fieldError(emailEl, 'Use @gmail.com, @yahoo.com, or @hotmail.com');
                     return;
                 }
 
@@ -335,6 +411,29 @@
             });
 
             checkForm();
+
+            (function restoreIfReturning() {
+                const saved = JSON.parse(localStorage.getItem('tempSignupData') || 'null');
+                if (!saved || saved.role !== 'Owner') return;
+                document.getElementById('first-name').value        = saved.firstName || '';
+                document.getElementById('last-name').value         = saved.lastName  || '';
+                document.getElementById('dob').value               = saved.dob       || '';
+                document.getElementById('gender').value            = saved.gender    || '';
+                document.getElementById('email').value             = saved.email     || '';
+                document.getElementById('password').value          = saved.password  || '';
+                document.getElementById('confirm-password').value  = saved.password  || '';
+                document.getElementById('hall-name').value         = saved.hallName  || '';
+                if (saved.hallLocation) {
+                    const parts    = saved.hallLocation.split(', ');
+                    const city     = parts[0];
+                    const province = parts.slice(1).join(', ');
+                    const provEl   = document.getElementById('hall-province');
+                    provEl.value   = province;
+                    provEl.dispatchEvent(new Event('change'));
+                    document.getElementById('hall-city').value = city;
+                }
+                checkForm();
+            })();
         </script>
     </body>
 </html>

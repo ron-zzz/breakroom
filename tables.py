@@ -6,11 +6,12 @@ import re
 from datetime import date, timedelta, datetime
 
 try:
-    import google.generativeai as genai
-    genai.configure(api_key="AIzaSyBA_Gn1FD-A1KLOSaeYWK76Rnb2z2XQaAc")
-    _gemini = genai.GenerativeModel("gemini-1.5-flash")
-except ImportError:
-    _gemini = None
+    from groq import Groq
+    _groq = Groq(api_key="REMOVED")
+except Exception:
+    _groq = None
+
+_GROQ_MODEL = "llama-3.3-70b-versatile"
 
 app = Flask(__name__)
 CORS(app)
@@ -92,7 +93,7 @@ def add_booking():
         )
         cursor.execute(insert_query, values)
         db.commit()
-        return jsonify({"message": "Table successfully booked!"}), 201
+        return jsonify({"message": "Table successfully booked!", "booking_id": cursor.lastrowid}), 201
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -103,8 +104,9 @@ def add_booking():
 
 @app.route('/get_bookings', methods=['GET'])
 def get_bookings():
-    hall_id = request.args.get('hall_id')
-    limit   = int(request.args.get('limit', 0))
+    hall_id     = request.args.get('hall_id')
+    limit       = int(request.args.get('limit', 0))
+    include_all = request.args.get('all', '0') == '1'
     db = get_db()
     cursor = db.cursor(dictionary=True)
     try:
@@ -116,11 +118,12 @@ def get_bookings():
             JOIN users u ON b.customer_id = u.user_id
             JOIN billiard_table bt ON b.table_id = bt.table_id
         """
+        time_filter = "" if include_all else " AND b.end_time > NOW()"
         if hall_id:
-            sql = base + " WHERE bt.hall_id = %s AND b.end_time > NOW() ORDER BY b.start_time DESC"
+            sql    = base + f" WHERE bt.hall_id = %s{time_filter} ORDER BY b.start_time DESC"
             params = (hall_id,)
         else:
-            sql = base + " WHERE b.end_time > NOW() ORDER BY b.start_time DESC"
+            sql    = base + (f" WHERE b.end_time > NOW() ORDER BY b.start_time DESC" if not include_all else " ORDER BY b.start_time DESC")
             params = ()
         if limit:
             sql += f" LIMIT {limit}"
@@ -717,9 +720,20 @@ def _build_ai_context(hall_id, db):
         table_rows = cursor.fetchall()
 
         lines = [
-            f'You are an analytics assistant for a billiards hall called "{hall_name}". Be concise and helpful.',
+            f'You are an AI assistant for BreakRoom, a web-based billiards hall booking and management platform. '
+            f'You are currently helping the owner of a hall called "{hall_name}".',
             '',
-            'HALL DATA (this month):',
+            'ABOUT BREAKROOM:',
+            '- Players can browse billiard halls, book tables online, track their bookings in the Player Hub, and rate halls after payment is confirmed.',
+            '- To book a table: players click "Booking" in the navigation bar, select a hall, pick a table and time slot, then submit.',
+            '- Hall owners manage their halls, tables, bookings, and payments through the Owner Hub.',
+            '- Owners can view detailed analytics (revenue, peak hours, table performance) on the Reports page (where this chat is).',
+            '- Players rate a hall only after the owner marks their booking as paid.',
+            '- The platform supports multiple halls; each hall can have multiple billiard tables.',
+            '',
+            'YOUR ROLE: Answer questions about both the platform features AND the analytics data below. Be concise and helpful.',
+            '',
+            f'ANALYTICS DATA FOR "{hall_name}" (this month):',
             f'- Bookings: {int(stats["bookings_this_month"])}',
             f'- Revenue (paid): ₱{float(stats["revenue_this_month"]):.2f}',
             f'- Avg session: {round(float(stats["avg_session"] or 0), 1)} hrs  |  Active tables: {active}  |  Rating: {f"{rating}/5" if rating else "N/A"}',
@@ -750,19 +764,19 @@ def _build_ai_context(hall_id, db):
         cursor.close()
 
 
-def _gemini_error_message(e):
+def _ai_error_message(e):
     msg = str(e)
-    if '429' in msg or 'quota' in msg.lower() or 'rate' in msg.lower():
-        return "You've hit the Gemini free-tier limit. Wait a minute and try again.", 429
-    if '400' in msg and 'api key' in msg.lower():
-        return "Invalid Gemini API key. Check your key in tables.py.", 400
+    if '429' in msg or 'rate' in msg.lower():
+        return "You've hit the Groq rate limit. Wait a moment and try again.", 429
+    if '401' in msg or 'api key' in msg.lower() or 'authentication' in msg.lower():
+        return "Invalid Groq API key. Check your key in tables.py.", 400
     return f"AI error: {msg}", 500
 
 
 @app.route('/ai_insight', methods=['POST'])
 def ai_insight():
-    if not _gemini:
-        return jsonify({"success": False, "message": "AI not configured — set GEMINI_API_KEY"}), 503
+    if not _groq:
+        return jsonify({"success": False, "message": "AI not configured — install groq package"}), 503
     data = request.get_json(silent=True) or {}
     hall_id = data.get('hall_id')
     if not hall_id:
@@ -776,10 +790,13 @@ def ai_insight():
             'Highlight the top-earning table, busiest hour, revenue direction week-over-week, '
             'and one actionable recommendation. Use **bold** for key figures.'
         )
-        response = _gemini.generate_content(prompt)
-        return jsonify({"success": True, "insight": response.text})
+        response = _groq.chat.completions.create(
+            model=_GROQ_MODEL,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        return jsonify({"success": True, "insight": response.choices[0].message.content})
     except Exception as e:
-        msg, code = _gemini_error_message(e)
+        msg, code = _ai_error_message(e)
         return jsonify({"success": False, "message": msg}), code
     finally:
         db.close()
@@ -787,8 +804,8 @@ def ai_insight():
 
 @app.route('/ai_chat', methods=['POST'])
 def ai_chat():
-    if not _gemini:
-        return jsonify({"success": False, "message": "AI not configured — set GEMINI_API_KEY"}), 503
+    if not _groq:
+        return jsonify({"success": False, "message": "AI not configured — install groq package"}), 503
     data = request.get_json(silent=True) or {}
     hall_id  = data.get('hall_id')
     messages = data.get('messages', [])
@@ -798,16 +815,17 @@ def ai_chat():
     db = get_db()
     try:
         context = _build_ai_context(hall_id, db)
-        history = []
-        for m in messages[:-1]:
-            role = 'model' if m.get('role') in ('assistant', 'model') else 'user'
-            history.append({'role': role, 'parts': [m['content']]})
-        chat = _gemini.start_chat(history=history)
-        last_msg = context + '\n\n' + messages[-1]['content'] if not history else messages[-1]['content']
-        response = chat.send_message(last_msg)
-        return jsonify({"success": True, "reply": response.text})
+        groq_messages = [{"role": "system", "content": context}]
+        for m in messages:
+            role = "assistant" if m.get("role") in ("assistant", "model") else "user"
+            groq_messages.append({"role": role, "content": m["content"]})
+        response = _groq.chat.completions.create(
+            model=_GROQ_MODEL,
+            messages=groq_messages
+        )
+        return jsonify({"success": True, "reply": response.choices[0].message.content})
     except Exception as e:
-        msg, code = _gemini_error_message(e)
+        msg, code = _ai_error_message(e)
         return jsonify({"success": False, "message": msg}), code
     finally:
         db.close()
@@ -952,7 +970,7 @@ def submit_review():
     cursor = db.cursor(dictionary=True)
     try:
         cursor.execute("""
-            SELECT b.booking_id, b.end_time, b.customer_id, bt.hall_id
+            SELECT b.booking_id, b.end_time, b.customer_id, b.payment_status, bt.hall_id
             FROM booking b
             JOIN billiard_table bt ON b.table_id = bt.table_id
             WHERE b.booking_id = %s
@@ -964,6 +982,8 @@ def submit_review():
             return jsonify({"success": False, "message": "Unauthorized"}), 403
         if str(booking['hall_id']) != str(hall_id):
             return jsonify({"success": False, "message": "Hall ID mismatch"}), 400
+        if booking.get('payment_status') != 'paid':
+            return jsonify({"success": False, "message": "You can only rate after payment has been confirmed."}), 403
 
         cursor.execute("SELECT review_id FROM hall_review WHERE booking_id = %s", (booking_id,))
         if cursor.fetchone():

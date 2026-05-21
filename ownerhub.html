@@ -55,6 +55,15 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 .bdet-label { color:#6b7a99; font-weight:500; }
 .bdet-val   { color:#1f2a44; font-weight:600; text-align:right; }
 
+/* ── Full Schedule / Full History Modals ── */
+#fullSchedOverlay, #fullHistOverlay { display:none; position:fixed; inset:0; z-index:1100; background:rgba(15,22,40,0.65); backdrop-filter:blur(6px); align-items:center; justify-content:center; }
+#fullSchedOverlay.open, #fullHistOverlay.open { display:flex; }
+#fullSchedModal, #fullHistModal { background:#fff; border-radius:20px; width:92%; max-width:700px; max-height:80vh; display:flex; flex-direction:column; box-shadow:0 24px 64px rgba(15,22,40,0.25); font-family:'Inter',sans-serif; overflow:hidden; }
+#fullSchedBody, #fullHistBody { overflow-y:auto; flex:1; }
+#fullSchedBody .booking-row { padding:14px 32px; }
+#fullHistBody .order-row { padding:14px 32px; grid-template-columns: 3fr 2fr 1fr 1fr; }
+#fullHistBody .orders-head { grid-template-columns: 3fr 2fr 1fr 1fr; }
+
 /* ── Recent Transactions (no Ref No — 4 cols) ── */
 .orders-card-tx .orders-head { grid-template-columns: 3fr 2fr 1fr 1fr; }
 .orders-card-tx .order-row   { grid-template-columns: 3fr 2fr 1fr 1fr; }
@@ -843,7 +852,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <span class="section-eyebrow">Today</span>
         <h2>Incoming Bookings</h2>
       </div>
-      <a href="#" class="link-action">Full schedule →</a>
+      <a href="#" class="link-action" onclick="openFullSchedule(); return false;">Full schedule →</a>
     </div>
     <div class="list-card" id="incomingBookingsList">
       <div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No recent bookings.</div>
@@ -964,7 +973,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <span class="section-eyebrow">Finance</span>
         <h2>Recent Transactions</h2>
       </div>
-      <a href="#" class="link-action">Full history →</a>
+      <a href="#" class="link-action" onclick="openFullHistory(); return false;">Full history →</a>
     </div>
     <div class="orders-card orders-card-tx" id="recentTransactionsList">
       <div class="orders-head">
@@ -985,24 +994,24 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <h3>BreakRoom</h3>
       <p>Your one-stop platform for billiards booking, <br>shopping, and tournaments.</p>
       <div class="footer_social">
-        <a href="#" class="social_link" title="Facebook"><img src="index_assets/facebook-icon.png" alt="Facebook"></a>
-        <a href="#" class="social_link" title="Instagram"><img src="index_assets/instagram-icon.png" alt="Instagram"></a>
-        <a href="#" class="social_link" title="Twitter"><img src="index_assets/twitter-icon.png" alt="Twitter"></a>
+        <a href="https://www.facebook.com/profile.php?id=61589254512915" target="_blank" class="social_link" title="Facebook"><img src="index_assets/facebook-icon.png" alt="Facebook"></a>
+        <a href="https://www.instagram.com/breakroom.official/" target="_blank" class="social_link" title="Instagram"><img src="index_assets/instagram-icon.png" alt="Instagram"></a>
+        <a href="https://www.tiktok.com/@breakroom.official" target="_blank" class="social_link" title="TikTok"><img src="index_assets/twitter-icon.png" alt="TikTok"></a>
       </div>
     </div>
     <div class="footer_section">
       <h4>Quick Links</h4>
       <ul>
-        <li><a href="#">Home</a></li>
-        <li><a href="#">Booking</a></li>
-        <li><a href="#">Tournaments</a></li>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="hall-booking.html">Booking</a></li>
+        <li><a href="tournaments.html">Tournaments</a></li>
       </ul>
     </div>
     <div class="footer_section">
       <h4>Support</h4>
       <ul>
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Contact</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="contact.html">Contact</a></li>
         <li><a href="#">FAQ</a></li>
         <li><a href="#">Terms & Conditions</a></li>
       </ul>
@@ -1021,6 +1030,39 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
 <!-- ═══ MANAGE TABLES MODAL ═══ -->
 <!-- Booking Details Modal -->
+<div id="fullSchedOverlay" onclick="if(event.target===this)closeFullSchedule()">
+  <div id="fullSchedModal">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:28px 32px 16px;border-bottom:1px solid #f0f3f8;">
+      <div>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;color:#1f2a44;">Full Schedule</h2>
+        <div style="font-size:0.8rem;color:#8a93a8;margin-top:2px;">All upcoming bookings</div>
+      </div>
+      <button onclick="closeFullSchedule()" style="background:#f4f6fb;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;color:#4a5568;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div id="fullSchedBody"></div>
+  </div>
+</div>
+
+<div id="fullHistOverlay" onclick="if(event.target===this)closeFullHistory()">
+  <div id="fullHistModal">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:28px 32px 16px;border-bottom:1px solid #f0f3f8;">
+      <div>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;color:#1f2a44;">Full Transaction History</h2>
+        <div style="font-size:0.8rem;color:#8a93a8;margin-top:2px;">All bookings for this hall</div>
+      </div>
+      <button onclick="closeFullHistory()" style="background:#f4f6fb;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;color:#4a5568;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div id="fullHistBody">
+      <div class="orders-head" style="padding:10px 32px;position:sticky;top:0;background:#fff;z-index:1;">
+        <span>Customer / Table</span>
+        <span>Date &amp; Time</span>
+        <span>Amount</span>
+        <span>Status</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="bookingDetailOverlay" onclick="if(event.target===this)closeBookingDetail()">
   <div id="bookingDetailModal">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
@@ -1109,10 +1151,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <input type="text" id="s-hallname" disabled>
     </div>
     <div class="settings-field">
-      <label for="s-address">Street Address</label>
-      <input type="text" id="s-address" disabled>
-    </div>
-    <div class="settings-field">
       <label for="s-province">Province / Area</label>
       <select id="s-province" disabled>
         <option value="">Select province</option>
@@ -1154,9 +1192,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <div class="settings-field">
       <label for="s-gender">Gender</label>
       <select id="s-gender" disabled>
-        <option value="">— Not set —</option>
         <option value="Male">Male</option>
         <option value="Female">Female</option>
+        <option value="Others">Others</option>
         <option value="Prefer not to say">Prefer not to say</option>
       </select>
     </div>
@@ -1353,7 +1391,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   // Hall fields
   const fHallName  = document.getElementById('s-hallname');
-  const fAddress   = document.getElementById('s-address');
   const fProvince  = document.getElementById('s-province');
   const fCity      = document.getElementById('s-city');
   const fPostal    = document.getElementById('s-postal');
@@ -1409,7 +1446,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const hintOldPw  = document.getElementById('hint-old-pw');
   const hintConPw  = document.getElementById('hint-confirm-pw');
 
-  const hallFields    = [fHallName, fAddress, fProvince, fCity, fPostal, fContact];
+  const hallFields    = [fHallName, fProvince, fCity, fPostal, fContact];
   const profileFields = [fFirstName, fLastName, fEmail, fGender];
   const passwordFields = [fOldPw, fNewPw, fConfirmPw];
   const allInputs     = [...hallFields, ...profileFields, ...passwordFields];
@@ -1488,13 +1525,11 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         const str = v => (v == null ? '' : String(v));
         currentHallId    = h.hall_id;
         fHallName.value  = str(h.hall_name);
-        fAddress.value   = str(h.street_address);
         setLocationDropdowns(str(h.location));
         fPostal.value    = str(h.postal_code);
         fContact.value   = str(h.contact_number);
         originalHall = {
           hall_name:      str(h.hall_name),
-          street_address: str(h.street_address),
           location:       str(h.location),
           postal_code:    str(h.postal_code),
           contact_number: str(h.contact_number)
@@ -1585,7 +1620,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     // Gather values
     const newHall = {
       hall_name:      fHallName.value.trim(),
-      street_address: fAddress.value.trim(),
       location:       fCity.value && fProvince.value ? fCity.value + ', ' + fProvince.value : fProvince.value,
       postal_code:    fPostal.value.trim(),
       contact_number: fContact.value.trim()
@@ -2531,6 +2565,101 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   function closeBookingDetail() {
     document.getElementById('bookingDetailOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  async function openFullSchedule() {
+    if (!currentHallId) return;
+    document.getElementById('fullSchedOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const body = document.getElementById('fullSchedBody');
+    body.innerHTML = '<div style="padding:24px 32px;color:#8a93a8;font-size:0.9rem;">Loading...</div>';
+    try {
+      const res = await fetch(`${API_TABLES}/get_bookings?hall_id=${currentHallId}`);
+      const data = await res.json();
+      const bookings = Array.isArray(data) ? data : [];
+      if (!bookings.length) {
+        body.innerHTML = '<div style="padding:24px 32px;color:#8a93a8;font-size:0.9rem;text-align:center;">No upcoming bookings.</div>';
+        return;
+      }
+      body.innerHTML = bookings.map(b => `
+        <div class="booking-row">
+          <div class="booking-info">
+            <div class="booking-icon">🎱</div>
+            <div>
+              <div class="booking-venue">${b.full_name}</div>
+              <div class="booking-table">${b.table_number}</div>
+            </div>
+          </div>
+          <div class="booking-time">${_fmtDT(b.start_time)} <span class="muted">– ${_fmtTime(b.end_time)}</span></div>
+          <div class="booking-meta">
+            <button class="btn-pay-toggle ${b.payment_status}" data-id="${b.booking_id}" data-status="${b.payment_status}"
+              onclick="togglePayment(this)">
+              ${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
+            </button>
+          </div>
+        </div>`).join('');
+    } catch {
+      body.innerHTML = '<div style="padding:24px 32px;color:#e55;font-size:0.9rem;">Could not load bookings.</div>';
+    }
+  }
+
+  function closeFullSchedule() {
+    document.getElementById('fullSchedOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  async function openFullHistory() {
+    if (!currentHallId) return;
+    document.getElementById('fullHistOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const body = document.getElementById('fullHistBody');
+    const header = body.querySelector('.orders-head');
+    const existing = body.querySelectorAll('.order-row, .hist-empty');
+    existing.forEach(el => el.remove());
+    const loading = document.createElement('div');
+    loading.className = 'hist-empty';
+    loading.style.cssText = 'padding:24px 32px;color:#8a93a8;font-size:0.9rem;text-align:center;';
+    loading.textContent = 'Loading...';
+    body.appendChild(loading);
+    const fmtDT = isoStr => isoStr ? new Date(isoStr).toLocaleString('en-PH', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true
+    }) : '—';
+    try {
+      const res = await fetch(`${API_TABLES}/get_bookings?hall_id=${currentHallId}&all=1`);
+      const data = await res.json();
+      const bookings = Array.isArray(data) ? data : [];
+      loading.remove();
+      if (!bookings.length) {
+        const empty = document.createElement('div');
+        empty.className = 'hist-empty';
+        empty.style.cssText = 'padding:24px 32px;color:#8a93a8;font-size:0.9rem;text-align:center;';
+        empty.textContent = 'No transactions found.';
+        body.appendChild(empty);
+        return;
+      }
+      body.insertAdjacentHTML('beforeend', bookings.map(b => `
+        <div class="order-row">
+          <div class="order-item">
+            <span class="order-icon">🎱</span>
+            <div>
+              <div class="order-name">${b.full_name} — ${b.table_number}</div>
+              <div class="order-date">${Number(b.reserved_hours)} hr${b.reserved_hours !== 1 ? 's' : ''} · ${b.payment_method || 'Cash on Site'}</div>
+            </div>
+          </div>
+          <div style="font-size:0.88rem;color:#4a5568;">${fmtDT(b.start_time)}</div>
+          <div class="order-price">₱${Number(b.total_amount).toLocaleString('en-PH', {minimumFractionDigits:2})}</div>
+          <div><span class="tx-pill ${b.payment_status}">${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
+        </div>`).join(''));
+    } catch {
+      loading.textContent = 'Could not load transactions.';
+      loading.style.color = '#e55';
+    }
+  }
+
+  function closeFullHistory() {
+    document.getElementById('fullHistOverlay').classList.remove('open');
     document.body.style.overflow = '';
   }
 

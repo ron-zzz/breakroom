@@ -1752,6 +1752,17 @@ footer {
   box-shadow: 0 0 0 4px rgba(31, 42, 68, 0.15);
 }
 
+.step.active:not(.current) .step-circle {
+  cursor: pointer;
+}
+.step.active:not(.current) .step-circle:hover {
+  background-color: #2d3d5c;
+  transform: scale(1.08);
+}
+.step.inactive .step-circle {
+  cursor: not-allowed;
+}
+
 .step-line {
   width: 48px;
   height: 2px;

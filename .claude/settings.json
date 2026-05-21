@@ -30,7 +30,8 @@
       "Bash(Select-Object FullName)",
       "Bash(Sort-Object FullName)",
       "Bash(grep -E \"\\\\.\\(html|py\\)$\")",
-      "Bash(Get-ChildItem -Recurse -Filter \"*.html\" -ErrorAction SilentlyContinue)"
+      "Bash(Get-ChildItem -Recurse -Filter \"*.html\" -ErrorAction SilentlyContinue)",
+      "Bash(venv\\\\Scripts\\\\pip install *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\ailer\\.claude\\plans"
