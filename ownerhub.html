@@ -729,6 +729,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
               <span class="account-info-name">Juan dela Cruz</span>
               <span class="account-info-email">redacted103@example.com</span>
               <span class="account-info-tag">🎱 Player</span>
+              <span id="dropdown-gender" style="font-size:0.78rem;color:#8a94a6;"></span>
             </div>
           </li>
           <div class="menu-divider"></div>
@@ -751,8 +752,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <div class="hub-avatar" id="hub-avatar">OW</div>
       <div>
         <span class="hub-badge">🏢 Owner Hub</span>
-        <h1>Welcome, <span id="hub-greeting">Owner</span></h1>
-        <p id="hub-subline">Owner since 2022</p>
+        <h1>Welcome, <span id="hub-greeting">Owner</span>!</h1>
+        <p id="hub-subline">Owner Hub</p>
       </div>
     </div>
     <div class="hub-actions">
@@ -812,11 +813,11 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <p>Create and manage tournaments for your hall. Set prize pools, game types, and registration limits.</p>
         <span class="quick-cta">Manage events →</span>
       </a>
-      <a href="#" class="quick-card" style="text-decoration:none;">
+      <a href="#" class="quick-card quick-card-locked" id="reportsCard" style="text-decoration:none;">
         <div class="quick-icon">📊</div>
-        <h3>View Reports</h3>
+        <h3>View Reports <span id="reportsLock" style="font-size:0.75rem;color:#a0aec0;font-weight:500;margin-left:4px;">🔒</span></h3>
         <p>Detailed revenue breakdowns, booking trends, and peak hour analytics for your billiards hall.</p>
-        <span class="quick-cta">See reports →</span>
+        <span class="quick-cta" id="reportsCta" style="color:#a0aec0;">Add tables to unlock</span>
       </a>
     </div>
   </div>
@@ -845,7 +846,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <a href="#" class="link-action">Full schedule →</a>
     </div>
     <div class="list-card" id="incomingBookingsList">
-      <div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">Loading bookings…</div>
+      <div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No recent bookings.</div>
     </div>
   </div>
 
@@ -860,7 +861,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       </div>
       <div class="panel panel-light">
         <div class="revenue-bar-wrap" id="revenueBarWrap">
-          <div style="padding:20px;text-align:center;color:#8a93a8;font-size:0.88rem;">Loading…</div>
+          <div style="padding:20px;text-align:center;color:#8a93a8;font-size:0.88rem;">No revenue data yet.</div>
         </div>
       </div>
     </div>
@@ -946,6 +947,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     </div>
   </div>
 
+  <!-- PLAYER REVIEWS -->
+  <div class="section-block">
+    <div class="section-head">
+      <div><span class="section-eyebrow">Feedback</span><h2>Player Reviews</h2></div>
+    </div>
+    <div class="list-card" id="reviewsList" style="padding:0;">
+      <div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No reviews yet. Ratings appear here once players rate their bookings.</div>
+    </div>
+  </div>
+
   <!-- RECENT TRANSACTIONS -->
   <div class="section-block">
     <div class="section-head">
@@ -962,7 +973,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <span>Amount</span>
         <span>Status</span>
       </div>
-      <div id="txLoadState" style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">Loading transactions…</div>
+      <div id="txLoadState" style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No transactions yet.</div>
     </div>
   </div>
 
@@ -1102,8 +1113,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <input type="text" id="s-address" disabled>
     </div>
     <div class="settings-field">
-      <label for="s-location">Location</label>
-      <input type="text" id="s-location" placeholder="City, Province" disabled>
+      <label for="s-province">Province / Area</label>
+      <select id="s-province" disabled>
+        <option value="">Select province</option>
+      </select>
+    </div>
+    <div class="settings-field">
+      <label for="s-city">City / Municipality</label>
+      <select id="s-city" disabled>
+        <option value="">Select city / municipality</option>
+      </select>
     </div>
     <div class="settings-row">
       <div class="settings-field">
@@ -1132,6 +1151,15 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <label for="s-email">Email Address</label>
       <input type="email" id="s-email" disabled>
     </div>
+    <div class="settings-field">
+      <label for="s-gender">Gender</label>
+      <select id="s-gender" disabled>
+        <option value="">— Not set —</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+    </div>
 
     <!-- Change Password -->
     <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
@@ -1159,11 +1187,35 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <span class="field-hint" id="hint-confirm-pw"></span>
     </div>
 
+    <!-- Danger Zone -->
+    <div style="margin-top:28px;padding-top:22px;border-top:1px solid #f0f2f7;">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#ef4444;margin-bottom:6px;">Danger Zone</div>
+      <p style="font-size:0.83rem;color:#8a94a6;margin:0 0 14px;">Permanently delete your account. Hall and booking history is preserved.</p>
+      <button id="deleteAccountBtn" style="padding:9px 18px;border-radius:10px;border:1.5px solid #ef4444;background:#fff;color:#ef4444;font-family:inherit;font-weight:700;font-size:0.85rem;cursor:pointer;">Delete my account</button>
+    </div>
+
     <div class="settings-actions">
       <button class="settings-btn-cancel" id="settingsCancel">Cancel</button>
       <button class="settings-btn-edit" id="settingsActionBtn">Edit Profile</button>
     </div>
 
+  </div>
+</div>
+
+<!-- ═══ DELETE ACCOUNT CONFIRM MODAL ═══ -->
+<div class="logout-overlay" id="deleteAccountOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true">
+    <div class="logout-icon" style="color:#ef4444;">&#9888;</div>
+    <h3 class="logout-title">Delete Account?</h3>
+    <p class="logout-msg">This cannot be undone. Your login access will be permanently removed.</p>
+    <p style="font-size:0.83rem;color:#8a94a6;margin:0 0 10px;">Type <strong>DELETE</strong> to confirm:</p>
+    <input id="deleteConfirmInput" type="text" placeholder="DELETE"
+      style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid #e2e8f0;font-family:inherit;font-size:0.9rem;margin-bottom:16px;outline:none;text-align:center;letter-spacing:0.05em;box-sizing:border-box;"/>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="deleteAccountCancel">Cancel</button>
+      <button class="logout-btn-confirm" id="deleteAccountConfirm"
+        style="background:#ef4444;opacity:0.4;cursor:not-allowed;" disabled>Delete Account</button>
+    </div>
   </div>
 </div>
 
@@ -1302,14 +1354,53 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   // Hall fields
   const fHallName  = document.getElementById('s-hallname');
   const fAddress   = document.getElementById('s-address');
-  const fLocation  = document.getElementById('s-location');
+  const fProvince  = document.getElementById('s-province');
+  const fCity      = document.getElementById('s-city');
   const fPostal    = document.getElementById('s-postal');
   const fContact   = document.getElementById('s-contact');
+
+  // Location dropdown data & setup
+  const LOCATION_DATA = {
+    'NCR': ['Caloocan','Las Piñas','Makati','Malabon','Mandaluyong','Manila','Marikina','Muntinlupa','Navotas','Parañaque','Pasay','Pasig','Pateros','Quezon City','San Juan','Taguig','Valenzuela'],
+    'Cavite': ['Bacoor','Carmona','Cavite City','Dasmariñas','General Mariano Alvarez','General Trias','Imus','Kawit','Maragondon','Mendez','Naic','Noveleta','Rosario','Silang','Tagaytay','Tanza','Ternate','Trece Martires'],
+    'Laguna': ['Alaminos','Bay','Biñan','Cabuyao','Calamba','Calauan','Famy','Kalayaan','Liliw','Los Baños','Luisiana','Lumban','Mabitac','Magdalena','Majayjay','Nagcarlan','Paete','Pagsanjan','Pakil','Pangil','Pila','Rizal','San Pablo','San Pedro','Santa Cruz','Santa Maria','Santa Rosa','Siniloan','Victoria'],
+    'Batangas': ['Agoncillo','Alitagtag','Balayan','Balete','Batangas City','Bauan','Calaca','Calatagan','Cuenca','Ibaan','Laurel','Lemery','Lian','Lipa','Lobo','Mabini','Malvar','Mataas na Kahoy','Nasugbu','Padre Garcia','Rosario','San Jose','San Juan','San Luis','San Nicolas','San Pascual','Santa Teresita','Santo Tomas','Taal','Talisay','Tanauan','Taysan','Tingloy','Tuy'],
+    'Rizal': ['Angono','Antipolo','Baras','Binangonan','Cainta','Cardona','Jala-Jala','Morong','Pililla','Rodriguez','San Mateo','Tanay','Taytay','Teresa'],
+    'Quezon': ['Agdangan','Alabat','Atimonan','Buenavista','Burdeos','Calauag','Candelaria','Catanauan','Dolores','General Luna','General Nakar','Guinayangan','Gumaca','Infanta','Jomalig','Lopez','Lucban','Lucena City','Macalelon','Mauban','Mulanay','Padre Burgos','Pagbilao','Panukulan','Patnanungan','Perez','Pitogo','Plaridel','Polillo','Quezon','Real','Sampaloc','San Andres','San Antonio','San Francisco','San Narciso','Sariaya','Tagkawayan','Tayabas','Tiaong','Unisan']
+  };
+  Object.keys(LOCATION_DATA).forEach(p => {
+    const o = document.createElement('option'); o.value = p; o.textContent = p;
+    fProvince.appendChild(o);
+  });
+  fProvince.addEventListener('change', () => {
+    fCity.innerHTML = '<option value="">Select city / municipality</option>';
+    (LOCATION_DATA[fProvince.value] || []).forEach(c => {
+      const o = document.createElement('option'); o.value = c; o.textContent = c;
+      fCity.appendChild(o);
+    });
+    fCity.disabled = !fProvince.value || !isEditing;
+  });
+  fCity.disabled = true;
+
+  function setLocationDropdowns(locationStr) {
+    const parts   = (locationStr || '').split(', ');
+    const city    = parts.length > 1 ? parts.slice(0, -1).join(', ') : '';
+    const province = parts.length > 1 ? parts[parts.length - 1] : parts[0] || '';
+    fProvince.value = province;
+    fCity.innerHTML = '<option value="">Select city / municipality</option>';
+    (LOCATION_DATA[province] || []).forEach(c => {
+      const o = document.createElement('option'); o.value = c; o.textContent = c;
+      fCity.appendChild(o);
+    });
+    fCity.value = city;
+    fCity.disabled = !fProvince.value || fProvince.disabled;
+  }
 
   // Owner account fields
   const fFirstName = document.getElementById('s-firstname');
   const fLastName  = document.getElementById('s-lastname');
   const fEmail     = document.getElementById('s-email');
+  const fGender    = document.getElementById('s-gender');
 
   // Password fields
   const fOldPw     = document.getElementById('s-old-password');
@@ -1318,8 +1409,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const hintOldPw  = document.getElementById('hint-old-pw');
   const hintConPw  = document.getElementById('hint-confirm-pw');
 
-  const hallFields    = [fHallName, fAddress, fLocation, fPostal, fContact];
-  const profileFields = [fFirstName, fLastName, fEmail];
+  const hallFields    = [fHallName, fAddress, fProvince, fCity, fPostal, fContact];
+  const profileFields = [fFirstName, fLastName, fEmail, fGender];
   const passwordFields = [fOldPw, fNewPw, fConfirmPw];
   const allInputs     = [...hallFields, ...profileFields, ...passwordFields];
 
@@ -1367,10 +1458,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         const parts  = (u.full_name || '').split(' ');
         const first  = parts[0] || '';
         const last   = parts.slice(1).join(' ') || '';
+        const gender = u.gender || '';
         fFirstName.value = first;
         fLastName.value  = last;
         fEmail.value     = u.email || '';
-        originalOwner = { first, last, email: u.email || '' };
+        fGender.value    = gender;
+
+        const dg = document.getElementById('dropdown-gender');
+        if (dg) dg.textContent = gender;
+
+        originalOwner = { first, last, email: u.email || '', gender };
       }
     } catch (_) {
       const name = localStorage.getItem('user_name') || '';
@@ -1392,7 +1489,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         currentHallId    = h.hall_id;
         fHallName.value  = str(h.hall_name);
         fAddress.value   = str(h.street_address);
-        fLocation.value  = str(h.location);
+        setLocationDropdowns(str(h.location));
         fPostal.value    = str(h.postal_code);
         fContact.value   = str(h.contact_number);
         originalHall = {
@@ -1415,6 +1512,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   function setEditing(editing) {
     isEditing = editing;
     allInputs.forEach(input => { input.disabled = !editing; });
+    // City select is only enabled when editing AND a province is selected
+    fCity.disabled = !editing || !fProvince.value;
     actionBtn.textContent = editing ? 'Save Changes' : 'Edit Profile';
   }
 
@@ -1487,13 +1586,14 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const newHall = {
       hall_name:      fHallName.value.trim(),
       street_address: fAddress.value.trim(),
-      location:       fLocation.value.trim(),
+      location:       fCity.value && fProvince.value ? fCity.value + ', ' + fProvince.value : fProvince.value,
       postal_code:    fPostal.value.trim(),
       contact_number: fContact.value.trim()
     };
     const newFirst  = fFirstName.value.trim();
     const newLast   = fLastName.value.trim();
     const newEmail  = fEmail.value.trim();
+    const newGender = fGender.value;
     const oldPw     = fOldPw.value;
     const newPw     = fNewPw.value;
     const confirmPw = fConfirmPw.value;
@@ -1501,9 +1601,10 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     // Detect what changed
     const hallChanged = Object.keys(newHall).some(k => newHall[k] !== originalHall[k]);
     const profileChanged =
-      newFirst !== originalOwner.first ||
-      newLast  !== originalOwner.last  ||
-      newEmail !== originalOwner.email;
+      newFirst  !== originalOwner.first ||
+      newLast   !== originalOwner.last  ||
+      newEmail  !== originalOwner.email ||
+      newGender !== (originalOwner.gender || '');
     const passwordAttempted = oldPw || newPw || confirmPw;
 
     if (!hallChanged && !profileChanged && !passwordAttempted) {
@@ -1564,7 +1665,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         const res  = await fetch(`${API_USER}/user/${userId}/profile`, {
           method:  'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ first_name: newFirst, last_name: newLast, email: newEmail })
+          body:    JSON.stringify({ first_name: newFirst, last_name: newLast, email: newEmail, gender: newGender || null })
         });
         const data = await res.json();
         if (data.success) {
@@ -1573,6 +1674,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           if (greetEl) greetEl.textContent = data.full_name.split(' ')[0];
           const avEl = document.getElementById('hub-avatar');
           if (avEl) avEl.textContent = data.full_name.substring(0, 2).toUpperCase();
+          const dg = document.getElementById('dropdown-gender');
+          if (dg) dg.textContent = newGender;
+          originalOwner.gender = newGender;
           buildNavAccount();
         } else {
           alert('Profile update failed: ' + data.message);
@@ -1716,7 +1820,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     if (!userId) return [];
     const res  = await fetch(`${API_TABLES}/tables?owner_id=${userId}`);
     const data = await res.json();
-    if (!data.success) throw new Error(data.message);
+    if (!data.success) return [];
     return data.tables.map(t => ({
       id:     t.table_id,
       name:   t.table_number,
@@ -1885,6 +1989,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         currentTables.push({ id: data.table_id, name, status, rate });
         renderManageTables(currentTables);
         renderTableOverview(currentTables);
+        updateReportsCard();
         closeCreateTableModal();
       } else {
         alert('Failed to create table: ' + data.message);
@@ -1929,6 +2034,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         currentTables.splice(pendingDeleteIdx, 1);
         renderManageTables(currentTables);
         renderTableOverview(currentTables);
+        updateReportsCard();
         closeDelTableModal();
       } else {
         alert(data.message);
@@ -2294,11 +2400,31 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     }).join('');
   }
 
+  function updateReportsCard() {
+    const card = document.getElementById('reportsCard');
+    const cta  = document.getElementById('reportsCta');
+    const lock = document.getElementById('reportsLock');
+    if (!card) return;
+    if (currentTables.length > 0) {
+      card.href = 'reports.html';
+      card.classList.remove('quick-card-locked');
+      card.style.pointerEvents = '';
+      if (cta)  { cta.textContent = 'See reports →'; cta.style.color = ''; }
+      if (lock) lock.style.display = 'none';
+    } else {
+      card.href = '#';
+      card.classList.add('quick-card-locked');
+      if (cta)  { cta.textContent = 'Add tables to unlock'; cta.style.color = '#a0aec0'; }
+      if (lock) lock.style.display = '';
+    }
+  }
+
   async function initTableOverview() {
     try {
       const tables = await loadTablesFromDb();
       currentTables = tables;
       renderTableOverview(tables);
+      updateReportsCard();
     } catch (_) {
       const grid = document.getElementById('tableOverviewGrid');
       if (grid) grid.innerHTML = '<p style="color:#e55;font-size:0.88rem;padding:12px 0;grid-column:1/-1;">Could not load tables — is tables.py running on port 5001?</p>';
@@ -2544,11 +2670,41 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         } catch { /* tables.py or user service unreachable */ }
       }
     }
+    if (!currentHallId) return; // no hall — placeholders already show empty state
     loadHallStats();
     loadWeeklyRevenue();
     loadIncomingBookings();
     loadRecentTransactions();
+    loadHallReviews();
   })();
+
+  async function loadHallReviews() {
+    if (!currentHallId) return;
+    const el = document.getElementById('reviewsList');
+    if (!el) return;
+    try {
+      const res  = await fetch(`${API_TABLES}/hall_reviews?hall_id=${currentHallId}`);
+      const data = await res.json();
+      if (!data.success || !data.reviews.length) {
+        el.innerHTML = '<div style="padding:24px 28px;text-align:center;color:#8a93a8;font-size:0.9rem;">No reviews yet. Ratings appear here once players rate their bookings.</div>';
+        return;
+      }
+      const stars  = n => '⭐'.repeat(n) + '<span style="opacity:0.18;font-size:0.9em;">⭐</span>'.repeat(5 - n);
+      const fmtD   = iso => iso ? new Date(iso).toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' }) : '—';
+      el.innerHTML = data.reviews.map((r, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:16px 24px;${i < data.reviews.length-1 ? 'border-bottom:1px solid #f0f2f7;' : ''}">
+          <div style="display:flex;gap:12px;">
+            <div style="width:38px;height:38px;border-radius:50%;background:#1f2a44;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">${(r.reviewer_name||'A').charAt(0).toUpperCase()}</div>
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;color:#1f2a44;">${r.reviewer_name||'Anonymous'}</div>
+              <div style="font-size:1rem;letter-spacing:1px;">${stars(r.star_rating)}</div>
+              ${r.comment ? `<div style="font-size:0.84rem;color:#4a5568;margin-top:4px;font-style:italic;">"${r.comment}"</div>` : ''}
+            </div>
+          </div>
+          <div style="font-size:0.78rem;color:#94a3b8;white-space:nowrap;padding-left:12px;">${fmtD(r.created_at)}</div>
+        </div>`).join('');
+    } catch { if(el) el.innerHTML = '<div style="padding:24px;text-align:center;color:#8a93a8;font-size:0.9rem;">Could not load reviews.</div>'; }
+  }
 </script>
 
 <!-- Full Report Modal -->
@@ -2747,6 +2903,54 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       });
     });
   }
+})();
+
+// ── Delete Account ────────────────────────────────────────────
+(function () {
+    const overlay    = document.getElementById('deleteAccountOverlay');
+    const input      = document.getElementById('deleteConfirmInput');
+    const confirmBtn = document.getElementById('deleteAccountConfirm');
+    const cancelBtn  = document.getElementById('deleteAccountCancel');
+
+    document.getElementById('deleteAccountBtn').addEventListener('click', () => {
+        input.value = '';
+        confirmBtn.disabled      = true;
+        confirmBtn.style.opacity = '0.4';
+        confirmBtn.style.cursor  = 'not-allowed';
+        document.getElementById('settingsOverlay').classList.remove('open');
+        overlay.classList.add('open');
+    });
+
+    input.addEventListener('input', () => {
+        const ok = input.value.trim() === 'DELETE';
+        confirmBtn.disabled      = !ok;
+        confirmBtn.style.opacity = ok ? '1' : '0.4';
+        confirmBtn.style.cursor  = ok ? 'pointer' : 'not-allowed';
+    });
+
+    cancelBtn.addEventListener('click', () => overlay.classList.remove('open'));
+
+    confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Deleting…';
+        const userId = localStorage.getItem('user_id');
+        try {
+            const res  = await fetch(`http://localhost:5003/user/${userId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+            } else {
+                alert('Could not delete account: ' + (data.message || 'Unknown error'));
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Delete Account';
+            }
+        } catch (_) {
+            alert('Server error. Please try again.');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Delete Account';
+        }
+    });
 })();
 </script>
 

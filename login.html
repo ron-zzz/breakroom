@@ -141,7 +141,7 @@
             <div class="auth-form-side">
                 <div class="auth-content">
                     <div class="auth-header">
-                        <h1>Welcome Back</h1>
+                        <h1>Welcome Back!</h1>
                         <p>Log in to your BreakRoom account</p>
                     </div>
 
@@ -273,8 +273,8 @@
                     fpMsg.className = 'fp-msg error';
                     return;
                 }
-                if (newPw.length < 8) {
-                    fpMsg.textContent = 'New password must be at least 8 characters.';
+                if (newPw.length < 8 || !/[a-zA-Z]/.test(newPw) || !/[0-9]/.test(newPw) || !/^[a-zA-Z0-9!"#$%&'()*+,\-.\/]*$/.test(newPw)) {
+                    fpMsg.textContent = `Min 8 chars with a letter & number. Allowed symbols: ! " # $ % & ' ( ) * + , - . /`;
                     fpMsg.className = 'fp-msg error';
                     return;
                 }
@@ -373,6 +373,13 @@
                 setTimeout(() => toast.remove(), 4000);
             }
 
+            function isValidPassword(pw) {
+                return pw.length >= 8
+                    && /[a-zA-Z]/.test(pw)
+                    && /[0-9]/.test(pw)
+                    && /^[a-zA-Z0-9!"#$%&'()*+,\-.\/]*$/.test(pw);
+            }
+
             function showLoginError(msg) {
                 const emailInp = document.getElementById('email');
                 const pwInp    = document.getElementById('password');
@@ -394,13 +401,29 @@
             }
 
             document.getElementById('email').addEventListener('input', clearLoginErrors);
-            document.getElementById('password').addEventListener('input', clearLoginErrors);
+            document.getElementById('password').addEventListener('input', function() {
+                clearLoginErrors();
+                const pwErr = document.getElementById('password-error');
+                if (this.value && !isValidPassword(this.value)) {
+                    this.classList.add('input-error');
+                    pwErr.textContent = `Min 8 chars with a letter & number. Allowed symbols: ! " # $ % & ' ( ) * + , - . /`;
+                    pwErr.classList.add('visible');
+                }
+            });
 
             document.querySelector('.auth-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 clearLoginErrors();
                 const email    = document.getElementById('email').value.trim();
                 const password = document.getElementById('password').value;
+
+                if (!isValidPassword(password)) {
+                    document.getElementById('password').classList.add('input-error');
+                    const pwErr = document.getElementById('password-error');
+                    pwErr.textContent = `Min 8 chars with a letter & number. Allowed symbols: ! " # $ % & ' ( ) * + , - . /`;
+                    pwErr.classList.add('visible');
+                    return;
+                }
 
                 try {
                     const response = await fetch('http://localhost:5000/login', {

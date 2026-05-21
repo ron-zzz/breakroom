@@ -28,7 +28,7 @@ def get_user(user_id):
         cursor.execute(
             """
             SELECT user_id, full_name, email, date_of_birth,
-                   role, billiard_class, created_at
+                   role, billiard_class, gender, created_at
             FROM   users
             WHERE  user_id = %s
             """,
@@ -63,6 +63,8 @@ def update_profile(user_id):
     email      = (data.get("email")      or "").strip()
     has_class  = "billiard_class" in data
     bil_class  = (data.get("billiard_class") or "").strip().upper() if has_class else None
+    has_gender = "gender" in data
+    gender     = (data.get("gender") or "").strip() if has_gender else None
 
     updates = {}
     if first_name or last_name:
@@ -95,6 +97,10 @@ def update_profile(user_id):
         else:
             return jsonify({"success": False,
                             "message": "billiard_class must be A, B, C, D, or E"}), 400
+
+    if has_gender:
+        valid_genders = ("Male", "Female", "Prefer not to say")
+        updates["gender"] = gender if gender in valid_genders else None
 
     if not updates:
         return jsonify({"success": True, "message": "Nothing to update"})
@@ -260,6 +266,40 @@ def update_hall(hall_id):
 
         return jsonify({"success": True, "message": "Hall updated ✅", "hall": row})
 
+    except Exception as e:
+        db.rollback()
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ════════════════════════════════════════════════════════════
+#  DELETE /user/<user_id>  — soft-delete account
+# ════════════════════════════════════════════════════════════
+@app.route("/user/<int:user_id>", methods=["DELETE"])
+def delete_user(user_id):
+    db     = get_db()
+    cursor = db.cursor()
+    try:
+        # Remove ephemeral cart data
+        cursor.execute("""
+            DELETE ci FROM cart_item ci
+            JOIN cart c ON ci.cart_id = c.cart_id
+            WHERE c.customer_id = %s
+        """, (user_id,))
+        cursor.execute("DELETE FROM cart WHERE customer_id = %s", (user_id,))
+
+        # Soft-delete — all history rows stay intact via FK
+        cursor.execute(
+            "UPDATE users SET is_deleted = 1 WHERE user_id = %s",
+            (user_id,)
+        )
+        if cursor.rowcount == 0:
+            return jsonify({"success": False, "message": "User not found"}), 404
+
+        db.commit()
+        return jsonify({"success": True})
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500

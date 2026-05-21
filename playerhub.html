@@ -342,6 +342,34 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .booking-detail-close:hover { background: #e8eaf2; }
 .booking-detail-heading { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: #1f2a44; margin-bottom: 18px; }
+.booking-hall-avatar {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: #1f2a44; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+}
+.history-tab {
+    background: none;
+    border: none;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #c8d0e0;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+    line-height: 1.2;
+}
+.history-tab.active { color: #1f2a44; }
+.history-tab:hover:not(.active) { color: #8a94a6; }
+.tourn-avatar {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: #1f2a44; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.1rem; flex-shrink: 0;
+}
 .booking-detail-row {
     display: flex; justify-content: space-between;
     padding: 9px 0; border-bottom: 1px solid #f0f2f7;
@@ -520,6 +548,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
                                     <span class="account-info-name">Juan dela Cruz</span>
                                     <span class="account-info-email">redacted103@example.com</span>
                                     <span class="account-info-tag">🎱 Player</span>
+                                    <span id="dropdown-gender" style="font-size:0.78rem;color:#8a94a6;"></span>
                                 </div>
                             </li>
                             <div class="menu-divider"></div>
@@ -542,7 +571,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <div class="hub-avatar" id="hub-avatar">👤</div>
       <div>
         <span class="player-hub-badge">🎱 Player Hub</span>
-        <h1>Welcome back, <span id="hub-greeting">Player</span>.</h1>
+        <h1>Welcome back, <span id="hub-greeting">Player</span>!</h1>
         <p>Member since 2024 &nbsp;·&nbsp; Manila, PH</p>
       </div>
     </div>
@@ -612,17 +641,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     </div>
   </div>
 
-  <!-- RECENT BOOKINGS -->
+  <!-- RECENT HISTORY (tabbed) -->
   <div class="section-block">
     <div class="section-head">
       <div>
         <span class="section-eyebrow">History</span>
-        <h2>Recent Bookings</h2>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:4px;">
+          <button class="history-tab active" id="tab-bookings">Bookings</button>
+          <button class="history-tab" id="tab-tournaments">Tournaments</button>
+        </div>
       </div>
-      <a href="tables.html" class="link-action">Book again →</a>
+      <a href="tables.html" class="link-action" id="history-action-link">Book again →</a>
     </div>
     <div class="list-card" id="recent-bookings-list">
-      <div style="padding:32px;text-align:center;color:#94a3b8;font-size:0.9rem;">Loading bookings…</div>
+      <div style="padding:32px;text-align:center;color:#94a3b8;font-size:0.9rem;">No bookings yet. <a href="tables.html" style="color:#1f2a44;font-weight:600;">Book a table →</a></div>
+    </div>
+    <div class="list-card" id="recent-tournaments-list" style="display:none;">
+      <div style="padding:32px;text-align:center;color:#94a3b8;font-size:0.9rem;">No tournaments registered yet. <a href="tournaments.html" style="color:#1f2a44;font-weight:600;">Browse events →</a></div>
     </div>
   </div>
 
@@ -639,8 +674,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <!-- Dynamic — loaded from DB -->
       <div class="panel panel-light" id="player-tournaments-panel">
         <div class="empty-tournaments-mini">
-          <div class="empty-tournaments-mini-icon">⏳</div>
-          Loading tournaments…
+          <div class="empty-tournaments-mini-icon">🏆</div>
+          No upcoming tournaments right now.
         </div>
       </div>
     </div>
@@ -778,6 +813,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <span class="field-helper">Required to join tournaments. A is highest, E is lowest.</span>
     </div>
 
+    <div class="settings-field">
+      <label for="s-gender">Gender</label>
+      <select id="s-gender" disabled>
+        <option value="">— Not set —</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+    </div>
+
     <!-- Password -->
     <p class="settings-section-title">Change Password <span style="font-weight:400;text-transform:none;font-size:0.75rem;color:#b0bac9;">— leave blank to keep current</span></p>
     <div class="settings-field">
@@ -804,28 +849,11 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <span class="field-hint" id="hint-confirm-pw"></span>
     </div>
 
-    <!-- Notifications -->
-    <p class="settings-section-title">Notifications</p>
-    <div class="settings-toggle-row">
-      <div class="settings-toggle-info">
-        <span>Booking Reminders</span>
-        <small>Get reminded before your table reservation</small>
-      </div>
-      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
-    </div>
-    <div class="settings-toggle-row">
-      <div class="settings-toggle-info">
-        <span>Tournament Alerts</span>
-        <small>Updates on upcoming and joined tournaments</small>
-      </div>
-      <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
-    </div>
-    <div class="settings-toggle-row">
-      <div class="settings-toggle-info">
-        <span>Promotions & Offers</span>
-        <small>Shop deals and member-exclusive discounts</small>
-      </div>
-      <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
+    <!-- Danger Zone -->
+    <div style="margin-top:28px;padding-top:22px;border-top:1px solid #f0f2f7;">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#ef4444;margin-bottom:6px;">Danger Zone</div>
+      <p style="font-size:0.83rem;color:#8a94a6;margin:0 0 14px;">Permanently delete your account. Your booking history is preserved.</p>
+      <button id="deleteAccountBtn" style="padding:9px 18px;border-radius:10px;border:1.5px solid #ef4444;background:#fff;color:#ef4444;font-family:inherit;font-weight:700;font-size:0.85rem;cursor:pointer;">Delete my account</button>
     </div>
 
     <div class="settings-actions">
@@ -833,6 +861,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <button class="settings-btn-edit" id="settingsActionBtn">Edit Profile</button>
     </div>
 
+  </div>
+</div>
+
+<!-- ═══ DELETE ACCOUNT CONFIRM MODAL ═══ -->
+<div class="logout-overlay" id="deleteAccountOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true">
+    <div class="logout-icon" style="color:#ef4444;">&#9888;</div>
+    <h3 class="logout-title">Delete Account?</h3>
+    <p class="logout-msg">This cannot be undone. Your login access will be permanently removed.</p>
+    <p style="font-size:0.83rem;color:#8a94a6;margin:0 0 10px;">Type <strong>DELETE</strong> to confirm:</p>
+    <input id="deleteConfirmInput" type="text" placeholder="DELETE"
+      style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid #e2e8f0;font-family:inherit;font-size:0.9rem;margin-bottom:16px;outline:none;text-align:center;letter-spacing:0.05em;box-sizing:border-box;"/>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="deleteAccountCancel">Cancel</button>
+      <button class="logout-btn-confirm" id="deleteAccountConfirm"
+        style="background:#ef4444;opacity:0.4;cursor:not-allowed;" disabled>Delete Account</button>
+    </div>
   </div>
 </div>
 
@@ -886,13 +931,14 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const fLastName        = document.getElementById('s-lastname');
   const fEmail           = document.getElementById('s-email');
   const fBilClass        = document.getElementById('s-bilclass');
+  const fGender          = document.getElementById('s-gender');
   const fOldPw           = document.getElementById('s-old-password');
   const fNewPw           = document.getElementById('s-new-password');
   const fConfirmPw       = document.getElementById('s-confirm-password');
   const hintOldPw        = document.getElementById('hint-old-pw');
   const hintConfirmPw    = document.getElementById('hint-confirm-pw');
 
-  const profileInputs    = [fFirstName, fLastName, fEmail, fBilClass];
+  const profileInputs    = [fFirstName, fLastName, fEmail, fBilClass, fGender];
   const passwordInputs   = [fOldPw, fNewPw, fConfirmPw];
   const allInputs        = [...profileInputs, ...passwordInputs];
 
@@ -952,16 +998,22 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       const last   = parts.slice(1).join(' ') || '';
       const cls    = (u.billiard_class || '').toUpperCase();
 
+      const gender = u.gender || '';
+
       fFirstName.value = first;
       fLastName.value  = last;
       fEmail.value     = u.email || '';
       fBilClass.value  = cls;
+      fGender.value    = gender;
 
       // Keep localStorage in sync
       if (cls) localStorage.setItem('user_billiard_class', cls);
       else     localStorage.removeItem('user_billiard_class');
 
-      originalData = { first, last, email: u.email || '', billiard_class: cls };
+      const dg = document.getElementById('dropdown-gender');
+      if (dg) dg.textContent = gender;
+
+      originalData = { first, last, email: u.email || '', billiard_class: cls, gender };
 
     } catch (_) {
       const name   = localStorage.getItem('user_name') || '';
@@ -1057,6 +1109,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     const newLast     = fLastName.value.trim();
     const newEmail    = fEmail.value.trim();
     const newBilClass = fBilClass.value;
+    const newGender   = fGender.value;
     const oldPw       = fOldPw.value;
     const newPw       = fNewPw.value;
     const confirmPw   = fConfirmPw.value;
@@ -1065,7 +1118,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       newFirst    !== originalData.first ||
       newLast     !== originalData.last  ||
       newEmail    !== originalData.email ||
-      newBilClass !== (originalData.billiard_class || '');
+      newBilClass !== (originalData.billiard_class || '') ||
+      newGender   !== (originalData.gender || '');
 
     const passwordAttempted = oldPw || newPw || confirmPw;
 
@@ -1114,7 +1168,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             first_name:     newFirst,
             last_name:      newLast,
             email:          newEmail,
-            billiard_class: newBilClass
+            billiard_class: newBilClass,
+            gender:         newGender || null
           })
         });
         const data = await res.json();
@@ -1127,6 +1182,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           if (greetEl) greetEl.textContent = data.full_name.split(' ')[0];
           const avEl = document.getElementById('hub-avatar');
           if (avEl) avEl.textContent = data.full_name.substring(0, 2).toUpperCase();
+          const dg = document.getElementById('dropdown-gender');
+          if (dg) dg.textContent = newGender;
+          originalData.gender = newGender;
           buildNavAccount();
         } else {
           showQuickError('Profile update failed: ' + data.message);
@@ -1746,10 +1804,13 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 // ── Recent Bookings ───────────────────────────────────────────
 (function () {
     const API_TABLES    = 'http://localhost:5001';
+    const API_TOUR      = 'http://localhost:5002';
     const listEl        = document.getElementById('recent-bookings-list');
+    const tourListEl    = document.getElementById('recent-tournaments-list');
     const overlay       = document.getElementById('bookingDetailOverlay');
     const content       = document.getElementById('bookingDetailContent');
     let   allBookings   = [];
+    let   allTourns     = [];
 
     function fmt(dtStr) {
         const d = new Date(dtStr);
@@ -1768,43 +1829,155 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    function renderBookings(bookings) {
+    function buildBookingRow(b, i) {
+        const isPaid     = (b.payment_status || 'unpaid').toLowerCase() === 'paid';
+        const pillCls    = isPaid ? 'pill-confirmed' : 'pill-pending';
+        const pillTxt    = isPaid ? 'Paid' : 'Unpaid';
+        const isEnded    = new Date(b.end_time) < new Date();
+        const ratedBadge = b.review_rating != null
+            ? `<span style="font-size:0.78rem;color:#d97706;font-weight:700;letter-spacing:0.01em;">★ ${b.review_rating}/5</span>`
+            : '';
+        const rateBadge  = b.review_rating == null
+            ? `<span style="font-size:0.72rem;background:#f4f6fb;color:#1f2a44;border:1.5px solid rgba(31,42,68,0.15);border-radius:99px;padding:2px 10px;font-weight:700;cursor:pointer;letter-spacing:0.01em;" class="rate-badge" data-idx="${i}">Rate</span>`
+            : '';
+        return `<div class="booking-row">
+            <div class="booking-info">
+                <div class="booking-hall-avatar">${b.hall_name.charAt(0).toUpperCase()}</div>
+                <div>
+                    <div class="booking-venue">${b.hall_name} ${ratedBadge}</div>
+                    <div class="booking-table">${b.table_number}</div>
+                </div>
+            </div>
+            <div class="booking-time">${fmtDate(b.start_time)}, ${fmtTime(b.start_time)} <span class="muted">– ${fmtTime(b.end_time)}</span></div>
+            <div class="booking-meta">
+                <span class="pill ${pillCls}">${pillTxt}</span>
+                ${rateBadge}
+                <button class="btn-mini booking-view-btn" data-idx="${i}">View</button>
+            </div>
+        </div>`;
+    }
+
+    function buildTournamentRow(t, idx) {
+        const STATUS_PILL = {
+            open:      { cls: 'pill-confirmed', txt: 'Open' },
+            ongoing:   { cls: 'pill-pending',   txt: 'Ongoing' },
+            closed:    { cls: 'pill-neutral',   txt: 'Closed' },
+            cancelled: { cls: 'pill-neutral',   txt: 'Cancelled' },
+        };
+        const st     = STATUS_PILL[t.tournament_status] || { cls: 'pill-neutral', txt: t.tournament_status || '—' };
+        const date   = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+        const mode   = (t.game_mode || '').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        const prize  = Number(t.prize_amount || 0).toLocaleString();
+        const letter = (t.tournament_name || '?').charAt(0).toUpperCase();
+        return `<div class="booking-row">
+            <div class="booking-info">
+                <div class="tourn-avatar">${letter}</div>
+                <div>
+                    <div class="booking-venue">${t.tournament_name}</div>
+                    <div class="booking-table">${t.hall_name || ''}</div>
+                </div>
+            </div>
+            <div class="booking-time">${date}<span class="muted"> · ${mode}</span></div>
+            <div class="booking-meta">
+                <span class="pill ${st.cls}">${st.txt}</span>
+                <span style="font-size:0.78rem;color:#8a94a6;font-weight:600;">₱${prize}</span>
+            </div>
+        </div>`;
+    }
+
+    function renderBookings(bookings, showAll = false) {
         allBookings = bookings;
         if (!bookings.length) {
             listEl.innerHTML = '<div style="padding:32px;text-align:center;color:#94a3b8;font-size:0.9rem;">No bookings yet. <a href="tables.html" style="color:#1f2a44;font-weight:600;">Book a table →</a></div>';
             return;
         }
-        listEl.innerHTML = bookings.slice(0, 5).map((b, i) => {
-            const isPaid  = (b.payment_status || 'unpaid').toLowerCase() === 'paid';
-            const pillCls = isPaid ? 'pill-confirmed' : 'pill-pending';
-            const pillTxt = isPaid ? 'Paid' : 'Unpaid';
-            return `<div class="booking-row">
-                <div class="booking-info">
-                    <div class="booking-icon">🎱</div>
-                    <div>
-                        <div class="booking-venue">${b.hall_name}</div>
-                        <div class="booking-table">${b.table_number}</div>
-                    </div>
-                </div>
-                <div class="booking-time">${fmtDate(b.start_time)}, ${fmtTime(b.start_time)} <span class="muted">– ${fmtTime(b.end_time)}</span></div>
-                <div class="booking-meta">
-                    <span class="pill ${pillCls}">${pillTxt}</span>
-                    <button class="btn-mini booking-view-btn" data-idx="${i}">View</button>
-                </div>
-            </div>`;
-        }).join('');
+        const visible = showAll ? bookings : bookings.slice(0, 5);
+        const hasMore = bookings.length > 5;
+        listEl.innerHTML = visible.map((b, i) => buildBookingRow(b, i)).join('');
 
-        listEl.querySelectorAll('.booking-view-btn').forEach(btn => {
+        if (hasMore) {
+            const footer = document.createElement('div');
+            footer.style.cssText = 'border-top:1px solid rgba(31,42,68,0.08);padding:14px 28px;text-align:center;';
+            footer.innerHTML = showAll
+                ? `<button style="background:none;border:none;font-size:0.85rem;font-weight:600;color:#8a94a6;cursor:pointer;font-family:inherit;">Show less</button>`
+                : `<button style="background:none;border:none;font-size:0.85rem;font-weight:600;color:#1f2a44;cursor:pointer;font-family:inherit;">See all ${bookings.length} bookings →</button>`;
+            footer.querySelector('button').addEventListener('click', () => renderBookings(bookings, !showAll));
+            listEl.appendChild(footer);
+        }
+
+        listEl.querySelectorAll('.booking-view-btn, .rate-badge').forEach(btn => {
             btn.addEventListener('click', () => openDetail(allBookings[+btn.dataset.idx]));
         });
     }
 
+    function renderTournaments(list, showAll = false) {
+        allTourns = list;
+        if (!list.length) {
+            tourListEl.innerHTML = '<div style="padding:32px;text-align:center;color:#94a3b8;font-size:0.9rem;">No tournaments registered yet. <a href="tournaments.html" style="color:#1f2a44;font-weight:600;">Browse events →</a></div>';
+            return;
+        }
+        const visible = showAll ? list : list.slice(0, 5);
+        const hasMore = list.length > 5;
+        tourListEl.innerHTML = visible.map((t, i) => buildTournamentRow(t, i)).join('');
+        if (hasMore) {
+            const footer = document.createElement('div');
+            footer.style.cssText = 'border-top:1px solid rgba(31,42,68,0.08);padding:14px 28px;text-align:center;';
+            footer.innerHTML = showAll
+                ? `<button style="background:none;border:none;font-size:0.85rem;font-weight:600;color:#8a94a6;cursor:pointer;font-family:inherit;">Show less</button>`
+                : `<button style="background:none;border:none;font-size:0.85rem;font-weight:600;color:#1f2a44;cursor:pointer;font-family:inherit;">See all ${list.length} tournaments →</button>`;
+            footer.querySelector('button').addEventListener('click', () => renderTournaments(list, !showAll));
+            tourListEl.appendChild(footer);
+        }
+    }
+
+    // ── Tab switching ─────────────────────────────────────────────
+    (function () {
+        const tabB = document.getElementById('tab-bookings');
+        const tabT = document.getElementById('tab-tournaments');
+        const link = document.getElementById('history-action-link');
+        tabB.addEventListener('click', () => {
+            tabB.classList.add('active');    tabT.classList.remove('active');
+            listEl.style.display    = '';    tourListEl.style.display = 'none';
+            link.textContent = 'Book again →'; link.href = 'tables.html';
+        });
+        tabT.addEventListener('click', () => {
+            tabT.classList.add('active');    tabB.classList.remove('active');
+            tourListEl.style.display = '';   listEl.style.display = 'none';
+            link.textContent = 'All events →'; link.href = 'tournaments.html';
+        });
+    })();
+
     function openDetail(b) {
-        const isPaid  = (b.payment_status || 'unpaid').toLowerCase() === 'paid';
+        const isPaid    = (b.payment_status || 'unpaid').toLowerCase() === 'paid';
         const statusCls = isPaid ? 'booking-status-paid' : 'booking-status-unpaid';
         const statusTxt = isPaid ? 'Paid' : 'Unpaid';
+        const isEnded   = new Date(b.end_time) < new Date();
+        const hasReview = b.review_rating != null;
+
+        let ratingSection = '';
+        if (hasReview) {
+            const stars = '<span style="color:#f59e0b;font-size:1.3rem;letter-spacing:2px;">' + '★'.repeat(b.review_rating) + '☆'.repeat(5 - b.review_rating) + '</span>';
+            ratingSection = `
+                <div class="booking-detail-row" style="flex-direction:column;align-items:flex-start;gap:6px;padding-top:14px;border-bottom:none;">
+                    <span class="bd-label">Your Rating</span>
+                    <div style="display:flex;align-items:center;gap:8px;">${stars}<span style="font-size:0.85rem;color:#6b7a99;font-weight:600;">${b.review_rating}/5</span></div>
+                </div>`;
+        } else {
+            ratingSection = `
+                <div style="margin-top:18px;padding:18px 20px;background:#f8fafc;border-radius:14px;">
+                    <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8a94a6;margin-bottom:12px;">Rate This Hall</div>
+                    <div id="ratingStars" style="display:flex;gap:4px;margin-bottom:14px;">
+                        ${[1,2,3,4,5].map(n => `<button class="star-btn" data-val="${n}" style="background:none;border:none;font-size:2rem;line-height:1;cursor:pointer;padding:0 2px;color:#d1d5db;transition:color 0.1s;">★</button>`).join('')}
+                    </div>
+                    <button id="submitRatingBtn" disabled style="width:100%;padding:11px;border-radius:10px;border:none;background:#1f2a44;color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:0.9rem;cursor:not-allowed;opacity:0.35;">Submit Rating</button>
+                </div>`;
+        }
+
         content.innerHTML = `
-            <div class="booking-detail-heading">🎱 Booking Details</div>
+            <div style="margin-bottom:20px;">
+              <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8a94a6;margin-bottom:4px;">Booking Details</div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;color:#1f2a44;">${b.hall_name}</div>
+            </div>
             <div class="booking-detail-row"><span class="bd-label">Hall</span><span class="bd-value">${b.hall_name}</span></div>
             <div class="booking-detail-row"><span class="bd-label">Table</span><span class="bd-value">${b.table_number}</span></div>
             <div class="booking-detail-row"><span class="bd-label">Start</span><span class="bd-value">${fmt(b.start_time)}</span></div>
@@ -1812,7 +1985,63 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-detail-row"><span class="bd-label">Duration</span><span class="bd-value">${b.reserved_hours} hr${b.reserved_hours !== 1 ? 's' : ''}</span></div>
             <div class="booking-detail-row"><span class="bd-label">Total</span><span class="bd-value">₱${Number(b.total_amount).toLocaleString()}</span></div>
             <div class="booking-detail-row"><span class="bd-label">Payment</span><span class="bd-value"><span class="booking-status-badge ${statusCls}">${statusTxt}</span></span></div>
-            <div class="booking-detail-row"><span class="bd-label">Booked on</span><span class="bd-value">${fmt(b.created_at)}</span></div>`;
+            <div class="booking-detail-row"><span class="bd-label">Booked on</span><span class="bd-value">${fmt(b.created_at)}</span></div>
+            ${ratingSection}`;
+
+        if (!hasReview) {
+            let selectedRating = 0;
+            const starBtns  = content.querySelectorAll('.star-btn');
+            const submitBtn = document.getElementById('submitRatingBtn');
+
+            const applyStars = (upTo) => {
+                starBtns.forEach((s, i) => { s.style.color = i < upTo ? '#f59e0b' : '#d1d5db'; });
+            };
+
+            starBtns.forEach(star => {
+                star.addEventListener('mouseenter', () => applyStars(+star.dataset.val));
+                star.addEventListener('mouseleave', () => applyStars(selectedRating));
+                star.addEventListener('click', () => {
+                    selectedRating = +star.dataset.val;
+                    applyStars(selectedRating);
+                    submitBtn.disabled    = false;
+                    submitBtn.style.opacity  = '1';
+                    submitBtn.style.cursor   = 'pointer';
+                });
+            });
+
+            submitBtn.addEventListener('click', async () => {
+                if (!selectedRating) return;
+                submitBtn.disabled   = true;
+                submitBtn.textContent = 'Submitting…';
+                try {
+                    const userId = localStorage.getItem('user_id');
+                    const res  = await fetch(`${API_TABLES}/hall_reviews`, {
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body:    JSON.stringify({
+                            customer_id: userId,
+                            booking_id:  b.booking_id,
+                            hall_id:     b.hall_id,
+                            star_rating: selectedRating
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        b.review_rating = selectedRating;
+                        openDetail(b);
+                    } else {
+                        submitBtn.disabled   = false;
+                        submitBtn.textContent = 'Submit Rating';
+                        alert(data.message || 'Could not submit rating.');
+                    }
+                } catch (_) {
+                    submitBtn.disabled   = false;
+                    submitBtn.textContent = 'Submit Rating';
+                    alert('Could not connect to server. Is tables.py running?');
+                }
+            });
+        }
+
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
     }
@@ -1834,9 +2063,70 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             .then(r => r.json())
             .then(data => renderBookings(data.success ? data.bookings : []))
             .catch(() => renderBookings([]));
+
+        Promise.all([
+            fetch(`${API_TOUR}/players/${userId}/registrations`).then(r => r.json()),
+            fetch(`${API_TOUR}/tournaments`).then(r => r.json())
+        ]).then(([regData, tourData]) => {
+            if (!regData.success || !tourData.success) { renderTournaments([]); return; }
+            const regIds = new Set((regData.registrations || []).map(r => r.tournament_id));
+            const list   = (tourData.tournaments || [])
+                .filter(t => regIds.has(t.tournament_id))
+                .sort((a, b) => new Date(b.tournament_date) - new Date(a.tournament_date));
+            renderTournaments(list);
+        }).catch(() => renderTournaments([]));
     } else {
         renderBookings([]);
+        renderTournaments([]);
     }
+})();
+
+// ── Delete Account ────────────────────────────────────────────
+(function () {
+    const overlay    = document.getElementById('deleteAccountOverlay');
+    const input      = document.getElementById('deleteConfirmInput');
+    const confirmBtn = document.getElementById('deleteAccountConfirm');
+    const cancelBtn  = document.getElementById('deleteAccountCancel');
+
+    document.getElementById('deleteAccountBtn').addEventListener('click', () => {
+        input.value = '';
+        confirmBtn.disabled      = true;
+        confirmBtn.style.opacity = '0.4';
+        confirmBtn.style.cursor  = 'not-allowed';
+        document.getElementById('settingsOverlay').classList.remove('open');
+        overlay.classList.add('open');
+    });
+
+    input.addEventListener('input', () => {
+        const ok = input.value.trim() === 'DELETE';
+        confirmBtn.disabled      = !ok;
+        confirmBtn.style.opacity = ok ? '1' : '0.4';
+        confirmBtn.style.cursor  = ok ? 'pointer' : 'not-allowed';
+    });
+
+    cancelBtn.addEventListener('click', () => overlay.classList.remove('open'));
+
+    confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Deleting…';
+        const userId = localStorage.getItem('user_id');
+        try {
+            const res  = await fetch(`http://localhost:5003/user/${userId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+            } else {
+                alert('Could not delete account: ' + (data.message || 'Unknown error'));
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Delete Account';
+            }
+        } catch (_) {
+            alert('Server error. Please try again.');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Delete Account';
+        }
+    });
 })();
 </script>
 </body>

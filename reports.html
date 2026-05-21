@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reports — BreakRoom</title>
+<link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+<link rel="stylesheet" href="styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: #f4f6fb; color: #1f2a44; }
+h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+.navbar { background: linear-gradient(160deg, #243358 0%, #1b2540 100%); }
+
+/* ── Page Header ── */
+.reports-header {
+  background: linear-gradient(160deg, #1b2540 0%, #243358 60%, #1d3a8a 100%);
+  padding: 40px 60px 36px;
+  color: #fff;
+}
+.reports-header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.reports-header h1 { font-size: 1.9rem; font-weight: 800; margin-top: 4px; }
+.reports-header-sub { font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.btn-back { font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.75); text-decoration: none; display: flex; align-items: center; gap: 6px; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 8px 16px; transition: background 0.2s; }
+.btn-back:hover { background: rgba(255,255,255,0.1); }
+
+/* ── Stats Strip ── */
+.stats-strip { background: #fff; border-bottom: 1px solid #e9edf5; }
+.stats-grid { max-width: 1200px; margin: 0 auto; padding: 0 60px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 24px 16px; text-align: center; border-right: 1px solid #f0f3f8; }
+.stat:last-child { border-right: none; }
+.stat-icon { font-size: 1.4rem; margin-bottom: 6px; }
+.stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.55rem; font-weight: 800; color: #1f2a44; }
+.stat-label { font-size: 0.74rem; color: #8a93a8; font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── Page Body ── */
+.page-body { max-width: 1200px; margin: 0 auto; padding: 40px 55px 80px; display: flex; flex-direction: column; gap: 36px; }
+
+/* ── Section ── */
+.section-block { display: flex; flex-direction: column; gap: 20px; }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.section-eyebrow { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #2d6be4; margin-bottom: 4px; }
+.section-block h2 { font-size: 1.25rem; font-weight: 800; color: #1f2a44; }
+
+/* ── Chart Grid ── */
+.report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 780px) { .report-grid { grid-template-columns: 1fr; } }
+
+/* ── Chart Card ── */
+.chart-card { background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 4px 20px rgba(31,42,68,0.07); }
+.chart-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; color: #1f2a44; }
+.chart-sub { font-size: 0.78rem; color: #8a93a8; margin: 4px 0 18px; }
+.chart-empty { text-align: center; color: #b0bac9; font-size: 0.87rem; padding: 40px 0; }
+
+/* ── AI Insight Card ── */
+.ai-insight-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(31,42,68,0.07);
+  border: 2px solid rgba(45,107,228,0.1);
+  min-height: 120px;
+}
+.ai-insight-loading { display: flex; align-items: center; gap: 12px; color: #6b7a99; font-size: 0.9rem; }
+.ai-spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid #e2e8f0;
+  border-top-color: #2d6be4;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-insight-content { font-size: 0.93rem; line-height: 1.75; color: #1f2a44; }
+.ai-insight-content strong { color: #1b2540; }
+.ai-insight-error { color: #c0392b; font-size: 0.87rem; }
+.btn-regenerate {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 10px; border: 1.5px solid #e2e8f0;
+  background: #f8faff; color: #2d6be4; font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-regenerate:hover { background: #eef3ff; border-color: #2d6be4; }
+.btn-regenerate:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Chat Widget ── */
+.chat-widget { display: flex; flex-direction: column; height: 460px; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 8px 0; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+.chat-bubble { max-width: 82%; padding: 12px 16px; border-radius: 14px; font-size: 0.88rem; line-height: 1.6; word-break: break-word; }
+.chat-bubble.user { align-self: flex-end; background: #1f2a44; color: #fff; border-bottom-right-radius: 4px; }
+.chat-bubble.assistant { align-self: flex-start; background: #f4f6fb; color: #1f2a44; border-bottom-left-radius: 4px; }
+.chat-bubble.assistant strong { color: #1b2540; }
+.chat-bubble.typing { color: #8a93a8; font-style: italic; }
+.chat-input-row { display: flex; gap: 10px; padding-top: 14px; border-top: 1px solid #f0f3f8; margin-top: 4px; }
+.chat-input {
+  flex: 1; padding: 11px 16px; border-radius: 12px; border: 1.5px solid #e2e8f0;
+  font-size: 0.88rem; font-family: 'Inter', sans-serif; outline: none; background: #f8faff;
+  transition: border-color 0.2s;
+}
+.chat-input:focus { border-color: #2d6be4; background: #fff; }
+.chat-send-btn {
+  padding: 11px 22px; border-radius: 12px; border: none;
+  background: #1f2a44; color: #fff; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s;
+  white-space: nowrap;
+}
+.chat-send-btn:hover { background: #2d6be4; }
+.chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Logout overlay (copy from ownerhub) ── */
+.logout-overlay { display:none; position:fixed; inset:0; z-index:1200; background:rgba(15,22,40,0.65); backdrop-filter:blur(6px); align-items:center; justify-content:center; }
+.logout-overlay.open { display:flex; }
+.logout-modal { background:#fff; border-radius:20px; width:90%; max-width:380px; padding:40px 36px 32px; text-align:center; box-shadow:0 24px 64px rgba(15,22,40,0.25); }
+.logout-icon { font-size:2.4rem; margin-bottom:12px; }
+.logout-modal h3 { font-family:'Space Grotesk',sans-serif; font-size:1.3rem; font-weight:800; margin-bottom:8px; }
+.logout-modal p { color:#6b7a99; font-size:0.9rem; line-height:1.5; margin-bottom:28px; }
+.logout-actions { display:flex; gap:12px; }
+.logout-btn-cancel { flex:1; padding:12px; border-radius:12px; border:1.5px solid #e2e8f0; background:#fff; color:#1f2a44; font-weight:600; cursor:pointer; font-family:inherit; font-size:0.92rem; }
+.logout-btn-confirm { flex:1; padding:12px; border-radius:12px; border:none; background:#c0392b; color:#fff; font-weight:700; cursor:pointer; font-family:inherit; font-size:0.92rem; }
+.logout-btn-confirm:hover { background:#a93226; }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <div class="navcontent">
+    <div class="logo">
+      <img src="index_assets/breakroomlogo.png" alt="BreakRoom" class="logo-icon">
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="dropdown">
+        <a href="#" class="dropdown-toggle" aria-haspopup="true">Booking ▾</a>
+        <ul class="dropdown-menu">
+          <li><a href="tables.html">Tables</a></li>
+          <li><a href="tournaments.html">Tournaments</a></li>
+        </ul>
+      </li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li class="account-item">
+        <div class="nav-avatar" id="nav-avatar">?</div>
+        <ul class="dropdown-menu account-dropdown-menu">
+          <li class="account-info">
+            <div class="account-info-avatar" id="dropdown-avatar">?</div>
+            <div class="account-info-text">
+              <span class="account-info-name">Owner</span>
+              <span class="account-info-email"></span>
+              <span class="account-info-tag">🏠 Owner</span>
+            </div>
+          </li>
+          <div class="menu-divider"></div>
+          <li><a href="#" id="navAccSettingsLink"><span class="menu-icon">⚙️</span> Account Settings</a></li>
+          <div class="menu-divider"></div>
+          <li class="signout-item"><a href="login.html"><span class="menu-icon">🚪</span> Log Out</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="navline"><hr class="nav_divider" /></div>
+</nav>
+
+<!-- ═══ PAGE HEADER ═══ -->
+<header class="reports-header">
+  <div class="reports-header-inner">
+    <div>
+      <span style="font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.5);">📊 ANALYTICS</span>
+      <h1 id="pageHallName">Reports</h1>
+      <p class="reports-header-sub">Revenue breakdowns, booking trends, and peak hour analytics</p>
+    </div>
+    <a href="ownerhub.html" class="btn-back">← Back to Hub</a>
+  </div>
+</header>
+
+<!-- ═══ STATS STRIP ═══ -->
+<section class="stats-strip">
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-icon">📅</div>
+      <div class="stat-num" id="statBookings">—</div>
+      <div class="stat-label">Bookings This Month</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">💰</div>
+      <div class="stat-num" id="statRevenue">—</div>
+      <div class="stat-label">Revenue This Month</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">⏱</div>
+      <div class="stat-num" id="statSession">—</div>
+      <div class="stat-label">Avg Session (hrs)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-num" id="statRating">—</div>
+      <div class="stat-label">Average Rating</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAIN BODY ═══ -->
+<div class="page-body">
+
+  <!-- REVENUE SECTION -->
+  <div class="section-block">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">Revenue</span>
+        <h2>Revenue Trends</h2>
+      </div>
+    </div>
+    <div class="report-grid">
+      <div class="chart-card">
+        <div class="chart-title">This Week</div>
+        <div class="chart-sub">Paid revenue by day (Mon – Sun)</div>
+        <div id="weeklyEmpty" class="chart-empty" style="display:none;">No bookings this week yet.</div>
+        <canvas id="chartWeekly" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">4-Week Trend</div>
+        <div class="chart-sub">Week-by-week paid revenue</div>
+        <div id="trendEmpty" class="chart-empty" style="display:none;">No data for the past 4 weeks.</div>
+        <canvas id="chartTrend" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- UTILIZATION SECTION -->
+  <div class="section-block">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">Utilization</span>
+        <h2>Booking Patterns</h2>
+      </div>
+    </div>
+    <div class="report-grid">
+      <div class="chart-card">
+        <div class="chart-title">Peak Hours</div>
+        <div class="chart-sub">Bookings by hour of day this month</div>
+        <div id="peakEmpty" class="chart-empty" style="display:none;">No bookings this month yet.</div>
+        <canvas id="chartPeak" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Revenue by Table</div>
+        <div class="chart-sub">Paid revenue this month per table</div>
+        <div id="tableRevEmpty" class="chart-empty" style="display:none;">No table revenue data yet.</div>
+        <canvas id="chartTableRev" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI INSIGHTS SECTION -->
+  <div class="section-block">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">AI Analysis</span>
+        <h2>Smart Insights</h2>
+      </div>
+      <button class="btn-regenerate" id="btnRegenerate">↻ Regenerate</button>
+    </div>
+    <div class="ai-insight-card" id="aiInsightCard">
+      <div class="ai-insight-loading" id="aiInsightLoading">
+        <div class="ai-spinner"></div>
+        Generating insights…
+      </div>
+      <div class="ai-insight-content" id="aiInsightContent" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- AI CHAT SECTION -->
+  <div class="section-block">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">AI Assistant</span>
+        <h2>Ask About Your Hall</h2>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chat-widget">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-bubble assistant">
+            Hi! I have access to your hall's live data. Ask me anything — "Which table earns the most?", "When are my busiest hours?", "How's revenue trending?" and I'll answer based on your actual numbers.
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Ask a question about your hall…" />
+          <button class="chat-send-btn" id="chatSendBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .page-body -->
+
+<!-- ═══ LOGOUT MODAL ═══ -->
+<div class="logout-overlay" id="navLogoutOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true">
+    <div class="logout-icon">👋</div>
+    <h3>Log out of BreakRoom?</h3>
+    <p>You'll be returned to the home page.<br>Your session will be ended.</p>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="navLogoutCancel">Stay</button>
+      <button class="logout-btn-confirm" id="navLogoutConfirm">Log Out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_TABLES = 'http://localhost:5001';
+const API_USER   = 'http://localhost:5003';
+
+// ── Auth guard ────────────────────────────────────────────────
+const _userId = localStorage.getItem('user_id');
+const _role   = (localStorage.getItem('user_role') || '').toLowerCase();
+if (!_userId) { location.href = 'login.html'; }
+if (_role !== 'owner') { location.href = 'playerhub.html'; }
+
+let currentHallId = null;
+let chatHistory   = [];
+let chartWeekly = null, chartTrend = null, chartPeak = null, chartTableRev = null;
+
+// ── Chart helpers ─────────────────────────────────────────────
+const BLUE    = '#2d6be4';
+const INDIGO  = '#4f46e5';
+const TEAL    = '#0891b2';
+const PURPLE  = '#7c3aed';
+
+function makeBar(canvasId, labels, values, color, opts = {}) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    return new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{ data: values, backgroundColor: color, borderRadius: 6, borderSkipped: false }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: opts.horizontal ? 'y' : 'x',
+            plugins: { legend: { display: false }, tooltip: {
+                callbacks: { label: ctx => opts.currency ? ` ₱${ctx.parsed[opts.horizontal ? 'x' : 'y'].toLocaleString()}` : ` ${ctx.parsed.y} bookings` }
+            }},
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#6b7a99' } },
+                y: { grid: { color: '#f0f3f8' }, ticks: { font: { size: 11 }, color: '#6b7a99',
+                    callback: v => opts.currency ? `₱${v.toLocaleString()}` : v
+                }}
+            }
+        }
+    });
+}
+
+// ── Loaders ───────────────────────────────────────────────────
+async function loadStats() {
+    try {
+        const r = await fetch(`${API_TABLES}/hall_stats?hall_id=${currentHallId}`);
+        const d = await r.json();
+        if (!d.success) return;
+        document.getElementById('statBookings').textContent = d.bookings_this_month;
+        document.getElementById('statRevenue').textContent  = `₱${d.revenue_this_month.toLocaleString()}`;
+        document.getElementById('statSession').textContent  = d.avg_session;
+        document.getElementById('statRating').textContent   = d.avg_rating != null ? d.avg_rating : '—';
+    } catch (_) {}
+}
+
+async function loadWeekly() {
+    try {
+        const r = await fetch(`${API_TABLES}/weekly_revenue?hall_id=${currentHallId}`);
+        const d = await r.json();
+        if (!d.success) return;
+        const labels = d.days.map(x => x.day);
+        const values = d.days.map(x => x.revenue);
+        if (values.every(v => v === 0)) {
+            document.getElementById('chartWeekly').style.display = 'none';
+            document.getElementById('weeklyEmpty').style.display = '';
+            return;
+        }
+        // Highlight today
+        const todayIdx = new Date().getDay(); // 0=Sun
+        const dayMap   = [6, 0, 1, 2, 3, 4, 5]; // JS day → Mon-indexed
+        const colors   = values.map((_, i) => i === dayMap[todayIdx] ? BLUE : 'rgba(45,107,228,0.35)');
+        const ctx = document.getElementById('chartWeekly').getContext('2d');
+        chartWeekly = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ data: values, backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ₱${c.parsed.y.toLocaleString()}` } } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#6b7a99' } },
+                    y: { grid: { color: '#f0f3f8' }, ticks: { font: { size: 11 }, color: '#6b7a99', callback: v => `₱${v.toLocaleString()}` } }
+                }
+            }
+        });
+    } catch (_) {}
+}
+
+async function loadTrend() {
+    try {
+        const r = await fetch(`${API_TABLES}/monthly_trend?hall_id=${currentHallId}`);
+        const d = await r.json();
+        if (!d.success) return;
+        const labels = d.weeks.map(w => w.week_start.slice(5)); // MM-DD
+        const values = d.weeks.map(w => w.revenue);
+        if (values.every(v => v === 0)) {
+            document.getElementById('chartTrend').style.display = 'none';
+            document.getElementById('trendEmpty').style.display = '';
+            return;
+        }
+        chartTrend = makeBar('chartTrend', labels, values, INDIGO, { currency: true });
+    } catch (_) {}
+}
+
+async function loadPeak() {
+    try {
+        const r = await fetch(`${API_TABLES}/peak_hours?hall_id=${currentHallId}`);
+        const d = await r.json();
+        if (!d.success) return;
+        // Only show hours 6–23
+        const filtered = d.hours.filter(h => h.hour >= 6);
+        const labels = filtered.map(h => `${h.hour}:00`);
+        const values = filtered.map(h => h.bookings);
+        if (values.every(v => v === 0)) {
+            document.getElementById('chartPeak').style.display = 'none';
+            document.getElementById('peakEmpty').style.display = '';
+            return;
+        }
+        const maxVal = Math.max(...values);
+        const colors = values.map(v => v === maxVal ? TEAL : 'rgba(8,145,178,0.35)');
+        const ctx = document.getElementById('chartPeak').getContext('2d');
+        chartPeak = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ data: values, backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y} bookings` } } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#6b7a99', maxRotation: 45 } },
+                    y: { grid: { color: '#f0f3f8' }, ticks: { font: { size: 11 }, color: '#6b7a99', stepSize: 1 } }
+                }
+            }
+        });
+    } catch (_) {}
+}
+
+async function loadTableRev() {
+    try {
+        const r = await fetch(`${API_TABLES}/table_revenue?hall_id=${currentHallId}`);
+        const d = await r.json();
+        if (!d.success) return;
+        const labels = d.tables.map(t => t.table_number);
+        const values = d.tables.map(t => t.revenue);
+        if (values.every(v => v === 0)) {
+            document.getElementById('chartTableRev').style.display = 'none';
+            document.getElementById('tableRevEmpty').style.display = '';
+            return;
+        }
+        chartTableRev = makeBar('chartTableRev', labels, values, PURPLE, { currency: true, horizontal: true });
+    } catch (_) {}
+}
+
+// ── AI Insight ────────────────────────────────────────────────
+async function loadAiInsight() {
+    const loading = document.getElementById('aiInsightLoading');
+    const content = document.getElementById('aiInsightContent');
+    const btn     = document.getElementById('btnRegenerate');
+    loading.style.display = 'flex';
+    content.style.display = 'none';
+    btn.disabled = true;
+    try {
+        const r = await fetch(`${API_TABLES}/ai_insight`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ hall_id: currentHallId })
+        });
+        const d = await r.json();
+        loading.style.display = 'none';
+        content.style.display = '';
+        if (d.success) {
+            content.innerHTML = marked.parse(d.insight);
+        } else {
+            content.innerHTML = `<span class="ai-insight-error">⚠ ${d.message}</span>`;
+        }
+    } catch (e) {
+        loading.style.display = 'none';
+        content.style.display = '';
+        content.innerHTML = '<span class="ai-insight-error">⚠ Could not reach AI service — is tables.py running?</span>';
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+document.getElementById('btnRegenerate').addEventListener('click', loadAiInsight);
+
+// ── AI Chat ───────────────────────────────────────────────────
+function appendBubble(role, html) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = `chat-bubble ${role}`;
+    div.innerHTML = html;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+}
+
+async function sendChat() {
+    const input   = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('chatSendBtn');
+    const text    = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    appendBubble('user', text);
+    chatHistory.push({ role: 'user', content: text });
+
+    const typingBubble = appendBubble('assistant typing', '…');
+
+    try {
+        const r = await fetch(`${API_TABLES}/ai_chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ hall_id: currentHallId, messages: chatHistory.slice(-20) })
+        });
+        const d = await r.json();
+        typingBubble.remove();
+        if (d.success) {
+            const reply = d.reply;
+            chatHistory.push({ role: 'assistant', content: reply });
+            appendBubble('assistant', marked.parse(reply));
+        } else {
+            appendBubble('assistant', `<span class="ai-insight-error">⚠ ${d.message}</span>`);
+        }
+    } catch (_) {
+        typingBubble.remove();
+        appendBubble('assistant', '<span class="ai-insight-error">⚠ Could not reach AI service.</span>');
+    } finally {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+    }
+}
+
+document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+
+// ── Navbar user display ───────────────────────────────────────
+(function () {
+    const name     = localStorage.getItem('user_name')  || 'Owner';
+    const rawEmail = localStorage.getItem('user_email') || '';
+    const email    = rawEmail === 'undefined' ? '' : rawEmail;
+    const parts    = name.trim().split(' ');
+    const initials = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || '?';
+    const navAv = document.getElementById('nav-avatar');   if (navAv) navAv.textContent = initials;
+    const dropAv = document.getElementById('dropdown-avatar'); if (dropAv) dropAv.textContent = initials;
+    const nameEl = document.querySelector('.account-info-name');   if (nameEl)  nameEl.textContent  = name;
+    const emailEl = document.querySelector('.account-info-email'); if (emailEl) emailEl.textContent = email;
+
+    document.getElementById('nav-avatar').addEventListener('click', () => { window.location.href = 'ownerhub.html'; });
+
+    // Logout
+    const ov = document.getElementById('navLogoutOverlay');
+    document.getElementById('navLogoutCancel').addEventListener('click',  () => { ov.classList.remove('open'); document.body.style.overflow = ''; });
+    ov.addEventListener('click', e => { if (e.target === ov) { ov.classList.remove('open'); document.body.style.overflow = ''; } });
+    document.getElementById('navLogoutConfirm').addEventListener('click', () => {
+        ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+        window.location.href = 'login.html';
+    });
+    document.querySelectorAll('.signout-item a').forEach(link => {
+        link.addEventListener('click', e => { e.preventDefault(); ov.classList.add('open'); document.body.style.overflow = 'hidden'; });
+    });
+})();
+
+// ── Init ──────────────────────────────────────────────────────
+(async function init() {
+    try {
+        const r = await fetch(`${API_USER}/hall/${_userId}`);
+        const d = await r.json();
+        if (!d.success) { alert('Could not load hall data.'); return; }
+        currentHallId = d.hall.hall_id;
+        document.getElementById('pageHallName').textContent = d.hall.hall_name + ' — Reports';
+
+        await Promise.all([
+            loadStats(),
+            loadWeekly(),
+            loadTrend(),
+            loadPeak(),
+            loadTableRev(),
+        ]);
+        loadAiInsight();
+    } catch (_) {
+        document.getElementById('pageHallName').textContent = 'Reports';
+    }
+})();
+</script>
+<script src="navbar.js"></script>
+</body>
+</html>

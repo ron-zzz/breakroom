@@ -58,6 +58,8 @@ def signup():
     if ranking == "NULL":       # frontend sends the string "NULL" for Unranked
         ranking = None
 
+    gender = (data.get("gender") or "").strip() or None
+
     # Owner-only: hall details
     hall_name     = (data.get("hallName")     or "").strip() or None
     hall_location = (data.get("hallLocation") or "").strip() or None
@@ -69,10 +71,10 @@ def signup():
         cursor.execute(
             """
             INSERT INTO users
-                (full_name, email, password_hash, date_of_birth, role, billiard_class)
-            VALUES (%s, %s, %s, %s, %s, %s)
+                (full_name, email, password_hash, date_of_birth, role, billiard_class, gender)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """,
-            (full_name, data["email"], hashed_pw, data["dob"], role, ranking)
+            (full_name, data["email"], hashed_pw, data["dob"], role, ranking, gender)
         )
         user_id = cursor.lastrowid
 
@@ -134,7 +136,7 @@ def login():
             """
             SELECT user_id, full_name, email, password_hash, role
             FROM   users
-            WHERE  email = %s
+            WHERE  email = %s AND is_deleted = 0
             """,
             (email,)
         )

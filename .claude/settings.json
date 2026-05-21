@@ -14,7 +14,26 @@
       "Bash(python -m py_compile login.py tables.py UserInfo.py tournaments.py shop.py run_all.py)",
       "PowerShell(netstat -ano)",
       "PowerShell(for \\($i = 1; $i -le 10; $i++\\) { $r = try { Invoke-RestMethod -Uri \"http://localhost:5001/tables?owner_id=$i\" -ErrorAction SilentlyContinue } catch { $null }; if \\($r\\) { Write-Host \"owner_id=$i : $\\($r | ConvertTo-Json -Depth 2 -Compress\\)\" } })",
-      "PowerShell(6,7 | ForEach-Object { $r = try { Invoke-RestMethod -Uri \"http://localhost:5003/hall/$_\" -ErrorAction SilentlyContinue } catch { $null }; Write-Host \"owner_id=$_ : $\\($r | ConvertTo-Json -Depth 3 -Compress\\)\" })"
+      "PowerShell(6,7 | ForEach-Object { $r = try { Invoke-RestMethod -Uri \"http://localhost:5003/hall/$_\" -ErrorAction SilentlyContinue } catch { $null }; Write-Host \"owner_id=$_ : $\\($r | ConvertTo-Json -Depth 3 -Compress\\)\" })",
+      "PowerShell($d = Get-PSDrive C; Write-Host \"Used: $\\([math]::Round\\($d.Used/1GB,2\\)\\) GB  Free: $\\([math]::Round\\($d.Free/1GB,2\\)\\) GB\")",
+      "Bash(git restore *)",
+      "PowerShell(\\(Get-Content \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\playerhub.html\" | Measure-Object -Line\\).Lines)",
+      "Bash(ls -la \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\\" | head -20)",
+      "Read(//c/Users/ailer/Documents/GitHub/**)",
+      "Bash(Get-ChildItem \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\signup_pages\\\\\" -File | Select-Object Name, FullName)",
+      "Read(//c/Users/ailer/.claude/plans/**)",
+      "Bash(python tables.py --help)",
+      "Bash(python -c \"import ast; tree = ast.parse\\(open\\('tables.py'\\).read\\(\\)\\); [print\\(f'port={n.args[1].value if len\\(n.args\\)>1 else \\\\\"?\\\\\"}'\\) for n in ast.walk\\(tree\\) if isinstance\\(n, ast.Call\\) and hasattr\\(n.func,'attr'\\) and n.func.attr=='run']\")",
+      "Bash(findstr /i \"port run app.run\")",
+      "Bash(netstat -ano)",
+      "Bash(Get-ChildItem -Recurse -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Include \"*.html\", \"*.py\")",
+      "Bash(Select-Object FullName)",
+      "Bash(Sort-Object FullName)",
+      "Bash(grep -E \"\\\\.\\(html|py\\)$\")",
+      "Bash(Get-ChildItem -Recurse -Filter \"*.html\" -ErrorAction SilentlyContinue)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\ailer\\.claude\\plans"
     ]
   }
 }

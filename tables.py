@@ -2,6 +2,15 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import mysql.connector
 import os
+import re
+from datetime import date, timedelta, datetime
+
+try:
+    import google.generativeai as genai
+    genai.configure(api_key="AIzaSyBA_Gn1FD-A1KLOSaeYWK76Rnb2z2XQaAc")
+    _gemini = genai.GenerativeModel("gemini-1.5-flash")
+except ImportError:
+    _gemini = None
 
 app = Flask(__name__)
 CORS(app)
@@ -40,9 +49,34 @@ def add_booking():
         if conflict:
             return jsonify({
                 "error": "This table is already booked during that time. Please choose a different time slot."
-            }), 409  
+            }), 409
 
-        
+        # Check operating hours
+        cursor.execute("""
+            SELECT bh.hours FROM billiard_table bt
+            JOIN billiard_hall bh ON bt.hall_id = bh.hall_id
+            WHERE bt.table_id = %s
+        """, (data['table_id'],))
+        hall_row = cursor.fetchone()
+        if hall_row and hall_row.get('hours'):
+            def _to_min(s):
+                m = re.match(r'(\d{1,2}):(\d{2})\s*(AM|PM)', s.strip(), re.I)
+                if not m: return None
+                h, mn, ap = int(m[1]), int(m[2]), m[3].upper()
+                if ap == 'AM' and h == 12: h = 0
+                if ap == 'PM' and h != 12: h += 12
+                return h * 60 + mn
+            parts = re.split(r'\s*[–—-]\s*', hall_row['hours'])
+            if len(parts) == 2:
+                op, cl = _to_min(parts[0]), _to_min(parts[1])
+                if op is not None and cl is not None:
+                    start_dt = datetime.fromisoformat(data['start_time'])
+                    bm = start_dt.hour * 60 + start_dt.minute
+                    overnight = cl <= op
+                    in_hours = (bm >= op or bm < cl) if overnight else (bm >= op and bm < cl)
+                    if not in_hours:
+                        return jsonify({"error": f"Booking time is outside operating hours ({hall_row['hours']})."}), 400
+
         insert_query = """
             INSERT INTO booking (customer_id, table_id, start_time, end_time, reserved_hours, total_amount, payment_method)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
@@ -83,10 +117,10 @@ def get_bookings():
             JOIN billiard_table bt ON b.table_id = bt.table_id
         """
         if hall_id:
-            sql = base + " WHERE bt.hall_id = %s ORDER BY b.start_time DESC"
+            sql = base + " WHERE bt.hall_id = %s AND b.end_time > NOW() ORDER BY b.start_time DESC"
             params = (hall_id,)
         else:
-            sql = base + " ORDER BY b.start_time DESC"
+            sql = base + " WHERE b.end_time > NOW() ORDER BY b.start_time DESC"
             params = ()
         if limit:
             sql += f" LIMIT {limit}"
@@ -369,10 +403,12 @@ def get_player_bookings():
         cursor.execute("""
             SELECT b.booking_id, b.table_id, b.start_time, b.end_time,
                    b.reserved_hours, b.total_amount, b.payment_status, b.created_at,
-                   bt.table_number, bh.hall_name, bh.hall_id
+                   bt.table_number, bh.hall_name, bh.hall_id,
+                   hr.star_rating AS review_rating
             FROM booking b
             JOIN billiard_table bt ON b.table_id = bt.table_id
             JOIN billiard_hall bh ON bt.hall_id = bh.hall_id
+            LEFT JOIN hall_review hr ON hr.booking_id = b.booking_id
             WHERE b.customer_id = %s
             ORDER BY b.start_time DESC
         """, (customer_id,))
@@ -384,6 +420,8 @@ def get_player_bookings():
             for k in ('reserved_hours', 'total_amount'):
                 if r[k] is not None:
                     r[k] = float(r[k])
+            if r.get('review_rating') is not None:
+                r['review_rating'] = int(r['review_rating'])
         return jsonify({"success": True, "bookings": rows})
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
@@ -505,6 +543,276 @@ def weekly_revenue():
         db.close()
 
 
+@app.route('/peak_hours', methods=['GET'])
+def peak_hours():
+    hall_id = request.args.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT HOUR(b.start_time) AS hour_of_day, COUNT(b.booking_id) AS booking_count
+            FROM booking b
+            JOIN billiard_table bt ON b.table_id = bt.table_id
+            WHERE bt.hall_id = %s
+              AND MONTH(b.start_time) = MONTH(NOW())
+              AND YEAR(b.start_time)  = YEAR(NOW())
+            GROUP BY HOUR(b.start_time)
+        """, (hall_id,))
+        rows = cursor.fetchall()
+        hour_map = {r['hour_of_day']: int(r['booking_count']) for r in rows}
+        hours = [{'hour': h, 'bookings': hour_map.get(h, 0)} for h in range(24)]
+        return jsonify({"success": True, "hours": hours})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/table_revenue', methods=['GET'])
+def table_revenue():
+    hall_id = request.args.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT bt.table_number, bt.table_id,
+                   COUNT(b.booking_id) AS booking_count,
+                   COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue
+            FROM billiard_table bt
+            LEFT JOIN booking b ON b.table_id = bt.table_id
+                AND MONTH(b.start_time) = MONTH(NOW())
+                AND YEAR(b.start_time)  = YEAR(NOW())
+            WHERE bt.hall_id = %s
+            GROUP BY bt.table_id, bt.table_number
+            ORDER BY revenue DESC
+        """, (hall_id,))
+        rows = cursor.fetchall()
+        for r in rows:
+            r['revenue'] = float(r['revenue'])
+            r['booking_count'] = int(r['booking_count'])
+        return jsonify({"success": True, "tables": rows})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/monthly_trend', methods=['GET'])
+def monthly_trend():
+    hall_id = request.args.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT YEARWEEK(b.start_time, 1) AS week_key,
+                   MIN(DATE(b.start_time))   AS week_start,
+                   COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue
+            FROM booking b
+            JOIN billiard_table bt ON b.table_id = bt.table_id
+            WHERE bt.hall_id = %s
+              AND b.start_time >= DATE_SUB(CURDATE(), INTERVAL 28 DAY)
+            GROUP BY YEARWEEK(b.start_time, 1)
+            ORDER BY week_key ASC
+            LIMIT 4
+        """, (hall_id,))
+        rows = cursor.fetchall()
+        result = []
+        for r in rows:
+            ws = r['week_start']
+            result.append({
+                'week_start': ws.isoformat() if hasattr(ws, 'isoformat') else str(ws),
+                'revenue': float(r['revenue'])
+            })
+        # Pad to 4 weeks if fewer results
+        today = date.today()
+        existing_keys = {r['week_start'] for r in result}
+        for i in range(3, -1, -1):
+            d = today - timedelta(days=i * 7)
+            monday = d - timedelta(days=d.weekday())
+            k = monday.isoformat()
+            if k not in existing_keys and len(result) < 4:
+                result.insert(0, {'week_start': k, 'revenue': 0})
+        return jsonify({"success": True, "weeks": result[-4:]})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+def _build_ai_context(hall_id, db):
+    """Fetch all hall stats from DB and return a plain-text context string for Gemini."""
+    cursor = db.cursor(dictionary=True)
+    try:
+        # Hall name
+        cursor.execute("SELECT hall_name FROM billiard_hall WHERE hall_id = %s", (hall_id,))
+        hall_row = cursor.fetchone()
+        hall_name = hall_row['hall_name'] if hall_row else f"Hall #{hall_id}"
+
+        # Monthly stats
+        cursor.execute("""
+            SELECT COUNT(b.booking_id) AS bookings_this_month,
+                   COALESCE(SUM(CASE WHEN b.payment_status='paid' THEN b.total_amount ELSE 0 END),0) AS revenue_this_month,
+                   COALESCE(SUM(b.reserved_hours)/NULLIF(COUNT(b.booking_id),0),0) AS avg_session
+            FROM booking b JOIN billiard_table bt ON b.table_id=bt.table_id
+            WHERE bt.hall_id=%s AND MONTH(b.start_time)=MONTH(NOW()) AND YEAR(b.start_time)=YEAR(NOW())
+        """, (hall_id,))
+        stats = cursor.fetchone()
+
+        cursor.execute("SELECT COUNT(*) AS active FROM billiard_table WHERE hall_id=%s AND table_status='available'", (hall_id,))
+        active = cursor.fetchone()['active']
+
+        cursor.execute("SELECT ROUND(AVG(star_rating),1) AS rating FROM hall_review WHERE hall_id=%s", (hall_id,))
+        rating_row = cursor.fetchone()
+        rating = float(rating_row['rating']) if rating_row and rating_row['rating'] else None
+
+        # Weekly revenue
+        cursor.execute("""
+            SELECT DAYOFWEEK(b.start_time) AS dow,
+                   COALESCE(SUM(CASE WHEN b.payment_status='paid' THEN b.total_amount ELSE 0 END),0) AS revenue
+            FROM booking b JOIN billiard_table bt ON b.table_id=bt.table_id
+            WHERE bt.hall_id=%s AND YEARWEEK(b.start_time,1)=YEARWEEK(NOW(),1)
+            GROUP BY DAYOFWEEK(b.start_time)
+        """, (hall_id,))
+        dow_map = {r['dow']: float(r['revenue']) for r in cursor.fetchall()}
+        week_days = [('Mon',2),('Tue',3),('Wed',4),('Thu',5),('Fri',6),('Sat',7),('Sun',1)]
+
+        # 4-week trend
+        cursor.execute("""
+            SELECT YEARWEEK(b.start_time,1) AS wk, MIN(DATE(b.start_time)) AS ws,
+                   COALESCE(SUM(CASE WHEN b.payment_status='paid' THEN b.total_amount ELSE 0 END),0) AS rev
+            FROM booking b JOIN billiard_table bt ON b.table_id=bt.table_id
+            WHERE bt.hall_id=%s AND b.start_time >= DATE_SUB(CURDATE(), INTERVAL 28 DAY)
+            GROUP BY YEARWEEK(b.start_time,1) ORDER BY wk ASC LIMIT 4
+        """, (hall_id,))
+        trend_rows = cursor.fetchall()
+
+        # Peak hours (top 5)
+        cursor.execute("""
+            SELECT HOUR(b.start_time) AS hr, COUNT(*) AS cnt
+            FROM booking b JOIN billiard_table bt ON b.table_id=bt.table_id
+            WHERE bt.hall_id=%s AND MONTH(b.start_time)=MONTH(NOW()) AND YEAR(b.start_time)=YEAR(NOW())
+            GROUP BY HOUR(b.start_time) ORDER BY cnt DESC LIMIT 5
+        """, (hall_id,))
+        peak_rows = cursor.fetchall()
+
+        # Table revenue
+        cursor.execute("""
+            SELECT bt.table_number,
+                   COALESCE(SUM(CASE WHEN b.payment_status='paid' THEN b.total_amount ELSE 0 END),0) AS rev,
+                   COUNT(b.booking_id) AS cnt
+            FROM billiard_table bt
+            LEFT JOIN booking b ON b.table_id=bt.table_id
+                AND MONTH(b.start_time)=MONTH(NOW()) AND YEAR(b.start_time)=YEAR(NOW())
+            WHERE bt.hall_id=%s GROUP BY bt.table_id, bt.table_number ORDER BY rev DESC
+        """, (hall_id,))
+        table_rows = cursor.fetchall()
+
+        lines = [
+            f'You are an analytics assistant for a billiards hall called "{hall_name}". Be concise and helpful.',
+            '',
+            'HALL DATA (this month):',
+            f'- Bookings: {int(stats["bookings_this_month"])}',
+            f'- Revenue (paid): ₱{float(stats["revenue_this_month"]):.2f}',
+            f'- Avg session: {round(float(stats["avg_session"] or 0), 1)} hrs  |  Active tables: {active}  |  Rating: {f"{rating}/5" if rating else "N/A"}',
+            '',
+            'THIS WEEK (Mon-Sun):',
+        ]
+        for day_name, dow in week_days:
+            lines.append(f'- {day_name}: ₱{dow_map.get(dow, 0):.2f}')
+
+        lines.append('')
+        lines.append('4-WEEK TREND:')
+        for r in trend_rows:
+            ws = r['ws'].isoformat() if hasattr(r['ws'], 'isoformat') else str(r['ws'])
+            lines.append(f'- Week of {ws}: ₱{float(r["rev"]):.2f}')
+
+        lines.append('')
+        lines.append('PEAK BOOKING HOURS (this month, top 5):')
+        for r in peak_rows:
+            lines.append(f'- {r["hr"]}:00-{r["hr"]+1}:00 -> {r["cnt"]} bookings')
+
+        lines.append('')
+        lines.append('TABLE REVENUE (this month):')
+        for r in table_rows:
+            lines.append(f'- {r["table_number"]}: ₱{float(r["rev"]):.2f} ({int(r["cnt"])} bookings)')
+
+        return '\n'.join(lines)
+    finally:
+        cursor.close()
+
+
+def _gemini_error_message(e):
+    msg = str(e)
+    if '429' in msg or 'quota' in msg.lower() or 'rate' in msg.lower():
+        return "You've hit the Gemini free-tier limit. Wait a minute and try again.", 429
+    if '400' in msg and 'api key' in msg.lower():
+        return "Invalid Gemini API key. Check your key in tables.py.", 400
+    return f"AI error: {msg}", 500
+
+
+@app.route('/ai_insight', methods=['POST'])
+def ai_insight():
+    if not _gemini:
+        return jsonify({"success": False, "message": "AI not configured — set GEMINI_API_KEY"}), 503
+    data = request.get_json(silent=True) or {}
+    hall_id = data.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    try:
+        context = _build_ai_context(hall_id, db)
+        prompt = (
+            context + '\n\n'
+            'Based on the data above, write a 3-5 sentence business summary for the hall owner. '
+            'Highlight the top-earning table, busiest hour, revenue direction week-over-week, '
+            'and one actionable recommendation. Use **bold** for key figures.'
+        )
+        response = _gemini.generate_content(prompt)
+        return jsonify({"success": True, "insight": response.text})
+    except Exception as e:
+        msg, code = _gemini_error_message(e)
+        return jsonify({"success": False, "message": msg}), code
+    finally:
+        db.close()
+
+
+@app.route('/ai_chat', methods=['POST'])
+def ai_chat():
+    if not _gemini:
+        return jsonify({"success": False, "message": "AI not configured — set GEMINI_API_KEY"}), 503
+    data = request.get_json(silent=True) or {}
+    hall_id  = data.get('hall_id')
+    messages = data.get('messages', [])
+    if not hall_id or not messages:
+        return jsonify({"success": False, "message": "hall_id and messages required"}), 400
+    messages = messages[-20:]
+    db = get_db()
+    try:
+        context = _build_ai_context(hall_id, db)
+        history = []
+        for m in messages[:-1]:
+            role = 'model' if m.get('role') in ('assistant', 'model') else 'user'
+            history.append({'role': role, 'parts': [m['content']]})
+        chat = _gemini.start_chat(history=history)
+        last_msg = context + '\n\n' + messages[-1]['content'] if not history else messages[-1]['content']
+        response = chat.send_message(last_msg)
+        return jsonify({"success": True, "reply": response.text})
+    except Exception as e:
+        msg, code = _gemini_error_message(e)
+        return jsonify({"success": False, "message": msg}), code
+    finally:
+        db.close()
+
+
 @app.route('/halls', methods=['GET'])
 def get_halls():
     db = get_db()
@@ -585,6 +893,94 @@ def player_stats():
             "created_at":     created_at_str
         })
     except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/hall_reviews', methods=['GET'])
+def get_hall_reviews():
+    hall_id = request.args.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT hr.review_id, hr.star_rating, hr.comment, hr.created_at,
+                   u.full_name AS reviewer_name
+            FROM hall_review hr
+            LEFT JOIN users u ON hr.customer_id = u.user_id
+            WHERE hr.hall_id = %s
+            ORDER BY hr.created_at DESC
+            LIMIT 10
+        """, (hall_id,))
+        rows = cursor.fetchall()
+        for r in rows:
+            if r['created_at'] and hasattr(r['created_at'], 'isoformat'):
+                r['created_at'] = r['created_at'].isoformat()
+            if r['star_rating'] is not None:
+                r['star_rating'] = int(r['star_rating'])
+        return jsonify({"success": True, "reviews": rows})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/hall_reviews', methods=['POST'])
+def submit_review():
+    data        = request.get_json(silent=True) or {}
+    customer_id = data.get('customer_id')
+    booking_id  = data.get('booking_id')
+    hall_id     = data.get('hall_id')
+    star_rating = data.get('star_rating')
+    comment     = (data.get('comment') or '').strip()
+
+    if not all([customer_id, booking_id, hall_id, star_rating]):
+        return jsonify({"success": False, "message": "customer_id, booking_id, hall_id, star_rating required"}), 400
+    try:
+        star_rating = int(star_rating)
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "message": "star_rating must be a number 1–5"}), 400
+    if star_rating not in (1, 2, 3, 4, 5):
+        return jsonify({"success": False, "message": "star_rating must be between 1 and 5"}), 400
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT b.booking_id, b.end_time, b.customer_id, bt.hall_id
+            FROM booking b
+            JOIN billiard_table bt ON b.table_id = bt.table_id
+            WHERE b.booking_id = %s
+        """, (booking_id,))
+        booking = cursor.fetchone()
+        if not booking:
+            return jsonify({"success": False, "message": "Booking not found"}), 404
+        if str(booking['customer_id']) != str(customer_id):
+            return jsonify({"success": False, "message": "Unauthorized"}), 403
+        if str(booking['hall_id']) != str(hall_id):
+            return jsonify({"success": False, "message": "Hall ID mismatch"}), 400
+
+        cursor.execute("SELECT review_id FROM hall_review WHERE booking_id = %s", (booking_id,))
+        if cursor.fetchone():
+            return jsonify({"success": False, "message": "You have already rated this booking"}), 409
+
+        cursor.execute(
+            "INSERT INTO hall_review (hall_id, customer_id, booking_id, star_rating, comment) VALUES (%s, %s, %s, %s, %s)",
+            (hall_id, customer_id, booking_id, star_rating, comment or None)
+        )
+        db.commit()
+
+        cursor.execute("SELECT ROUND(AVG(star_rating), 1) AS avg FROM hall_review WHERE hall_id = %s", (hall_id,))
+        row = cursor.fetchone()
+        new_avg = float(row['avg']) if row and row['avg'] else None
+        return jsonify({"success": True, "message": "Review submitted!", "new_avg_rating": new_avg})
+    except Exception as e:
+        db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
     finally:
         cursor.close()

@@ -131,6 +131,10 @@
                             <span class="confirm-label">Password</span>
                             <span class="confirm-value muted" id="confirm-password">••••••••</span>
                         </div>
+                        <div class="confirm-row">
+                            <span class="confirm-label">Gender</span>
+                            <span class="confirm-value" id="confirm-gender">—</span>
+                        </div>
                         <!-- Player only -->
                         <div class="confirm-row" id="row-class" style="display:none">
                             <span class="confirm-label">Billiard Class</span>
@@ -229,6 +233,7 @@
                     new Date(data.dob + 'T00:00:00').toLocaleDateString('en-US', {
                         year: 'numeric', month: 'long', day: 'numeric'
                     });
+                document.getElementById('confirm-gender').textContent = data.gender || '—';
 
                 if (data.role === 'Owner') {
                     document.getElementById('row-hall').style.display     = 'flex';

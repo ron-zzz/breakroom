@@ -224,7 +224,7 @@
     background: #f8fafc;
     color: #4a5568;
     font-family: 'Inter', sans-serif;
-    margin-bottom: 6px;
+    margin-bottom: 2px;
     transition: background 0.15s, border-color 0.15s;
 }
 .table_details_btn:hover { background: #eaedfa; border-color: #c7d0e0; }
@@ -678,6 +678,7 @@
             
             const API_BASE = 'http://localhost:5001';
             let   RATE = 150;
+            let   _hallHours = null;
 
             // Prevent booking past dates / times
             const _bookingDateInput = document.getElementById('booking_date');
@@ -690,6 +691,23 @@
             function _nowTimeStr() {
                 const d = new Date();
                 return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+            }
+
+            function _parseHoursRange(str) {
+                if (!str) return null;
+                const parts = str.split(/\s*[–—-]\s*/);
+                if (parts.length < 2) return null;
+                const toMin = s => {
+                    const m = s.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+                    if (!m) return null;
+                    let h = parseInt(m[1]), mn = parseInt(m[2]);
+                    const ap = m[3].toUpperCase();
+                    if (ap === 'AM' && h === 12) h = 0;
+                    if (ap === 'PM' && h !== 12) h += 12;
+                    return h * 60 + mn;
+                };
+                const open = toMin(parts[0]), close = toMin(parts[1]);
+                return (open === null || close === null) ? null : { open, close };
             }
 
             _bookingDateInput.min = _todayStr();
@@ -991,6 +1009,22 @@
                     showBookingResult('⏰', 'Invalid Time', 'The selected date and time is in the past. Please choose a future time slot.', 'warning');
                     return;
                 }
+                if (_hallHours) {
+                    const range = _parseHoursRange(_hallHours);
+                    if (range) {
+                        const [hh, mm] = timeVal.split(':').map(Number);
+                        const bookMin  = hh * 60 + mm;
+                        const overnight = range.close <= range.open;
+                        const inHours   = overnight
+                            ? (bookMin >= range.open || bookMin < range.close)
+                            : (bookMin >= range.open && bookMin < range.close);
+                        if (!inHours) {
+                            showBookingResult('🕐', 'Outside Operating Hours',
+                                `This hall is open ${_hallHours}. Please select a time within operating hours.`, 'warning');
+                            return;
+                        }
+                    }
+                }
                 if (!paymentVal) { showBookingResult('💳', 'No Payment Method', 'Please select a payment method to continue.', 'warning'); return; }
 
                 const phoneVal = document.getElementById('booking_phone').value.trim();
@@ -1264,11 +1298,10 @@
                         if (locText && h.location) locText.textContent = h.location;
                         const hoursText = document.querySelector('.cat_header_time_text_body');
                         if (hoursText && h.hours) hoursText.textContent = h.hours;
+                        _hallHours = h.hours || null;
 
-                        if (h.avg_rating) {
-                            const ratingText = document.querySelector('.cat_header_rating_text_body');
-                            if (ratingText) ratingText.textContent = `${h.avg_rating} / 5`;
-                        }
+                        const ratingText = document.querySelector('.cat_header_rating_text_body');
+                        if (ratingText) ratingText.textContent = h.avg_rating != null ? `${h.avg_rating} / 5` : 'No ratings yet';
 
                         // Pre-fill the inline edit form if in edit mode
                         if (mode === 'edit') {
