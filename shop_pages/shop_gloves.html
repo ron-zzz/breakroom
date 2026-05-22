@@ -1,8 +1,10 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gloves — BreakRoom</title>
+        <script src="../js/session-bridge.js"></script>
         <link rel="stylesheet" href="../styles.css" />
         <link rel="icon" type="image/png" href="../index_assets/breakroomicon.png">
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1606,243 +1608,17 @@
         }
         .cart-toast.show { opacity: 1; transform: translateY(0); }
         .cart-toast strong { color: #4ade80; }
+
+        /* Pre-filled checkout fields (read-only, from DB) */
+        .co-prefilled {
+            background: #f5f7fb !important;
+            color: #6b7280 !important;
+            border-color: #d1d5de !important;
+            cursor: not-allowed !important;
+        }
         </style>
 
-        <script>
-        // ── Cart state (in-memory; could be localStorage for persistence)
-        let cart = JSON.parse(localStorage.getItem('breakroom_cart') || '[]');
-
-        function saveCart() { localStorage.setItem('breakroom_cart', JSON.stringify(cart)); }
-
-        const overlay    = document.getElementById('cart-overlay');
-        const fabBtn     = document.getElementById('cart-fab-btn');
-        const closeBtn   = document.getElementById('cart-close-btn');
-        const badge      = document.getElementById('cart-badge');
-        const headerCount = document.getElementById('cart-header-count');
-        const cartItemsEl = document.getElementById('cart-items');
-        const cartEmpty  = document.getElementById('cart-empty');
-        const cartFooter = document.getElementById('cart-footer');
-        const cartView   = document.getElementById('cart-view');
-        const checkoutView = document.getElementById('checkout-view');
-        const confirmView  = document.getElementById('confirm-view');
-
-        // ── Open / close
-        fabBtn.addEventListener('click', () => openCart());
-        closeBtn.addEventListener('click', closeCart);
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeCart(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
-
-        function openCart() {
-            showView('cart');
-            overlay.classList.add('open');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeCart() {
-            overlay.classList.remove('open');
-            document.body.style.overflow = '';
-        }
-        function showView(v) {
-            cartView.style.display    = v === 'cart'     ? 'flex' : 'none';
-            checkoutView.style.display = v === 'checkout' ? 'flex' : 'none';
-            confirmView.style.display  = v === 'confirm'  ? 'flex' : 'none';
-        }
-
-        // ── Attach "Add to Cart" to all product buttons
-        function attachAddToCart() {
-            document.querySelectorAll('.shop_prod-btn').forEach(btn => {
-                if (btn.dataset.cartBound) return;
-                btn.dataset.cartBound = '1';
-                btn.addEventListener('click', e => {
-                    e.preventDefault(); e.stopPropagation();
-                    const card = btn.closest('.shop_prod-card');
-                    const name  = card.querySelector('h3')?.textContent.trim() || 'Product';
-                    const cat   = card.querySelector('.shop_prod-cat')?.textContent.trim() || '';
-                    const priceText = card.querySelector('.shop_prod-price-now')?.textContent.trim() || '₱0';
-                    const price = parseInt(priceText.replace(/[₱,]/g, '')) || 0;
-                    const imgEl = card.querySelector('.shop_prod-img img');
-                    const imgSrc = imgEl?.src || '';
-                    addToCart({ name, cat, price, imgSrc });
-                });
-            });
-        }
-        attachAddToCart();
-
-        function addToCart(item) {
-            const existing = cart.find(c => c.name === item.name);
-            if (existing) { existing.qty++; }
-            else { cart.push({ ...item, qty: 1, id: Date.now() + Math.random() }); }
-            saveCart();
-            updateCartUI();
-            showToast(item.name);
-            flashFab();
-        }
-
-        function removeFromCart(id) {
-            cart = cart.filter(c => c.id !== id);
-            saveCart();
-            updateCartUI();
-        }
-        function changeQty(id, delta) {
-            const item = cart.find(c => c.id === id);
-            if (!item) return;
-            item.qty += delta;
-            if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
-            saveCart();
-            updateCartUI();
-        }
-
-        function updateCartUI() {
-            const totalQty = cart.reduce((s, c) => s + c.qty, 0);
-            const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-            const shipping = cart.length > 0 ? 150 : 0;
-            const total = subtotal + shipping;
-
-            // Badge
-            badge.textContent = totalQty;
-            badge.style.display = totalQty > 0 ? 'flex' : 'none';
-            headerCount.textContent = totalQty + ' item' + (totalQty !== 1 ? 's' : '');
-
-            // Empty / items
-            cartEmpty.style.display  = cart.length === 0 ? 'flex' : 'none';
-            cartItemsEl.style.display = cart.length === 0 ? 'none' : 'block';
-            cartFooter.style.display  = cart.length === 0 ? 'none'  : 'block';
-
-            // Render items
-            cartItemsEl.innerHTML = cart.map(item => `
-                <div class="cart-item" data-id="${item.id}">
-                    <div class="cart-item-img">
-                        ${item.imgSrc ? `<img src="${item.imgSrc}" alt="${item.name}" onerror="this.style.display='none'">` : '🎱'}
-                    </div>
-                    <div class="cart-item-info">
-                        <div class="cart-item-name">${item.name}</div>
-                        <div class="cart-item-cat">${item.cat}</div>
-                        <div class="cart-item-price">₱${(item.price * item.qty).toLocaleString()}</div>
-                    </div>
-                    <div class="cart-item-controls">
-                        <div class="cart-qty-row">
-                            <button class="cart-qty-btn" data-id="${item.id}" data-delta="-1">−</button>
-                            <span class="cart-qty-val">${item.qty}</span>
-                            <button class="cart-qty-btn" data-id="${item.id}" data-delta="1">+</button>
-                        </div>
-                        <button class="cart-remove-btn" data-remove="${item.id}">Remove</button>
-                    </div>
-                </div>`).join('');
-
-            // Bind qty / remove buttons
-            cartItemsEl.querySelectorAll('.cart-qty-btn').forEach(b => {
-                b.addEventListener('click', () => changeQty(parseFloat(b.dataset.id), parseInt(b.dataset.delta)));
-            });
-            cartItemsEl.querySelectorAll('.cart-remove-btn').forEach(b => {
-                b.addEventListener('click', () => removeFromCart(parseFloat(b.dataset.remove)));
-            });
-
-            // Totals
-            document.getElementById('cart-subtotal').textContent = '₱' + subtotal.toLocaleString();
-            document.getElementById('cart-shipping').textContent = shipping ? '₱' + shipping.toLocaleString() : 'Free';
-            document.getElementById('cart-total').textContent    = '₱' + total.toLocaleString();
-        }
-
-        // ── Checkout navigation
-        document.getElementById('go-to-checkout').addEventListener('click', () => {
-            buildCheckoutSummary();
-            if (!document.getElementById('co-fname').value) {
-                const fullName = (localStorage.getItem('user_name') || '').trim();
-                const spaceIdx = fullName.indexOf(' ');
-                document.getElementById('co-fname').value = spaceIdx > -1 ? fullName.slice(0, spaceIdx) : fullName;
-                document.getElementById('co-lname').value = spaceIdx > -1 ? fullName.slice(spaceIdx + 1) : '';
-            }
-            if (!document.getElementById('co-email').value) {
-                const email = localStorage.getItem('user_email') || '';
-                document.getElementById('co-email').value = email === 'undefined' ? '' : email;
-            }
-            showView('checkout');
-        });
-        document.getElementById('back-to-cart').addEventListener('click', () => showView('cart'));
-
-        function buildCheckoutSummary() {
-            const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-            const shipping = 150;
-            const total = subtotal + shipping;
-            document.getElementById('co-subtotal').textContent = '₱' + subtotal.toLocaleString();
-            document.getElementById('co-shipping').textContent = '₱' + shipping.toLocaleString();
-            document.getElementById('co-total').textContent    = '₱' + total.toLocaleString();
-            document.getElementById('co-items-list').innerHTML = cart.map(item => `
-                <div class="co-item-row">
-                    <span>${item.name} × ${item.qty}</span>
-                    <span>₱${(item.price * item.qty).toLocaleString()}</span>
-                </div>`).join('');
-        }
-
-        // Payment method toggle highlight
-        document.querySelectorAll('.checkout-payment-card').forEach(card => {
-            card.addEventListener('click', () => {
-                document.querySelectorAll('.checkout-payment-card').forEach(c => c.classList.remove('active'));
-                card.classList.add('active');
-            });
-        });
-
-        // Place order
-        document.getElementById('place-order-btn').addEventListener('click', () => {
-            const fname = document.getElementById('co-fname').value.trim();
-            const email = document.getElementById('co-email').value.trim();
-            const address = document.getElementById('co-address').value.trim();
-            if (!fname || !email || !address) {
-                alert('Please fill in at least your name, email, and address.');
-                return;
-            }
-            const orderId = 'BR-' + Date.now().toString(36).toUpperCase();
-            document.getElementById('confirm-order-id').textContent = 'Order ID: ' + orderId;
-            const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-            const order = {
-                orderId,
-                date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }),
-                items: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
-                total: subtotal + 150,
-                payment: document.querySelector('input[name="payment"]:checked')?.value || 'cod'
-            };
-            const uid = localStorage.getItem('user_id');
-            if (uid) {
-                fetch('http://localhost:5004/orders', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: parseInt(uid), order_id: orderId, items: order.items, total: order.total, payment: order.payment })
-                }).catch(() => {});
-            }
-            cart = [];
-            saveCart();
-            updateCartUI();
-            showView('confirm');
-        });
-
-        document.getElementById('confirm-close-btn').addEventListener('click', closeCart);
-        document.getElementById('cart-clear-btn').addEventListener('click', () => {
-            if (confirm('Clear all items from your cart?')) { cart = []; saveCart(); updateCartUI(); }
-        });
-
-        // ── Helpers
-        function flashFab() {
-            fabBtn.classList.remove('flash');
-            void fabBtn.offsetWidth;
-            fabBtn.classList.add('flash');
-        }
-
-        let toastTimer;
-        function showToast(name) {
-            let toast = document.getElementById('cart-toast');
-            if (!toast) {
-                toast = document.createElement('div');
-                toast.className = 'cart-toast';
-                toast.id = 'cart-toast';
-                document.body.appendChild(toast);
-            }
-            toast.innerHTML = `<strong>${name}</strong> added to cart`;
-            clearTimeout(toastTimer);
-            toast.classList.add('show');
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-        }
-
-        updateCartUI();
-        </script>
+        <script src="cart.js"></script>
 
 
 

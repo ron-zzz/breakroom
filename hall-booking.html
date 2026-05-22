@@ -2,8 +2,10 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>BreakRoom – Book a Table</title>
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+        <script src="js/session-bridge.js"></script>
         <link rel="stylesheet" href="styles.css" />
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,18 +178,48 @@
     border: none;
     padding: 0;
 }
+/* ── Icon picker ── */
+.edit-icon-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+}
+.icon-swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.icon-swatch {
+    width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+    border: 2.5px solid transparent; background: rgba(255,255,255,0.1);
+    display: grid; place-items: center;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    flex-shrink: 0;
+}
+.icon-swatch:hover { background: rgba(255,255,255,0.18); transform: scale(1.1); }
+.icon-swatch.active { border-color: #fff; background: rgba(255,255,255,0.22); transform: scale(1.1); }
+.icon-swatch svg { width: 20px; height: 20px; stroke: rgba(255,255,255,0.85); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* ── Hall header icon ── */
+.hall-header-icon { display: inline-flex; align-items: center; margin-right: 10px; vertical-align: middle; }
+.hall-header-icon svg { width: 34px; height: 34px; stroke: rgba(255,255,255,0.85); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* ── Table card icon ── */
+.table_card_icon { display: flex; align-items: center; justify-content: center; padding: 8px 0; }
+.table_card_icon svg { width: 52px; height: 52px; stroke: var(--hdr-from, #1f2a44); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
 /* ── Table schedule modal ── */
 .schedule-overlay {
-    display: none; position: fixed; inset: 0; z-index: 1100;
+    display: flex; position: fixed; inset: 0; z-index: 1100;
     background: rgba(15,22,40,0.6); backdrop-filter: blur(6px);
     align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
 }
-.schedule-overlay.open { display: flex; }
+.schedule-overlay.open { opacity: 1; pointer-events: all; }
 .schedule-modal {
     background: #fff; border-radius: 20px; width: 90%; max-width: 460px;
     max-height: 80vh; overflow-y: auto; padding: 32px;
     box-shadow: 0 24px 64px rgba(15,22,40,0.22); position: relative;
     font-family: 'Inter', sans-serif;
+    transform: scale(0.85) translateY(20px); opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+}
+.schedule-overlay.open .schedule-modal {
+    transform: scale(1) translateY(0);
+    opacity: 1;
 }
 .schedule-modal-close {
     position: absolute; top: 16px; right: 16px;
@@ -426,7 +458,10 @@
  
             <div class="cat_header_lside">
  
-                <div class="cat_header_htext">Cuespot Billiards Hall</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span id="hallHeaderIcon" class="hall-header-icon"></span>
+                    <div class="cat_header_htext">Cuespot Billiards Hall</div>
+                </div>
  
                 <div class="cat_header_desc" id="hallDescription">
                     A well-maintained billiards hall with professional-grade tables, great
@@ -445,7 +480,7 @@
                         <img src="booking_assets/clock_icon.webp" alt="" class="cat_header_loc_icon_img">
                         <div class="cat_header_time_text">
                             <span class="cat_header_time_text_header">Hours</span>
-                            <span class="cat_header_time_text_body">9:00 AM – 12:00 AM</span>
+                            <span class="cat_header_time_text_body">   — </span>
                         </div>
                     </div>
                     <div class="cat_header_rating">
@@ -474,7 +509,10 @@
                         </div>
                         <div class="edit-header-field">
                             <label>Location</label>
-                            <input type="text" id="edit-hall-location" placeholder="e.g. 15 Reyes St., Bacoor, Cavite">
+                            <div class="edit-hours-row">
+                                <select id="edit-hall-province" style="flex:1"></select>
+                                <select id="edit-hall-city" style="flex:1" disabled></select>
+                            </div>
                         </div>
                     </div>
                     <div class="edit-header-field" style="margin-bottom:12px;">
@@ -493,6 +531,13 @@
                             <!-- swatches injected by JS -->
                         </div>
                         <div class="color-preview-bar" id="colorPreviewBar">Preview</div>
+                    </div>
+                    <!-- Hall icon picker — edit mode only -->
+                    <div class="edit-icon-section" id="editIconSection" style="display:none">
+                        <span class="edit-color-label">🎱 Hall Icon</span>
+                        <div class="icon-swatches" id="iconSwatches">
+                            <!-- icon buttons injected by JS -->
+                        </div>
                     </div>
                 </div>
             </div>
@@ -686,6 +731,18 @@
             let   RATE = 150;
             let   _hallHours = null;
 
+            const ICON_PRESETS = [
+                { key: 'ball',   label: '8-Ball',    svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>` },
+                { key: 'cue',    label: 'Cue Stick', svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="20.5" cy="3.5" r="2"/></svg>` },
+                { key: 'trophy', label: 'Trophy',    svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6 3h12M8 3v7a4 4 0 0 0 8 0V3M6 3H3v4a3 3 0 0 0 3 3M18 3h3v4a3 3 0 0 1-3 3M12 14v4M8 22h8"/></svg>` },
+                { key: 'crown',  label: 'Crown',     svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 18h18M3 18 5 8l5 5 4-7 4 7 5-5 2 10H3z"/></svg>` },
+                { key: 'star',   label: 'Star',      svg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` },
+            ];
+            function getIconSvg(key) {
+                return (ICON_PRESETS.find(i => i.key === key) || ICON_PRESETS[0]).svg;
+            }
+            let hallIcon = 'ball';
+
             // Prevent booking past dates / times
             const _bookingDateInput = document.getElementById('booking_date');
             const _bookingTimeInput = document.getElementById('booking_time');
@@ -827,8 +884,7 @@
  
                     
                     document.querySelectorAll('.table_card').forEach(card => {
-                        const badge      = card.querySelector('.table_badge').textContent.trim(); 
-                        const tableId    = parseInt(badge.replace('T', ''));                      
+                        const tableId    = parseInt(card.dataset.tableId);                      
                         const dot        = card.querySelector('.table_dot');
                         const avail      = card.querySelector('.table_availability');
                         const btn        = card.querySelector('.table_book_btn');
@@ -917,20 +973,20 @@
 
                     TABLE_ID_MAP = {};
                     RATE = data.tables[0].hourly_rate || 150;
-                    data.tables.forEach(t => {
-                        TABLE_ID_MAP[`T${t.table_id}`] = t.table_id;
+                    data.tables.forEach((t, idx) => {
+                        TABLE_ID_MAP[`T${idx + 1}`] = t.table_id;
                     });
 
-                    grid.innerHTML = data.tables.map(t => {
+                    grid.innerHTML = data.tables.map((t, idx) => {
                         const isOccupied = t.table_status === 'closed' || t.table_status === 'occupied';
                         const ownerClosedAttr = isOccupied ? ' data-owner-closed="true"' : '';
-                        const badge = `T${t.table_id}`;
+                        const badge = `T${idx + 1}`;
                         const bookBtn = isPreview
                             ? `<button class="table_book_btn" type="button" disabled>${isOccupied ? 'Unavailable' : 'Book Now'}</button>`
                             : `<button class="table_book_btn" type="button"${isOccupied ? ' disabled' : ''}>${isOccupied ? 'Unavailable' : 'Book Now'}</button>`;
                         const detailsBtn = `<button class="table_details_btn" data-table-id="${t.table_id}" data-table-name="${t.table_number}">📅 Details</button>`;
                         return `
-                            <div class="table_card${isOccupied ? ' occupied' : ''}" data-rate="${t.hourly_rate}" ${ownerClosedAttr}>
+                            <div class="table_card${isOccupied ? ' occupied' : ''}" data-rate="${t.hourly_rate}" data-table-id="${t.table_id}" ${ownerClosedAttr}>
                                 <div class="table_card_head">
                                     <span class="table_badge">${badge}</span>
                                     <span class="table_dot ${isOccupied ? 'occupied' : 'available'}"></span>
@@ -1030,20 +1086,36 @@
                     showBookingResult('⏰', 'Invalid Time', 'The selected date and time is in the past. Please choose a future time slot.', 'warning');
                     return;
                 }
-                if (_hallHours) {
-                    const range = _parseHoursRange(_hallHours);
-                    if (range) {
-                        const [hh, mm] = timeVal.split(':').map(Number);
-                        const bookMin  = hh * 60 + mm;
-                        const overnight = range.close <= range.open;
-                        const inHours   = overnight
-                            ? (bookMin >= range.open || bookMin < range.close)
-                            : (bookMin >= range.open && bookMin < range.close);
-                        if (!inHours) {
-                            showBookingResult('🕐', 'Outside Operating Hours',
-                                `This hall is open ${_hallHours}. Please select a time within operating hours.`, 'warning');
-                            return;
+                if (!_hallHours) {
+                    showBookingResult('🕐', 'Booking Unavailable',
+                        'This hall has not set its operating hours yet. Please check back later.', 'warning');
+                    return;
+                }
+                const range = _parseHoursRange(_hallHours);
+                if (range) {
+                    const [hh, mm] = timeVal.split(':').map(Number);
+                    const bookMin  = hh * 60 + mm;
+                    const endMin   = bookMin + currentValue * 60;
+                    const overnight = range.close <= range.open;
+                    const startInHours = overnight
+                        ? (bookMin >= range.open || bookMin < range.close)
+                        : (bookMin >= range.open && bookMin < range.close);
+                    let endInHours;
+                    if (overnight) {
+                        if (bookMin >= range.open) {
+                            endInHours = endMin < 1440
+                                ? endMin >= range.open
+                                : endMin % 1440 <= range.close;
+                        } else {
+                            endInHours = endMin <= range.close;
                         }
+                    } else {
+                        endInHours = endMin < 1440 && endMin <= range.close;
+                    }
+                    if (!startInHours || !endInHours) {
+                        showBookingResult('🕐', 'Outside Operating Hours',
+                            `This hall is open ${_hallHours}. Your booking must start and end within operating hours.`, 'warning');
+                        return;
                     }
                 }
                 if (!paymentVal) { showBookingResult('💳', 'No Payment Method', 'Please select a payment method to continue.', 'warning'); return; }
@@ -1248,6 +1320,11 @@
                             const descEl = document.getElementById('hallDescription');
                             if (descEl) descEl.textContent = h.description;
                         }
+                        if (h.hall_icon) {
+                            hallIcon = h.hall_icon;
+                        }
+                        const iconEl = document.getElementById('hallHeaderIcon');
+                        if (iconEl) iconEl.innerHTML = getIconSvg(hallIcon);
                     })
                     .catch(() => {});
             })();
@@ -1294,10 +1371,13 @@
             function buildTimeOptions() {
                 const opts = ['<option value="">—</option>'];
                 for (let h = 0; h < 24; h++) {
-                    const period = h < 12 ? 'AM' : 'PM';
-                    const hour   = h === 0 ? 12 : h > 12 ? h - 12 : h;
-                    const label  = `${hour}:00 ${period}`;
-                    opts.push(`<option value="${label}">${label}</option>`);
+                    for (let m = 0; m < 60; m += 15) {
+                        const period = h < 12 ? 'AM' : 'PM';
+                        const hour   = h === 0 ? 12 : h > 12 ? h - 12 : h;
+                        const min    = m.toString().padStart(2, '0');
+                        const label  = `${hour}:${min} ${period}`;
+                        opts.push(`<option value="${label}">${label}</option>`);
+                    }
                 }
                 return opts.join('');
             }
@@ -1306,6 +1386,35 @@
             const ci = document.getElementById('edit-hall-close');
             if (oi) oi.innerHTML = timeHtml;
             if (ci) ci.innerHTML = timeHtml;
+
+            // ── Location dropdowns ────────────────────────────────────────
+            const LOCATION_DATA = {
+                'NCR': ['Caloocan','Las Piñas','Makati','Malabon','Mandaluyong','Manila','Marikina','Muntinlupa','Navotas','Parañaque','Pasay','Pasig','Pateros','Quezon City','San Juan','Taguig','Valenzuela'],
+                'Cavite': ['Bacoor','Carmona','Cavite City','Dasmariñas','General Mariano Alvarez','General Trias','Imus','Kawit','Maragondon','Mendez','Naic','Noveleta','Rosario','Silang','Tagaytay','Tanza','Ternate','Trece Martires'],
+                'Laguna': ['Alaminos','Bay','Biñan','Cabuyao','Calamba','Calauan','Famy','Kalayaan','Liliw','Los Baños','Luisiana','Lumban','Mabitac','Magdalena','Majayjay','Nagcarlan','Paete','Pagsanjan','Pakil','Pangil','Pila','Rizal','San Pablo','San Pedro','Santa Cruz','Santa Maria','Santa Rosa','Siniloan','Victoria'],
+                'Batangas': ['Agoncillo','Alitagtag','Balayan','Balete','Batangas City','Bauan','Calaca','Calatagan','Cuenca','Ibaan','Laurel','Lemery','Lian','Lipa','Lobo','Mabini','Malvar','Mataas na Kahoy','Nasugbu','Padre Garcia','Rosario','San Jose','San Juan','San Luis','San Nicolas','San Pascual','Santa Teresita','Santo Tomas','Taal','Talisay','Tanauan','Taysan','Tingloy','Tuy'],
+                'Rizal': ['Angono','Antipolo','Baras','Binangonan','Cainta','Cardona','Jala-Jala','Morong','Pililla','Rodriguez','San Mateo','Tanay','Taytay','Teresa'],
+                'Quezon': ['Agdangan','Alabat','Atimonan','Buenavista','Burdeos','Calauag','Candelaria','Catanauan','Dolores','General Luna','General Nakar','Guinayangan','Gumaca','Infanta','Jomalig','Lopez','Lucban','Lucena City','Macalelon','Mauban','Mulanay','Padre Burgos','Pagbilao','Panukulan','Patnanungan','Perez','Pitogo','Plaridel','Polillo','Quezon','Real','Sampaloc','San Andres','San Antonio','San Francisco','San Narciso','Sariaya','Tagkawayan','Tayabas','Tiaong','Unisan']
+            };
+            const provSel = document.getElementById('edit-hall-province');
+            const citySel = document.getElementById('edit-hall-city');
+            if (provSel) {
+                provSel.innerHTML = '<option value="">Select province</option>';
+                Object.keys(LOCATION_DATA).forEach(p => {
+                    const o = document.createElement('option'); o.value = p; o.textContent = p;
+                    provSel.appendChild(o);
+                });
+                provSel.addEventListener('change', () => {
+                    citySel.innerHTML = '<option value="">Select city / municipality</option>';
+                    (LOCATION_DATA[provSel.value] || []).forEach(c => {
+                        const o = document.createElement('option'); o.value = c; o.textContent = c;
+                        citySel.appendChild(o);
+                    });
+                    citySel.disabled = !provSel.value;
+                });
+                citySel.disabled = true;
+            }
+            // ── End location dropdowns ────────────────────────────────────
 
             const params    = new URLSearchParams(window.location.search);
             const mode      = params.get('mode');
@@ -1348,12 +1457,22 @@
                         // Pre-fill the inline edit form if in edit mode
                         if (mode === 'edit') {
                             const ni = document.getElementById('edit-hall-name');
-                            const li = document.getElementById('edit-hall-location');
                             const oi = document.getElementById('edit-hall-open');
                             const ci = document.getElementById('edit-hall-close');
                             const di = document.getElementById('edit-hall-desc');
                             if (ni) ni.value = h.hall_name || '';
-                            if (li) li.value = h.location || '';
+                            if (h.location) {
+                                const locParts = h.location.split(', ');
+                                const savedCity = locParts[0];
+                                const savedProv = locParts.slice(1).join(', ');
+                                const pEl = document.getElementById('edit-hall-province');
+                                const cEl = document.getElementById('edit-hall-city');
+                                if (pEl && savedProv) {
+                                    pEl.value = savedProv;
+                                    pEl.dispatchEvent(new Event('change'));
+                                    if (cEl) cEl.value = savedCity;
+                                }
+                            }
                             if (oi && ci && h.hours) {
                                 const parts = h.hours.split(' – ');
                                 if (parts.length === 2) {
@@ -1379,6 +1498,13 @@
                                         });
                                     }
                                 } catch (_) {}
+                            }
+                            // Apply saved hall icon from DB
+                            if (h.hall_icon) {
+                                hallIcon = h.hall_icon;
+                                renderIconPicker();
+                                const iconEl = document.getElementById('hallHeaderIcon');
+                                if (iconEl) iconEl.innerHTML = getIconSvg(hallIcon);
                             }
                         }
                     })
@@ -1480,12 +1606,39 @@
                 applyPreview(COLOR_PRESETS[0]);
                 // ── End color picker ──────────────────────────────────
 
+                // ── Icon picker setup ─────────────────────────────────
+                const iconSection = document.getElementById('editIconSection');
+                if (iconSection) iconSection.style.display = 'block';
+
+                function renderIconPicker() {
+                    const container = document.getElementById('iconSwatches');
+                    if (!container) return;
+                    container.innerHTML = ICON_PRESETS.map(ic => `
+                        <button class="icon-swatch ${ic.key === hallIcon ? 'active' : ''}"
+                                data-key="${ic.key}" title="${ic.label}" type="button">
+                            ${ic.svg}
+                        </button>
+                    `).join('');
+                    container.querySelectorAll('.icon-swatch').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            hallIcon = btn.dataset.key;
+                            renderIconPicker();
+                            const iconEl = document.getElementById('hallHeaderIcon');
+                            if (iconEl) iconEl.innerHTML = getIconSvg(hallIcon);
+                        });
+                    });
+                }
+                renderIconPicker();
+                // ── End icon picker ───────────────────────────────────
+
                 const saveBtn = document.getElementById('editHallSave');
                 const msg     = document.getElementById('editHallMsg');
 
                 saveBtn.addEventListener('click', async function () {
                     const newName  = document.getElementById('edit-hall-name').value.trim();
-                    const newCity  = document.getElementById('edit-hall-location').value.trim();
+                    const provVal  = document.getElementById('edit-hall-province').value;
+                    const cityVal  = document.getElementById('edit-hall-city').value;
+                    const newCity  = (cityVal && provVal) ? `${cityVal}, ${provVal}` : (cityVal || provVal || '');
                     const openVal  = document.getElementById('edit-hall-open').value;
                     const closeVal = document.getElementById('edit-hall-close').value;
                     const newProv  = (openVal && closeVal) ? `${openVal} – ${closeVal}` : '';
@@ -1498,6 +1651,16 @@
                     }
                     if (!openVal || !closeVal) {
                         msg.textContent = 'Please select both opening and closing times.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+                    if (!provVal) {
+                        msg.textContent = 'Please select a province.';
+                        msg.className   = 'edit-header-msg error';
+                        return;
+                    }
+                    if (!cityVal) {
+                        msg.textContent = 'Please select a city / municipality.';
                         msg.className   = 'edit-header-msg error';
                         return;
                     }
@@ -1516,6 +1679,7 @@
                         if (newProv)  payload.hours        = newProv;
                         if (newDesc)  payload.description  = newDesc;
                         if (activeColor) payload.header_color = JSON.stringify(activeColor);
+                        payload.hall_icon = hallIcon;
 
                         const res    = await fetch(`${API}/halls/${hallId}`, {
                             method:  'PATCH',
@@ -1600,7 +1764,7 @@
             document.getElementById('navLogoutCancel').addEventListener('click',  () => { _navOv.classList.remove('open'); document.body.style.overflow = ''; });
             _navOv.addEventListener('click', e => { if (e.target === _navOv) { _navOv.classList.remove('open'); document.body.style.overflow = ''; } });
             document.getElementById('navLogoutConfirm').addEventListener('click', () => {
-                ['user_id','user_name','user_email','user_role','user_picture'].forEach(k => localStorage.removeItem(k));
+                ['user_id','user_name','user_email','user_role','user_picture','no_remember'].forEach(k => localStorage.removeItem(k));
                 window.location.href = _navHref;
             });
             document.querySelectorAll('.signout-item a').forEach(link => {

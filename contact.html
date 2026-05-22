@@ -1,8 +1,10 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>BreakRoom — Contact Us</title>
+        <script src="js/session-bridge.js"></script>
         <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
@@ -205,40 +207,8 @@
                     <!-- Existing reviews -->
                     <div class="review_existing">
                         <h4 class="review_existing-title">What others are saying</h4>
-                        <div class="review_cards">
-                            <div class="review_card">
-                                <div class="review_card-top">
-                                    <div class="review_avatar">JR</div>
-                                    <div>
-                                        <div class="review_name">James Reyes</div>
-                                        <div class="review_stars">★★★★★</div>
-                                    </div>
-                                </div>
-                                <p class="review_text">"Amazing place to play! Tables are well-maintained and the staff are super friendly. Will definitely be back every weekend."</p>
-                                <div class="review_date">May 2026</div>
-                            </div>
-                            <div class="review_card">
-                                <div class="review_card-top">
-                                    <div class="review_avatar">MC</div>
-                                    <div>
-                                        <div class="review_name">Maria Cruz</div>
-                                        <div class="review_stars">★★★★★</div>
-                                    </div>
-                                </div>
-                                <p class="review_text">"Joined a tournament here and it was so well-organized. Great atmosphere, great competition. BreakRoom really knows how to run an event."</p>
-                                <div class="review_date">April 2026</div>
-                            </div>
-                            <div class="review_card">
-                                <div class="review_card-top">
-                                    <div class="review_avatar">KL</div>
-                                    <div>
-                                        <div class="review_name">Karl Lim</div>
-                                        <div class="review_stars">★★★★☆</div>
-                                    </div>
-                                </div>
-                                <p class="review_text">"Ordered a cue stick from the shop — arrived fast and exactly as described. Solid online experience from start to finish."</p>
-                                <div class="review_date">March 2026</div>
-                            </div>
+                        <div class="review_cards" id="reviewsList">
+                            <!-- loaded dynamically -->
                         </div>
                     </div>
 
@@ -473,7 +443,42 @@
                 });
             });
 
-            function handleReviewSubmit() {
+            const API_TABLES = 'http://localhost:5001';
+
+            function buildStars(rating) {
+                var s = '';
+                for (var i = 1; i <= 5; i++) s += i <= rating ? '★' : '☆';
+                return s;
+            }
+
+            function loadReviews() {
+                var list = document.getElementById('reviewsList');
+                fetch(API_TABLES + '/general_reviews')
+                    .then(function(r) { return r.json(); })
+                    .then(function(reviews) {
+                        if (!reviews.length) {
+                            list.innerHTML = '<p style="color:#8a9bb5;font-size:0.9rem;padding:1rem 0;">No reviews yet — be the first!</p>';
+                            return;
+                        }
+                        list.innerHTML = reviews.map(function(r) {
+                            var initials = r.reviewer_name.trim().split(' ').slice(0, 2).map(function(w) { return w[0] || ''; }).join('').toUpperCase();
+                            return '<div class="review_card">' +
+                                '<div class="review_card-top">' +
+                                '<div class="review_avatar">' + initials + '</div>' +
+                                '<div><div class="review_name">' + r.reviewer_name + '</div>' +
+                                '<div class="review_stars">' + buildStars(r.star_rating) + '</div></div>' +
+                                '</div>' +
+                                (r.comment ? '<p class="review_text">"' + r.comment + '"</p>' : '') +
+                                '<div class="review_date">' + r.created_at + '</div>' +
+                                '</div>';
+                        }).join('');
+                    })
+                    .catch(function() {
+                        list.innerHTML = '<p style="color:#8a9bb5;font-size:0.9rem;padding:1rem 0;">Could not load reviews.</p>';
+                    });
+            }
+
+            async function handleReviewSubmit() {
                 const name   = document.getElementById('reviewName').value.trim();
                 const visit  = document.getElementById('reviewVisit').value;
                 const review = document.getElementById('reviewText').value.trim();
@@ -498,6 +503,22 @@
                     return;
                 }
 
+                try {
+                    const res = await fetch(API_TABLES + '/general_reviews', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ reviewer_name: name, star_rating: selectedRating, visit_type: visit, comment: review })
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.error || 'Failed');
+                } catch(e) {
+                    const toastE = document.getElementById('contactToast');
+                    toastE.textContent = '❌ Could not submit review. Please try again.';
+                    toastE.classList.add('show');
+                    setTimeout(function() { toastE.classList.remove('show'); }, 3500);
+                    return;
+                }
+
                 const toast = document.getElementById('contactToast');
                 toast.textContent = '⭐ Review submitted! Thanks for your feedback.';
                 toast.classList.add('show');
@@ -512,7 +533,10 @@
                 selectedRating = 0;
                 stars.forEach(function(s) { s.classList.remove('selected','hovered'); });
                 document.getElementById('starLabel').textContent = 'Tap a star to rate';
+                loadReviews();
             }
+
+            document.addEventListener('DOMContentLoaded', loadReviews);
         </script>
 
 <!-- ═══ NAV ACCOUNT SETTINGS OVERLAY ═══ -->

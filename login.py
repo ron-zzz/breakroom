@@ -194,15 +194,45 @@ def check_email():
 #  Payload: { email, new_password }
 #  Verifies the email exists, then updates the password hash.
 # ════════════════════════════════════════════════════════════
+@app.route("/verify-identity", methods=["POST"])
+def verify_identity():
+    data          = request.json or {}
+    email         = (data.get("email") or "").strip()
+    date_of_birth = (data.get("date_of_birth") or "").strip()
+
+    if not email or not date_of_birth:
+        return jsonify({"success": False,
+                        "message": "Email and date of birth are required"}), 400
+
+    db     = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "SELECT user_id FROM users WHERE email = %s AND date_of_birth = %s AND is_deleted = 0",
+            (email, date_of_birth)
+        )
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"success": False,
+                            "message": "Email address or date of birth is incorrect."}), 400
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
 @app.route("/reset-password", methods=["POST"])
 def reset_password():
-    data         = request.json or {}
-    email        = (data.get("email") or "").strip()
-    new_password = data.get("new_password") or ""
+    data          = request.json or {}
+    email         = (data.get("email") or "").strip()
+    date_of_birth = (data.get("date_of_birth") or "").strip()
+    new_password  = data.get("new_password") or ""
 
-    if not email or not new_password:
+    if not email or not date_of_birth or not new_password:
         return jsonify({"success": False,
-                        "message": "Email and new password are required"}), 400
+                        "message": "Email, date of birth, and new password are required"}), 400
 
     if len(new_password) < 8:
         return jsonify({"success": False,
@@ -211,11 +241,18 @@ def reset_password():
     db     = get_db()
     cursor = db.cursor()
     try:
-        cursor.execute("SELECT user_id FROM users WHERE email = %s", (email,))
+        cursor.execute(
+            "SELECT user_id, password_hash FROM users WHERE email = %s AND date_of_birth = %s AND is_deleted = 0",
+            (email, date_of_birth)
+        )
         row = cursor.fetchone()
         if not row:
             return jsonify({"success": False,
-                            "message": "No account found with that email address"}), 404
+                            "message": "Email address or date of birth is incorrect."}), 400
+
+        if check_password_hash(row["password_hash"], new_password):
+            return jsonify({"success": False,
+                            "message": "New password must be different from your current password."}), 400
 
         new_hash = generate_password_hash(new_password)
         cursor.execute(

@@ -31,7 +31,25 @@
       "Bash(Sort-Object FullName)",
       "Bash(grep -E \"\\\\.\\(html|py\\)$\")",
       "Bash(Get-ChildItem -Recurse -Filter \"*.html\" -ErrorAction SilentlyContinue)",
-      "Bash(venv\\\\Scripts\\\\pip install *)"
+      "Bash(venv\\\\Scripts\\\\pip install *)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Recurse -Include \"*.py\")",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(python -c ' *)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Recurse -Name)",
+      "Bash(Select-String -Pattern \"\\\\.\\(html|js\\)$\")",
+      "Bash(Get-ChildItem -Path 'c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final' -Recurse -Filter '*.py')",
+      "Bash(Select-Object -First 50 FullName)",
+      "PowerShell(Get-ChildItem -Path 'c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final' -Recurse | Where-Object { $_.Name -match '\\(schema|migration|alembic\\)' } | Select-Object FullName)",
+      "PowerShell(Get-ChildItem -Path 'c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final' -Recurse -File | Where-Object { $_.Extension -eq '.py' -or $_.Extension -eq '.sql' })",
+      "Bash(grep -n \"breakroom_cart\\\\|updateCartUI\\(\\);\\\\s*$\\\\|</script>\" \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\shop_pages\\\\shop_cue_sticks.html\")",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Force)",
+      "Bash(mysql -u root -P 3307 --protocol=TCP breakroomdb -e \"ALTER TABLE billiard_hall ADD COLUMN hall_icon VARCHAR\\(50\\) NOT NULL DEFAULT 'ball' AFTER header_color;\")",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -File -Filter \"*.py\")",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Filter \"*.py\" -File)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Filter \"*.html\")",
+      "Bash(dir \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Attributes !Directory)",
+      "Bash(grep -E \"\\\\.\\(py|js\\)$\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -File -Include \"*.py\")"
     ],
     "additionalDirectories": [
       "c:\\Users\\ailer\\.claude\\plans"

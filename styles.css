@@ -6727,7 +6727,7 @@ margin-left: 40px;
 
 /* ── Navbar Logout Confirm Modal ── */
 .logout-overlay {
-  display: none;
+  display: flex;
   position: fixed;
   inset: 0;
   z-index: 1200;
@@ -6736,8 +6736,11 @@ margin-left: 40px;
   -webkit-backdrop-filter: blur(6px);
   align-items: center;
   justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
 }
-.logout-overlay.open { display: flex; }
+.logout-overlay.open { opacity: 1; pointer-events: all; }
 .logout-modal {
   background: #fff;
   border-radius: 20px;
@@ -6746,6 +6749,13 @@ margin-left: 40px;
   padding: 40px 36px 36px;
   box-shadow: 0 24px 64px rgba(15,22,40,0.22);
   text-align: center;
+  transform: scale(0.85) translateY(20px);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+}
+.logout-overlay.open .logout-modal {
+  transform: scale(1) translateY(0);
+  opacity: 1;
 }
 .logout-icon { font-size: 2.4rem; margin-bottom: 16px; }
 .logout-modal h3 {
@@ -6803,16 +6813,23 @@ margin-left: 40px;
 
 /* ── Settings Overlay (shared) ── */
 .settings-overlay {
-  display: none; position: fixed; inset: 0; z-index: 1100;
+  display: flex; position: fixed; inset: 0; z-index: 1100;
   background: rgba(15,22,40,0.55); backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px); align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
 }
-.settings-overlay.open { display: flex; }
+.settings-overlay.open { opacity: 1; pointer-events: all; }
 .settings-modal {
   background: #fff; border-radius: 20px; width: 100%; max-width: 520px;
   max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(15,22,40,0.22);
   padding: 36px 36px 32px; position: relative; font-family: 'Inter', sans-serif;
   scrollbar-width: thin; scrollbar-color: #c8d0e0 transparent;
+  transform: scale(0.85) translateY(20px); opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+}
+.settings-overlay.open .settings-modal {
+  transform: scale(1) translateY(0);
+  opacity: 1;
 }
 .settings-modal::-webkit-scrollbar { width: 6px; }
 .settings-modal::-webkit-scrollbar-track { background: transparent; }
