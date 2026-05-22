@@ -1301,12 +1301,7 @@
 
             function addToCart(item) {
                 if (!localStorage.getItem('user_id')) {
-                    var t = document.getElementById('cart-toast');
-                    if (!t) { t = document.createElement('div'); t.className = 'cart-toast'; t.id = 'cart-toast'; document.body.appendChild(t); }
-                    t.style.background = '#c53030';
-                    t.innerHTML = 'You need to <strong>login</strong> first.';
-                    t.classList.add('show');
-                    setTimeout(function () { t.classList.remove('show'); t.style.background = ''; }, 3000);
+                    window.showLoginNotice();
                     return;
                 }
                 const existing = cart.find(c => c.name === item.name);

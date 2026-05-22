@@ -96,6 +96,61 @@
         }
     };
 
+    // ── Inject login-notice modal CSS
+    var noticeStyle = document.createElement('style');
+    noticeStyle.textContent = [
+        '.br-notice-overlay{display:flex;position:fixed;inset:0;z-index:10000;background:rgba(15,22,40,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s ease;}',
+        '.br-notice-overlay.active{opacity:1;pointer-events:all;}',
+        '.br-notice-modal{background:#fff;border-radius:20px;width:100%;max-width:420px;padding:36px 32px 28px;box-shadow:0 24px 64px rgba(15,22,40,.25);text-align:center;font-family:Inter,sans-serif;transform:scale(.85) translateY(20px);opacity:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .28s ease;}',
+        '.br-notice-overlay.active .br-notice-modal{transform:scale(1) translateY(0);opacity:1;}',
+        '.br-notice-icon{font-size:2.8rem;margin-bottom:14px;}',
+        '.br-notice-modal h3{font-size:1.25rem;color:#1f2a44;margin-bottom:10px;}',
+        '.br-notice-modal p{font-size:.92rem;color:#4a5568;margin-bottom:24px;line-height:1.6;}',
+        '.br-notice-actions{display:flex;gap:10px;}',
+        '.br-notice-btn{flex:1;border:none;border-radius:10px;padding:12px 0;font-size:.92rem;font-weight:700;font-family:Inter,sans-serif;cursor:pointer;transition:background .15s;}',
+        '.br-notice-btn-primary{background:#1f2a44;color:#fff;}',
+        '.br-notice-btn-primary:hover{background:#2d3f68;}',
+        '.br-notice-btn-secondary{background:#f4f6fb;color:#4a5568;font-weight:600;}',
+        '.br-notice-btn-secondary:hover{background:#e8eaf2;}'
+    ].join('');
+    document.head.appendChild(noticeStyle);
+
+    // ── Inject login-notice modal HTML
+    if (!document.getElementById('br-notice-overlay')) {
+        var noticeOverlay = document.createElement('div');
+        noticeOverlay.id = 'br-notice-overlay';
+        noticeOverlay.className = 'br-notice-overlay';
+        noticeOverlay.innerHTML = '<div class="br-notice-modal">'
+            + '<div class="br-notice-icon">🔒</div>'
+            + '<h3>Log in to add to cart</h3>'
+            + '<p>You need to be logged in to add items to your cart.</p>'
+            + '<div class="br-notice-actions">'
+            +   '<button class="br-notice-btn br-notice-btn-secondary" id="br-notice-cancel">Cancel</button>'
+            +   '<button class="br-notice-btn br-notice-btn-primary" id="br-notice-login">Log in</button>'
+            + '</div>'
+            + '</div>';
+        noticeOverlay.addEventListener('click', function (e) { if (e.target === noticeOverlay) closeBrNotice(); });
+        noticeOverlay.querySelector('#br-notice-cancel').addEventListener('click', function () { closeBrNotice(); });
+        noticeOverlay.querySelector('#br-notice-login').addEventListener('click', function () {
+            closeBrNotice();
+            var parts = window.location.pathname.replace(/\\/g, '/').split('/');
+            var filename = parts[parts.length - 1];
+            var redirectTo = inShopPages ? 'shop_pages/' + filename : filename;
+            sessionStorage.setItem('login_redirect', redirectTo);
+            window.location.href = inShopPages ? '../login.html' : 'login.html';
+        });
+        document.body.appendChild(noticeOverlay);
+    }
+
+    function closeBrNotice() {
+        var el = document.getElementById('br-notice-overlay');
+        if (el) el.classList.remove('active');
+    }
+    window.showLoginNotice = function () {
+        var el = document.getElementById('br-notice-overlay');
+        if (el) el.classList.add('active');
+    };
+
     // ── Fix footer links
     document.querySelectorAll('.footer_section a').forEach(function (a) {
         var text = a.textContent.trim();
