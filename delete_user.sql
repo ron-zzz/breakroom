@@ -11,6 +11,8 @@ DELETE FROM tournament_registration WHERE customer_id = @uid;
 DELETE ci FROM cart_item ci INNER JOIN cart c ON ci.cart_id = c.cart_id WHERE c.customer_id = @uid;
 DELETE FROM cart WHERE customer_id = @uid;
 DELETE FROM hall_review WHERE customer_id = @uid;
+DELETE oi FROM shop_order_items oi INNER JOIN shop_orders o ON oi.order_id = o.order_id WHERE o.user_id = @uid;
+DELETE FROM shop_orders WHERE user_id = @uid;
 DELETE FROM booking WHERE customer_id = @uid;
 
 -- Owner-side cleanup (safe to run even if user is a customer)
@@ -26,6 +28,10 @@ DELETE t FROM tournament t
 DELETE b FROM booking b
   INNER JOIN billiard_table bt ON b.table_id = bt.table_id
   INNER JOIN billiard_hall bh ON bt.hall_id = bh.hall_id
+  WHERE bh.owner_id = @uid;
+
+DELETE hr FROM hall_review hr
+  INNER JOIN billiard_hall bh ON hr.hall_id = bh.hall_id
   WHERE bh.owner_id = @uid;
 
 DELETE FROM billiard_hall WHERE owner_id = @uid;

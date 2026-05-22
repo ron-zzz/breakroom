@@ -1,10 +1,12 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>BreakRoom - Login</title>
         <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+        <script src="js/session-bridge.js"></script>
 
         <!-- Forgot Password + Modal CSS -->
         <style>
@@ -84,16 +86,20 @@
         .fp-msg.error   { color: #dc2626; }
 
         .policy-modal-overlay {
-          display: none;
+          display: flex;
           position: fixed;
           inset: 0;
           background: rgba(0,0,0,0.6);
           z-index: 9999;
           justify-content: center;
           align-items: center;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.28s ease;
         }
         .policy-modal-overlay.active {
-          display: flex;
+          opacity: 1;
+          pointer-events: all;
         }
         .policy-modal-box {
           background: #fff;
@@ -104,6 +110,13 @@
           max-height: 80vh;
           overflow-y: auto;
           position: relative;
+          transform: scale(0.85) translateY(20px);
+          opacity: 0;
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+        }
+        .policy-modal-overlay.active .policy-modal-box {
+          transform: scale(1) translateY(0);
+          opacity: 1;
         }
         .policy-modal-close {
           position: absolute;
@@ -199,15 +212,30 @@
             </div>
         </div>
 
-        <!-- Forgot Password Modal -->
-        <div class="fp-overlay" id="fpOverlay">
+        <!-- Forgot Password Step 1: Verify Identity -->
+        <div class="fp-overlay" id="fpOverlay1">
           <div class="fp-box">
-            <button class="fp-close" id="fpClose">✕</button>
-            <h3>Reset Password</h3>
-            <p>Enter the email address on your account and choose a new password.</p>
+            <button class="fp-close" id="fpClose1">✕</button>
+            <h3>Verify Identity</h3>
+            <p>Enter your email address and date of birth to verify your account.</p>
 
             <label class="fp-label" for="fpEmail">Email Address</label>
             <input class="fp-input" type="email" id="fpEmail" placeholder="you@example.com">
+
+            <label class="fp-label" for="fpDob">Date of Birth</label>
+            <input class="fp-input" type="date" id="fpDob">
+
+            <button class="fp-btn" id="fpVerifyBtn">Verify Identity</button>
+            <div class="fp-msg" id="fpMsg1"></div>
+          </div>
+        </div>
+
+        <!-- Forgot Password Step 2: Reset Password -->
+        <div class="fp-overlay" id="fpOverlay2">
+          <div class="fp-box">
+            <button class="fp-close" id="fpClose2">✕</button>
+            <h3>Reset Password</h3>
+            <p>Choose a new password for your account.</p>
 
             <label class="fp-label" for="fpNew">New Password</label>
             <div class="pw-wrap"><input class="fp-input" type="password" id="fpNew" placeholder="At least 8 characters" style="padding-right:44px"><button class="pw-eye" type="button" tabindex="-1" aria-label="Show password" onclick="togglePw('fpNew',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
@@ -216,7 +244,7 @@
             <div class="pw-wrap"><input class="fp-input" type="password" id="fpConfirm" placeholder="Repeat new password" style="padding-right:44px"><button class="pw-eye" type="button" tabindex="-1" aria-label="Show password" onclick="togglePw('fpConfirm',this)"><svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
 
             <button class="fp-btn" id="fpSubmit">Reset Password</button>
-            <div class="fp-msg" id="fpMsg"></div>
+            <div class="fp-msg" id="fpMsg2"></div>
           </div>
         </div>
 
@@ -239,48 +267,94 @@
             }
 
             // ── Forgot Password ──────────────────────────────────────
-            const fpOverlay = document.getElementById('fpOverlay');
-            const fpMsg     = document.getElementById('fpMsg');
+            const fpOverlay1 = document.getElementById('fpOverlay1');
+            const fpOverlay2 = document.getElementById('fpOverlay2');
+            let verifiedEmail = null;
+            let verifiedDob   = null;
 
             document.querySelector('.forgot-password').addEventListener('click', e => {
                 e.preventDefault();
-                fpOverlay.classList.add('active');
-                fpMsg.textContent = '';
-                fpMsg.className = 'fp-msg';
-                document.getElementById('fpEmail').value   = '';
-                document.getElementById('fpNew').value     = '';
-                document.getElementById('fpConfirm').value = '';
+                document.getElementById('fpMsg1').textContent = '';
+                document.getElementById('fpMsg1').className   = 'fp-msg';
+                document.getElementById('fpEmail').value = '';
+                document.getElementById('fpDob').value   = '';
+                fpOverlay1.classList.add('active');
             });
 
-            document.getElementById('fpClose').addEventListener('click', () => {
-                fpOverlay.classList.remove('active');
+            document.getElementById('fpClose1').addEventListener('click', () => fpOverlay1.classList.remove('active'));
+            fpOverlay1.addEventListener('click', e => { if (e.target === fpOverlay1) fpOverlay1.classList.remove('active'); });
+
+            document.getElementById('fpVerifyBtn').addEventListener('click', async () => {
+                const email = document.getElementById('fpEmail').value.trim();
+                const dob   = document.getElementById('fpDob').value;
+                const btn   = document.getElementById('fpVerifyBtn');
+                const msg   = document.getElementById('fpMsg1');
+
+                msg.textContent = '';
+                msg.className = 'fp-msg';
+
+                if (!email || !dob) {
+                    msg.textContent = 'Please fill in all fields.';
+                    msg.className = 'fp-msg error';
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = 'Verifying…';
+                try {
+                    const res  = await fetch('http://localhost:5000/verify-identity', {
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body:    JSON.stringify({ email, date_of_birth: dob })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        verifiedEmail = email;
+                        verifiedDob   = dob;
+                        fpOverlay1.classList.remove('active');
+                        document.getElementById('fpNew').value       = '';
+                        document.getElementById('fpConfirm').value   = '';
+                        document.getElementById('fpMsg2').textContent = '';
+                        document.getElementById('fpMsg2').className   = 'fp-msg';
+                        fpOverlay2.classList.add('active');
+                    } else {
+                        msg.textContent = data.message;
+                        msg.className = 'fp-msg error';
+                    }
+                } catch (_) {
+                    msg.textContent = 'Could not connect to the server.';
+                    msg.className = 'fp-msg error';
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Verify Identity';
+                }
             });
-            fpOverlay.addEventListener('click', e => {
-                if (e.target === fpOverlay) fpOverlay.classList.remove('active');
-            });
+
+            document.getElementById('fpClose2').addEventListener('click', () => fpOverlay2.classList.remove('active'));
+            fpOverlay2.addEventListener('click', e => { if (e.target === fpOverlay2) fpOverlay2.classList.remove('active'); });
 
             document.getElementById('fpSubmit').addEventListener('click', async () => {
-                const email   = document.getElementById('fpEmail').value.trim();
                 const newPw   = document.getElementById('fpNew').value;
                 const confirm = document.getElementById('fpConfirm').value;
                 const btn     = document.getElementById('fpSubmit');
+                const msg     = document.getElementById('fpMsg2');
 
-                fpMsg.textContent = '';
-                fpMsg.className = 'fp-msg';
+                msg.textContent = '';
+                msg.className = 'fp-msg';
 
-                if (!email || !newPw || !confirm) {
-                    fpMsg.textContent = 'Please fill in all fields.';
-                    fpMsg.className = 'fp-msg error';
+                if (!newPw || !confirm) {
+                    msg.textContent = 'Please fill in all fields.';
+                    msg.className = 'fp-msg error';
                     return;
                 }
                 if (newPw.length < 8 || !/[a-zA-Z]/.test(newPw) || !/[0-9]/.test(newPw) || !/^[a-zA-Z0-9!"#$%&'()*+,\-.\/]*$/.test(newPw)) {
-                    fpMsg.textContent = `Min 8 chars with a letter & number. Allowed symbols: ! " # $ % & ' ( ) * + , - . /`;
-                    fpMsg.className = 'fp-msg error';
+                    msg.textContent = `Min 8 chars with a letter & number. Allowed symbols: ! " # $ % & ' ( ) * + , - . /`;
+                    msg.className = 'fp-msg error';
                     return;
                 }
                 if (newPw !== confirm) {
-                    fpMsg.textContent = 'Passwords do not match.';
-                    fpMsg.className = 'fp-msg error';
+                    msg.textContent = 'Passwords do not match.';
+                    msg.className = 'fp-msg error';
                     return;
                 }
 
@@ -290,20 +364,24 @@
                     const res  = await fetch('http://localhost:5000/reset-password', {
                         method:  'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body:    JSON.stringify({ email, new_password: newPw })
+                        body:    JSON.stringify({ email: verifiedEmail, date_of_birth: verifiedDob, new_password: newPw })
                     });
                     const data = await res.json();
                     if (data.success) {
-                        fpMsg.textContent = '✅ Password reset! You can now log in.';
-                        fpMsg.className = 'fp-msg success';
-                        setTimeout(() => fpOverlay.classList.remove('active'), 2000);
+                        msg.textContent = '✅ Password reset! You can now log in.';
+                        msg.className = 'fp-msg success';
+                        setTimeout(() => {
+                            fpOverlay2.classList.remove('active');
+                            verifiedEmail = null;
+                            verifiedDob   = null;
+                        }, 2000);
                     } else {
-                        fpMsg.textContent = data.message;
-                        fpMsg.className = 'fp-msg error';
+                        msg.textContent = data.message;
+                        msg.className = 'fp-msg error';
                     }
                 } catch (_) {
-                    fpMsg.textContent = 'Could not connect to the server.';
-                    fpMsg.className = 'fp-msg error';
+                    msg.textContent = 'Could not connect to the server.';
+                    msg.className = 'fp-msg error';
                 } finally {
                     btn.disabled = false;
                     btn.textContent = 'Reset Password';
@@ -400,6 +478,13 @@
                 document.getElementById('password-error').classList.remove('visible');
             }
 
+            // Pre-fill email if previously remembered
+            const rememberedEmail = localStorage.getItem('remembered_email');
+            if (rememberedEmail) {
+                document.getElementById('email').value = rememberedEmail;
+                document.getElementById('remember').checked = true;
+            }
+
             document.getElementById('email').addEventListener('input', clearLoginErrors);
             document.getElementById('password').addEventListener('input', function() {
                 clearLoginErrors();
@@ -414,8 +499,9 @@
             document.querySelector('.auth-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 clearLoginErrors();
-                const email    = document.getElementById('email').value.trim();
-                const password = document.getElementById('password').value;
+                const email      = document.getElementById('email').value.trim();
+                const password   = document.getElementById('password').value;
+                const rememberMe = document.getElementById('remember').checked;
 
                 if (!isValidPassword(password)) {
                     document.getElementById('password').classList.add('input-error');
@@ -438,6 +524,14 @@
                         localStorage.setItem('user_name',    result.user.name);
                         localStorage.setItem('user_email',   result.user.email   || '');
                         localStorage.setItem('user_role',    result.user.role);
+                        document.cookie = 'br_session=1; path=/; SameSite=Strict';
+                        if (rememberMe) {
+                            localStorage.setItem('remembered_email', email);
+                            localStorage.removeItem('no_remember');
+                        } else {
+                            localStorage.removeItem('remembered_email');
+                            localStorage.setItem('no_remember', '1');
+                        }
 
                         const returnTo = sessionStorage.getItem('login_redirect');
                         sessionStorage.removeItem('login_redirect');

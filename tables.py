@@ -59,24 +59,32 @@ def add_booking():
             WHERE bt.table_id = %s
         """, (data['table_id'],))
         hall_row = cursor.fetchone()
-        if hall_row and hall_row.get('hours'):
-            def _to_min(s):
-                m = re.match(r'(\d{1,2}):(\d{2})\s*(AM|PM)', s.strip(), re.I)
-                if not m: return None
-                h, mn, ap = int(m[1]), int(m[2]), m[3].upper()
-                if ap == 'AM' and h == 12: h = 0
-                if ap == 'PM' and h != 12: h += 12
-                return h * 60 + mn
-            parts = re.split(r'\s*[–—-]\s*', hall_row['hours'])
-            if len(parts) == 2:
-                op, cl = _to_min(parts[0]), _to_min(parts[1])
-                if op is not None and cl is not None:
-                    start_dt = datetime.fromisoformat(data['start_time'])
-                    bm = start_dt.hour * 60 + start_dt.minute
-                    overnight = cl <= op
-                    in_hours = (bm >= op or bm < cl) if overnight else (bm >= op and bm < cl)
-                    if not in_hours:
-                        return jsonify({"error": f"Booking time is outside operating hours ({hall_row['hours']})."}), 400
+        if not hall_row or not hall_row.get('hours'):
+            return jsonify({"error": "This hall has not configured its operating hours yet. Booking is currently unavailable."}), 400
+        def _to_min(s):
+            m = re.match(r'(\d{1,2}):(\d{2})\s*(AM|PM)', s.strip(), re.I)
+            if not m: return None
+            h, mn, ap = int(m[1]), int(m[2]), m[3].upper()
+            if ap == 'AM' and h == 12: h = 0
+            if ap == 'PM' and h != 12: h += 12
+            return h * 60 + mn
+        parts = re.split(r'\s*[–—-]\s*', hall_row['hours'])
+        if len(parts) == 2:
+            op, cl = _to_min(parts[0]), _to_min(parts[1])
+            if op is not None and cl is not None:
+                start_dt = datetime.fromisoformat(data['start_time'])
+                end_dt = datetime.fromisoformat(data['end_time'])
+                bm = start_dt.hour * 60 + start_dt.minute
+                em = end_dt.hour * 60 + end_dt.minute
+                overnight = cl <= op
+                start_in = (bm >= op or bm < cl) if overnight else (bm >= op and bm < cl)
+                crossed = end_dt.date() > start_dt.date()
+                if overnight:
+                    end_in = (em % 1440 <= cl if crossed else em >= op) if bm >= op else (em <= cl)
+                else:
+                    end_in = not crossed and em <= cl
+                if not start_in or not end_in:
+                    return jsonify({"error": f"Booking must start and end within operating hours ({hall_row['hours']})."}), 400
 
         insert_query = """
             INSERT INTO booking (customer_id, table_id, start_time, end_time, reserved_hours, total_amount, payment_method)
@@ -120,10 +128,12 @@ def get_bookings():
         """
         time_filter = "" if include_all else " AND b.end_time > NOW()"
         if hall_id:
-            sql    = base + f" WHERE bt.hall_id = %s{time_filter} ORDER BY b.start_time DESC"
+            sql    = base + f" WHERE bt.hall_id = %s AND b.is_cleared = 0{time_filter} ORDER BY b.start_time DESC"
             params = (hall_id,)
         else:
-            sql    = base + (f" WHERE b.end_time > NOW() ORDER BY b.start_time DESC" if not include_all else " ORDER BY b.start_time DESC")
+            cleared_filter = " AND b.is_cleared = 0"
+            sql    = base + (f" WHERE b.end_time > NOW(){cleared_filter} ORDER BY b.start_time DESC"
+                             if not include_all else f" WHERE b.is_cleared = 0 ORDER BY b.start_time DESC")
             params = ()
         if limit:
             sql += f" LIMIT {limit}"
@@ -148,22 +158,76 @@ def get_bookings():
 def update_payment_status(booking_id):
     data = request.get_json()
     status = data.get('payment_status')
-    if status not in ('paid', 'unpaid'):
+    if status not in ('paid', 'unpaid', 'confirmed'):
         return jsonify({"success": False, "message": "Invalid status"}), 400
     db = get_db()
-    cursor = db.cursor()
+    cursor = db.cursor(dictionary=True)
     try:
-        cursor.execute(
-            "UPDATE booking SET payment_status = %s WHERE booking_id = %s",
-            (status, booking_id)
-        )
+        cursor.execute("SELECT payment_status FROM booking WHERE booking_id = %s", (booking_id,))
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"success": False, "message": "Booking not found"}), 404
+        if row['payment_status'] == 'confirmed':
+            return jsonify({"success": False, "message": "Confirmed bookings cannot be modified"}), 403
+        if row['payment_status'] == 'paid' and status == 'unpaid':
+            return jsonify({"success": False, "message": "Paid bookings cannot be reverted to unpaid"}), 403
+        cursor2 = db.cursor()
+        cursor2.execute("UPDATE booking SET payment_status = %s WHERE booking_id = %s", (status, booking_id))
         db.commit()
+        cursor2.close()
         return jsonify({"success": True})
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
     finally:
         cursor.close()
         db.close()
+
+
+@app.route('/bookings/<int:booking_id>', methods=['DELETE'])
+def cancel_booking(booking_id):
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT payment_status FROM booking WHERE booking_id = %s", (booking_id,))
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"success": False, "message": "Booking not found"}), 404
+        if row['payment_status'] != 'unpaid':
+            return jsonify({"success": False, "message": "Only unpaid bookings can be cancelled"}), 403
+        cursor2 = db.cursor()
+        cursor2.execute("DELETE FROM booking WHERE booking_id = %s", (booking_id,))
+        db.commit()
+        cursor2.close()
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/bookings/clear', methods=['POST'])
+def clear_booking_history():
+    hall_id = request.args.get('hall_id')
+    if not hall_id:
+        return jsonify({"success": False, "message": "hall_id required"}), 400
+    db = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute("""
+            UPDATE booking b
+            JOIN billiard_table bt ON b.table_id = bt.table_id
+            SET b.is_cleared = 1
+            WHERE bt.hall_id = %s AND b.end_time < NOW() AND b.is_cleared = 0
+        """, (hall_id,))
+        db.commit()
+        return jsonify({"success": True, "cleared": cursor.rowcount})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
 
 # ── Table CRUD ───────────────────────────────────────────────
 
@@ -346,7 +410,7 @@ def get_hall(hall_id):
         cursor.execute("""
             SELECT bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
                    bh.street_address, bh.location, bh.hours,
-                   bh.postal_code, bh.contact_number, bh.header_color,
+                   bh.postal_code, bh.contact_number, bh.header_color, bh.hall_icon,
                    COUNT(DISTINCT bt.table_id)   AS table_count,
                    ROUND(AVG(hr.star_rating), 1) AS avg_rating
             FROM   billiard_hall bh
@@ -355,7 +419,7 @@ def get_hall(hall_id):
             WHERE  bh.hall_id = %s
             GROUP  BY bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
                       bh.street_address, bh.location, bh.hours,
-                      bh.postal_code, bh.contact_number, bh.header_color
+                      bh.postal_code, bh.contact_number, bh.header_color, bh.hall_icon
         """, (hall_id,))
         row = cursor.fetchone()
         if not row:
@@ -375,7 +439,7 @@ def update_hall(hall_id):
     data = request.get_json(silent=True)
     if not data:
         return jsonify({"success": False, "message": "Request body must be valid JSON"}), 400
-    allowed = {'hall_name', 'description', 'street_address', 'location', 'hours', 'header_color'}
+    allowed = {'hall_name', 'description', 'street_address', 'location', 'hours', 'header_color', 'hall_icon'}
     updates = {k: v for k, v in data.items() if k in allowed}
     if not updates:
         return jsonify({"success": False, "message": "No updatable fields provided"}), 400
@@ -473,7 +537,7 @@ def hall_stats():
         cursor.execute("""
             SELECT
                 COUNT(b.booking_id) AS bookings_this_month,
-                COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue_this_month,
+                COALESCE(SUM(CASE WHEN b.payment_status IN ('paid', 'confirmed') THEN b.total_amount ELSE 0 END), 0) AS revenue_this_month,
                 COALESCE(SUM(b.reserved_hours) / NULLIF(COUNT(b.booking_id), 0), 0) AS avg_session
             FROM booking b
             JOIN billiard_table bt ON b.table_id = bt.table_id
@@ -520,7 +584,7 @@ def weekly_revenue():
         cursor.execute("""
             SELECT
                 DAYOFWEEK(b.start_time) AS dow,
-                COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue
+                COALESCE(SUM(CASE WHEN b.payment_status IN ('paid', 'confirmed') THEN b.total_amount ELSE 0 END), 0) AS revenue
             FROM booking b
             JOIN billiard_table bt ON b.table_id = bt.table_id
             WHERE bt.hall_id = %s
@@ -585,7 +649,7 @@ def table_revenue():
         cursor.execute("""
             SELECT bt.table_number, bt.table_id,
                    COUNT(b.booking_id) AS booking_count,
-                   COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue
+                   COALESCE(SUM(CASE WHEN b.payment_status IN ('paid', 'confirmed') THEN b.total_amount ELSE 0 END), 0) AS revenue
             FROM billiard_table bt
             LEFT JOIN booking b ON b.table_id = bt.table_id
                 AND MONTH(b.start_time) = MONTH(NOW())
@@ -617,7 +681,7 @@ def monthly_trend():
         cursor.execute("""
             SELECT YEARWEEK(b.start_time, 1) AS week_key,
                    MIN(DATE(b.start_time))   AS week_start,
-                   COALESCE(SUM(CASE WHEN b.payment_status = 'paid' THEN b.total_amount ELSE 0 END), 0) AS revenue
+                   COALESCE(SUM(CASE WHEN b.payment_status IN ('paid', 'confirmed') THEN b.total_amount ELSE 0 END), 0) AS revenue
             FROM booking b
             JOIN billiard_table bt ON b.table_id = bt.table_id
             WHERE bt.hall_id = %s
@@ -838,7 +902,7 @@ def get_halls():
     try:
         cursor.execute("""
             SELECT bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
-                   bh.street_address, bh.location, bh.hours, bh.header_color,
+                   bh.street_address, bh.location, bh.hours, bh.header_color, bh.hall_icon,
                    COUNT(DISTINCT bt.table_id)          AS table_count,
                    ROUND(AVG(bt.hourly_rate), 0)         AS avg_rate,
                    ROUND(AVG(hr.star_rating), 1)         AS avg_rating
@@ -846,7 +910,7 @@ def get_halls():
             LEFT JOIN billiard_table bt ON bt.hall_id = bh.hall_id
             LEFT JOIN hall_review    hr ON hr.hall_id = bh.hall_id
             GROUP  BY bh.hall_id, bh.owner_id, bh.hall_name, bh.description,
-                      bh.street_address, bh.location, bh.hours, bh.header_color
+                      bh.street_address, bh.location, bh.hours, bh.header_color, bh.hall_icon
             ORDER  BY bh.hall_id ASC
         """)
         rows = cursor.fetchall()
@@ -1002,6 +1066,67 @@ def submit_review():
     except Exception as e:
         db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/general_reviews', methods=['GET'])
+def get_general_reviews():
+    limit = request.args.get('limit', 10, type=int)
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT review_id, reviewer_name, star_rating, visit_type, comment, created_at "
+            "FROM general_review ORDER BY created_at DESC LIMIT %s", (limit,)
+        )
+        rows = cursor.fetchall()
+        reviews = []
+        for r in rows:
+            reviews.append({
+                'review_id': r['review_id'],
+                'reviewer_name': r['reviewer_name'],
+                'star_rating': r['star_rating'],
+                'visit_type': r['visit_type'] or '',
+                'comment': r['comment'] or '',
+                'created_at': r['created_at'].strftime('%B %Y') if r['created_at'] else ''
+            })
+        return jsonify(reviews)
+    except Exception as e:
+        return jsonify([])
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/general_reviews', methods=['POST'])
+def post_general_review():
+    data = request.get_json() or {}
+    name = (data.get('reviewer_name') or '').strip()
+    rating = data.get('star_rating')
+    visit_type = (data.get('visit_type') or '').strip() or None
+    comment = (data.get('comment') or '').strip() or None
+    if not name or not rating:
+        return jsonify({'success': False, 'error': 'Name and rating are required.'}), 400
+    try:
+        rating = int(rating)
+        if not (1 <= rating <= 5):
+            return jsonify({'success': False, 'error': 'Rating must be 1–5.'}), 400
+    except (ValueError, TypeError):
+        return jsonify({'success': False, 'error': 'Invalid rating.'}), 400
+    db = get_db()
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO general_review (reviewer_name, star_rating, visit_type, comment) VALUES (%s, %s, %s, %s)",
+            (name, rating, visit_type, comment)
+        )
+        db.commit()
+        return jsonify({'success': True, 'review_id': cursor.lastrowid})
+    except Exception as e:
+        db.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
     finally:
         cursor.close()
         db.close()

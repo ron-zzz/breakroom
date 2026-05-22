@@ -1,8 +1,10 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>BreakRoom</title>
+        <script src="js/session-bridge.js"></script>
         <link rel="stylesheet" href="styles.css" />
         <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -529,6 +531,39 @@
         </footer>
         <script>
             (function () {
+                var API_TABLES = 'http://localhost:5001';
+                function buildIndexStars(rating) {
+                    var s = '';
+                    for (var i = 1; i <= 5; i++) s += i <= rating ? '&#9733;' : '&#9734;';
+                    return s;
+                }
+                function buildIndexReviewCard(r) {
+                    var initials = r.reviewer_name.trim().split(' ').slice(0, 2).map(function(w) { return w[0] || ''; }).join('').toUpperCase();
+                    var visitLabel = r.visit_type ? (r.visit_type.charAt(0).toUpperCase() + r.visit_type.slice(1)) : 'BreakRoom';
+                    return '<div class="review-card">' +
+                        '<div class="review-stars">' + buildIndexStars(r.star_rating) + '</div>' +
+                        '<p class="review-text">"' + (r.comment || '') + '"</p>' +
+                        '<div class="review-author">' +
+                        '<div class="review-avatar">' + initials + '</div>' +
+                        '<div class="review-author-info"><strong>' + r.reviewer_name + '</strong><span>' + visitLabel + '</span></div>' +
+                        '</div></div>';
+                }
+                fetch(API_TABLES + '/general_reviews?limit=6')
+                    .then(function(res) { return res.json(); })
+                    .then(function(reviews) {
+                        if (!reviews || !reviews.length) return;
+                        var track = document.getElementById('reviewsTrack');
+                        if (!track) return;
+                        track.innerHTML = reviews.map(buildIndexReviewCard).join('');
+                        // Duplicate for seamless infinite scroll
+                        var origCards = Array.from(track.children);
+                        origCards.forEach(function(card) { track.appendChild(card.cloneNode(true)); });
+                    })
+                    .catch(function() { /* keep hardcoded fallback */ });
+            })();
+        </script>
+        <script>
+            (function () {
                 const navbar = document.querySelector('.navbar');
                 const trigger = document.getElementById('header-auth-btns');
 
@@ -675,6 +710,7 @@
                 localStorage.removeItem('user_id');
                 localStorage.removeItem('user_name');
                 localStorage.removeItem('user_role');
+                localStorage.removeItem('no_remember');
                 window.location.href = 'index.html';
             }
         </script>

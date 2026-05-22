@@ -1,8 +1,10 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Cue Cases — BreakRoom</title>
+        <script src="../js/session-bridge.js"></script>
         <link rel="stylesheet" href="../styles.css" />
         <link rel="icon" type="image/png" href="../index_assets/breakroomicon.png">
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1594,6 +1596,14 @@
         }
         .cart-toast.show { opacity: 1; transform: translateY(0); }
         .cart-toast strong { color: #4ade80; }
+
+        /* Pre-filled checkout fields (read-only, from DB) */
+        .co-prefilled {
+            background: #f5f7fb !important;
+            color: #6b7280 !important;
+            border-color: #d1d5de !important;
+            cursor: not-allowed !important;
+        }
         </style>
 
         <script>
@@ -1840,6 +1850,7 @@
 
         updateCartUI();
         </script>
+        <script src="cart.js"></script>
 
 
 

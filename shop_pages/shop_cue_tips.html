@@ -1,13 +1,15 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang=”en”>
     <head>
         <meta charset=”UTF-8”>
+        <meta name=”viewport” content=”width=device-width, initial-scale=1”>
         <title>Cue Tips — BreakRoom</title>
+        <script src=”../js/session-bridge.js”></script>
         <link rel=”stylesheet” href=”../styles.css” />
-        <link rel="icon" type="image/png" href="../index_assets/breakroomicon.png">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel=”icon” type=”image/png” href=”../index_assets/breakroomicon.png”>
+        <link rel=”preconnect” href=”https://fonts.googleapis.com”>
+        <link rel=”preconnect” href=”https://fonts.gstatic.com” crossorigin>
+        <link href=”https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap” rel=”stylesheet”>
     </head>
     <body>
 
@@ -1116,10 +1118,20 @@
                 .cs_products { padding: 24px 16px; }
                 .cs_grid { grid-template-columns: 1fr; }
             }
+
+        /* Pre-filled checkout fields (read-only, from DB) */
+        .co-prefilled {
+            background: #f5f7fb !important;
+            color: #6b7280 !important;
+            border-color: #d1d5de !important;
+            cursor: not-allowed !important;
+        }
         </style>
 
+        <script src=”cart.js”></script>
+
         <script>
-            // â”€â”€ Filter & search
+            // ── Filter & search
             const grid     = document.querySelector('.cs_grid');
             const allCards = [...grid.querySelectorAll('.shop_prod-card')];
             const countEl  = document.getElementById('item-count');
@@ -1427,6 +1439,7 @@
             updateCartUI();
 
             // â”€â”€ Product details modal
+            // ── Product details modal
             function openProductModal(btn, e) {
                 e.preventDefault(); e.stopPropagation();
                 const card = btn.closest('.shop_prod-card');

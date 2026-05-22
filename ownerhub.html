@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner Hub — BreakRoom</title>
 <link rel="icon" type="image/png" href="index_assets/breakroomicon.png">
+<script src="js/session-bridge.js"></script>
 <link rel="stylesheet" href="styles.css" />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,8 +43,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
 /* ── Paid / Unpaid Toggle ── */
 .btn-pay-toggle { font-size:0.8rem; padding:6px 14px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-family:inherit; transition:background 0.15s,color 0.15s; }
-.btn-pay-toggle.paid   { background:rgba(34,197,94,0.14); color:#15803d; }
-.btn-pay-toggle.unpaid { background:rgba(239,68,68,0.12); color:#b91c1c; }
+.btn-pay-toggle.paid      { background:rgba(34,197,94,0.14); color:#15803d; }
+.btn-pay-toggle.unpaid    { background:rgba(239,68,68,0.12); color:#b91c1c; }
+.btn-pay-toggle.confirmed { background:rgba(37,99,235,0.12); color:#1d4ed8; cursor:default; }
 .btn-pay-toggle:hover.paid   { background:rgba(34,197,94,0.24); }
 .btn-pay-toggle:hover.unpaid { background:rgba(239,68,68,0.22); }
 
@@ -68,8 +71,23 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 .orders-card-tx .orders-head { grid-template-columns: 3fr 2fr 1fr 1fr; }
 .orders-card-tx .order-row   { grid-template-columns: 3fr 2fr 1fr 1fr; }
 .tx-pill { display:inline-block; padding:4px 12px; border-radius:20px; font-size:0.78rem; font-weight:700; }
-.tx-pill.paid   { background:rgba(34,197,94,0.12); color:#15803d; }
-.tx-pill.unpaid { background:rgba(239,68,68,0.12); color:#b91c1c; }
+.tx-pill.paid      { background:rgba(34,197,94,0.12); color:#15803d; }
+.tx-pill.unpaid    { background:rgba(239,68,68,0.12); color:#b91c1c; }
+.tx-pill.confirmed { background:rgba(37,99,235,0.12); color:#1d4ed8; }
+
+/* ── Confirmation Modal ── */
+#confirmOverlay { display:none; position:fixed; inset:0; z-index:1300; background:rgba(15,22,40,0.7); backdrop-filter:blur(8px); align-items:center; justify-content:center; }
+#confirmOverlay.open { display:flex; }
+#confirmModal { background:#fff; border-radius:22px; width:90%; max-width:380px; padding:36px 32px 28px; box-shadow:0 32px 80px rgba(15,22,40,0.3); font-family:'Inter',sans-serif; text-align:center; animation:confirmPop 0.2s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes confirmPop { from { opacity:0; transform:scale(0.82) translateY(12px); } to { opacity:1; transform:scale(1) translateY(0); } }
+#confirmIcon { font-size:2.4rem; line-height:1; margin-bottom:14px; }
+#confirmTitle { font-family:'Space Grotesk',sans-serif; font-size:1.12rem; font-weight:700; color:#1f2a44; margin:0 0 8px; }
+#confirmMsg { font-size:0.875rem; color:#6b7a99; line-height:1.55; margin:0 0 24px; white-space:pre-line; }
+#confirmBtns { display:flex; gap:10px; }
+#confirmCancelBtn { flex:1; padding:11px; border-radius:10px; border:1.5px solid rgba(31,42,68,0.15); background:#fff; font-family:inherit; font-weight:600; font-size:0.9rem; color:#4a5568; cursor:pointer; transition:background 0.15s; }
+#confirmCancelBtn:hover { background:#f4f6fb; }
+#confirmOkBtn { flex:1; padding:11px; border-radius:10px; border:none; font-family:inherit; font-weight:700; font-size:0.9rem; color:#fff; cursor:pointer; transition:opacity 0.15s; }
+#confirmOkBtn:hover { opacity:0.88; }
 
 /* ── Table Status Dot ── */
 .status-dot {
@@ -200,14 +218,14 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .tables-overlay.open { display: flex; }
 .tables-modal {
-  background: #fff;
-  border-radius: 20px;
+  background: #f4f6fb;
+  border-radius: 24px;
   width: 100%;
-  max-width: 780px;
-  max-height: 88vh;
+  max-width: 860px;
+  max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 24px 64px rgba(15,22,40,0.22);
-  padding: 36px 36px 32px;
+  box-shadow: 0 28px 72px rgba(15,22,40,0.22);
+  padding: 32px 32px 28px;
   position: relative;
   font-family: 'Inter', sans-serif;
   scrollbar-width: thin;
@@ -220,68 +238,100 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .tables-modal-header h2 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
+  font-weight: 700;
   color: #1f2a44;
 }
 .tables-modal-sub {
   font-size: 0.84rem;
   color: #8a93a8;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   line-height: 1.5;
 }
 .manage-tables-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
   margin-bottom: 28px;
 }
 .manage-table-card {
-  background: #f8fafc;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 16px 14px;
+  background: #fff;
+  border: 2px solid #e8ecf4;
+  border-radius: 16px;
+  padding: 14px 13px 12px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  transition: border-color 0.2s, background 0.2s;
+  gap: 8px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 1px 4px rgba(15,22,40,0.05);
 }
-.manage-table-card.available { border-color: rgba(34,197,94,0.4); }
-.manage-table-card.closed    { border-color: rgba(239,68,68,0.4); background: #fff8f8; }
+.manage-table-card:hover {
+  box-shadow: 0 4px 16px rgba(15,22,40,0.1);
+  transform: translateY(-1px);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.18s, transform 0.18s;
+}
+.manage-table-card.available {
+  border-color: #86efac;
+  background: linear-gradient(150deg, #f0fdf4 0%, #fff 65%);
+}
+.manage-table-card.closed {
+  border-color: #fca5a5;
+  background: linear-gradient(150deg, #fff1f2 0%, #fff 65%);
+}
 .manage-table-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 2px;
+}
+.manage-table-card .table-badge-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+  background: #e8ecf4;
+  color: #4a5568;
+}
+.manage-table-card.available .table-badge-num {
+  background: #dcfce7;
+  color: #16a34a;
+}
+.manage-table-card.closed .table-badge-num {
+  background: #fee2e2;
+  color: #dc2626;
 }
 .status-dot.closed { background: #ef4444; }
 .tables-section-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 24px 0 12px;
+  margin: 20px 0 14px;
 }
 .tables-section-row .settings-section-title { margin: 0; }
 .tables-add-btn {
   background: #1f2a44;
   color: #fff;
   border: none;
-  border-radius: 8px;
-  padding: 6px 14px;
+  border-radius: 10px;
+  padding: 8px 18px;
   font-size: 0.82rem;
   font-weight: 700;
   font-family: 'Inter', sans-serif;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(31,42,68,0.18);
 }
 .tables-add-btn:hover { background: #2d3f68; }
 .manage-table-remove {
   background: none;
   border: none;
-  color: #94a3b8;
-  font-size: 0.78rem;
+  color: #cbd5e1;
+  font-size: 0.73rem;
   cursor: pointer;
   padding: 0;
   font-family: 'Inter', sans-serif;
@@ -291,24 +341,28 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .manage-table-remove:hover { color: #ef4444; }
 .manage-table-name {
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   font-weight: 600;
   color: #1f2a44;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 6px 8px;
+  border: 1.5px solid #e8ecf4;
+  border-radius: 9px;
+  padding: 6px 9px;
   font-family: 'Inter', sans-serif;
   background: #fff;
   width: 100%;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.manage-table-name:focus { border-color: #1f2a44; outline: none; }
+.manage-table-name:focus {
+  border-color: #1f2a44;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31,42,68,0.07);
+}
 .manage-table-select {
-  font-size: 0.78rem;
-  color: #4a5568;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 5px 6px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  border: 1.5px solid #e8ecf4;
+  border-radius: 9px;
+  padding: 6px 8px;
   font-family: 'Inter', sans-serif;
   background: #fff;
   width: 100%;
@@ -316,17 +370,21 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   transition: border-color 0.15s;
 }
 .manage-table-select:focus { border-color: #1f2a44; outline: none; }
+.manage-table-card.available .manage-table-select { color: #16a34a; }
+.manage-table-card.closed    .manage-table-select { color: #dc2626; }
+.manage-table-card:not(.available):not(.closed) .manage-table-select { color: #4a5568; }
 .manage-table-rate-row {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 0.8rem;
-  color: #8a93a8;
+  color: #94a3b8;
+  font-weight: 500;
 }
 .manage-table-rate {
-  border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 5px 6px;
+  border: 1.5px solid #e8ecf4;
+  border-radius: 9px;
+  padding: 5px 7px;
   font-size: 0.82rem;
   font-family: 'Inter', sans-serif;
   color: #1f2a44;
@@ -1050,7 +1108,10 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;color:#1f2a44;">Full Transaction History</h2>
         <div style="font-size:0.8rem;color:#8a93a8;margin-top:2px;">All bookings for this hall</div>
       </div>
-      <button onclick="closeFullHistory()" style="background:#f4f6fb;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;color:#4a5568;display:flex;align-items:center;justify-content:center;">✕</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="clearHistory()" style="background:#fff0f0;border:1px solid #fca5a5;border-radius:8px;padding:6px 14px;font-size:0.82rem;font-weight:700;color:#b91c1c;cursor:pointer;font-family:inherit;">Clear History</button>
+        <button onclick="closeFullHistory()" style="background:#f4f6fb;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;color:#4a5568;display:flex;align-items:center;justify-content:center;">✕</button>
+      </div>
     </div>
     <div id="fullHistBody">
       <div class="orders-head" style="padding:10px 32px;position:sticky;top:0;background:#fff;z-index:1;">
@@ -1070,6 +1131,18 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <button onclick="closeBookingDetail()" style="background:#f4f6fb;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;color:#4a5568;display:flex;align-items:center;justify-content:center;">✕</button>
     </div>
     <div id="bookingDetailBody"></div>
+  </div>
+</div>
+
+<div id="confirmOverlay">
+  <div id="confirmModal">
+    <div id="confirmIcon"></div>
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmMsg"></p>
+    <div id="confirmBtns">
+      <button id="confirmCancelBtn">No, go back</button>
+      <button id="confirmOkBtn"></button>
+    </div>
   </div>
 </div>
 
@@ -1131,6 +1204,19 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     <div class="logout-actions">
       <button class="logout-btn-cancel" id="delTableCancel">Cancel</button>
       <button class="logout-btn-confirm" id="delTableConfirm">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DISCARD CHANGES CONFIRM ═══ -->
+<div class="deltable-overlay" id="discardOverlay">
+  <div class="logout-modal" role="dialog" aria-modal="true" aria-label="Unsaved Changes">
+    <div class="logout-icon">⚠️</div>
+    <h3>Unsaved Changes</h3>
+    <p>You have unsaved changes. What would you like to do?</p>
+    <div class="logout-actions">
+      <button class="logout-btn-cancel" id="discardDiscardBtn">Discard Changes</button>
+      <button class="logout-btn-confirm" id="discardSaveBtn">Save Changes</button>
     </div>
   </div>
 </div>
@@ -1835,11 +1921,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     localStorage.removeItem('user_id');
     localStorage.removeItem('user_name');
     localStorage.removeItem('user_role');
+    localStorage.removeItem('no_remember');
     window.location.href = 'index.html';
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeSettings(); closeLogout(); closeTablesModal(); closeCreateTableModal(); closeDelTableModal(); }
+    if (e.key === 'Escape') { closeSettings(); closeLogout(); tryCloseTablesModal(); closeDelTableModal(); }
   });
 
   // ── Manage Tables Modal ───────────────────────────────────
@@ -1847,7 +1934,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   // Maps frontend status ↔ DB enum ('closed' stored as 'occupied' in DB)
   const toDbStatus   = s => s === 'closed' ? 'occupied' : 'available';
-  const fromDbStatus = s => (s === 'occupied' || s === 'reserved') ? 'closed' : 'available';
+  const fromDbStatus = s => s === 'available' ? 'available' : 'closed';
 
   async function loadTablesFromDb() {
     const userId = localStorage.getItem('user_id');
@@ -1900,6 +1987,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         const field = e.target.dataset.field;
         const val   = field === 'rate' ? (parseFloat(e.target.value) || 0) : e.target.value;
         tables[idx][field] = val;
+        isDirty = true;
         if (field === 'status') {
           const card = grid.querySelector(`.manage-table-card[data-idx="${idx}"]`);
           card.className = `manage-table-card ${val}`;
@@ -1923,9 +2011,13 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   const tablesModalClose = document.getElementById('tablesModalClose');
   const tablesSaveBtn    = document.getElementById('tablesSaveBtn');
   const tablesAddBtn     = document.getElementById('tablesAddBtn');
-  let currentTables      = [];
+  let currentTables  = [];
+  let isDirty        = false;
+  let snapshotTables = [];
 
   function openTablesModal() {
+    isDirty        = false;
+    snapshotTables = JSON.parse(JSON.stringify(currentTables));
     tablesOverlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     renderManageTables(currentTables);
@@ -1936,14 +2028,14 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   function closeTablesModal() {
     tablesOverlay.classList.remove('open');
     document.body.style.overflow = '';
+    isDirty = false;
   }
 
-  tablesAddBtn.addEventListener('click', openCreateTableModal);
-  tablesClose.addEventListener('click', closeTablesModal);
-  tablesModalClose.addEventListener('click', closeTablesModal);
-  tablesOverlay.addEventListener('click', e => { if (e.target === tablesOverlay) closeTablesModal(); });
+  function tryCloseTablesModal() {
+    if (isDirty) { openDiscardModal(); } else { closeTablesModal(); }
+  }
 
-  tablesSaveBtn.addEventListener('click', async () => {
+  async function saveTableChanges() {
     tablesSaveBtn.disabled    = true;
     tablesSaveBtn.textContent = 'Saving…';
     let allOk = true;
@@ -1964,6 +2056,8 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       } catch (_) { allOk = false; }
     }
     if (allOk) {
+      isDirty = false;
+      snapshotTables = JSON.parse(JSON.stringify(currentTables));
       renderTableOverview(currentTables);
       tablesSaveBtn.textContent = 'Saved ✓';
       setTimeout(() => { closeTablesModal(); }, 900);
@@ -1972,7 +2066,14 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       tablesSaveBtn.textContent = 'Save Changes';
       tablesSaveBtn.disabled    = false;
     }
-  });
+  }
+
+  tablesAddBtn.addEventListener('click', openCreateTableModal);
+  tablesClose.addEventListener('click', tryCloseTablesModal);
+  tablesModalClose.addEventListener('click', tryCloseTablesModal);
+  tablesOverlay.addEventListener('click', e => { if (e.target === tablesOverlay) tryCloseTablesModal(); });
+
+  tablesSaveBtn.addEventListener('click', saveTableChanges);
 
   // ── Create Table Modal ────────────────────────────────────
   const createTableOverlay = document.getElementById('createTableOverlay');
@@ -1997,7 +2098,6 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   createTableClose.addEventListener('click', closeCreateTableModal);
   createTableCancel.addEventListener('click', closeCreateTableModal);
-  createTableOverlay.addEventListener('click', e => { if (e.target === createTableOverlay) closeCreateTableModal(); });
 
   createTableConfirm.addEventListener('click', async () => {
     const userId = localStorage.getItem('user_id');
@@ -2078,6 +2178,26 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     }
     delTableConfirm.disabled    = false;
     delTableConfirm.textContent = 'Remove';
+  });
+
+  // ── Discard Changes Confirm Modal ────────────────────────
+  const discardOverlay    = document.getElementById('discardOverlay');
+  const discardDiscardBtn = document.getElementById('discardDiscardBtn');
+  const discardSaveBtn    = document.getElementById('discardSaveBtn');
+
+  function openDiscardModal()  { discardOverlay.classList.add('open'); }
+  function closeDiscardModal() { discardOverlay.classList.remove('open'); }
+
+  discardDiscardBtn.addEventListener('click', () => {
+    currentTables = JSON.parse(JSON.stringify(snapshotTables));
+    isDirty = false;
+    closeDiscardModal();
+    closeTablesModal();
+  });
+
+  discardSaveBtn.addEventListener('click', async () => {
+    closeDiscardModal();
+    await saveTableChanges();
   });
 
   // Hijack the Manage Tables quick card to open modal
@@ -2417,7 +2537,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       grid.innerHTML = '<p style="color:#8a93a8;font-size:0.9rem;padding:16px 0;grid-column:1/-1;">No tables yet — add them from Manage Tables.</p>';
       return;
     }
-    grid.innerHTML = tables.map((t, idx) => {
+    grid.innerHTML = tables.slice(0, 5).map((t, idx) => {
       const tileClass  = t.status === 'closed' ? 'occupied' : 'available';
       const dotClass   = tileClass;
       const statusText = t.status === 'closed' ? 'Closed' : 'Available';
@@ -2502,10 +2622,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         </div>
         <div class="booking-time">${_fmtDT(b.start_time)} <span class="muted">– ${_fmtTime(b.end_time)}</span></div>
         <div class="booking-meta">
-          <button class="btn-pay-toggle ${b.payment_status}" data-id="${b.booking_id}" data-status="${b.payment_status}"
-            onclick="togglePayment(this)">
-            ${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
-          </button>
+          ${b.payment_status === 'confirmed'
+            ? `<span class="btn-pay-toggle confirmed">🔒 Confirmed</span>`
+            : b.payment_status === 'paid'
+              ? `<span class="btn-pay-toggle paid" style="cursor:default;">Paid</span>`
+              : `<button class="btn-pay-toggle unpaid" onclick="markAsPaid(${b.booking_id})">Unpaid</button>`}
+          ${b.payment_status === 'paid'
+            ? `<button class="btn-mini" style="color:#1d4ed8;" onclick="confirmBooking(${b.booking_id})">Confirm</button>`
+            : b.payment_status === 'unpaid'
+              ? `<button class="btn-mini" style="color:#b91c1c;" onclick="cancelBooking(${b.booking_id})">Cancel</button>`
+              : ''}
           <button class="btn-mini" onclick="openBookingDetail(${b.booking_id})">Details</button>
         </div>
       </div>`).join('');
@@ -2542,6 +2668,102 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     } catch { /* silent */ }
   }
 
+  function showConfirm({ icon, title, message, okLabel, okColor, onOk }) {
+    document.getElementById('confirmIcon').textContent  = icon || '';
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent   = message;
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.textContent        = okLabel;
+    okBtn.style.background   = okColor;
+    const overlay = document.getElementById('confirmOverlay');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const close = () => { overlay.classList.remove('open'); document.body.style.overflow = ''; };
+    const freshOk     = okBtn.cloneNode(true);
+    const cancelBtn   = document.getElementById('confirmCancelBtn');
+    const freshCancel = cancelBtn.cloneNode(true);
+    okBtn.replaceWith(freshOk);
+    cancelBtn.replaceWith(freshCancel);
+    freshOk.addEventListener('click',     () => { close(); onOk(); });
+    freshCancel.addEventListener('click', close);
+    overlay.onclick = e => { if (e.target === overlay) close(); };
+  }
+
+  async function markAsPaid(id) {
+    showConfirm({
+      icon: '💳', title: 'Mark as Paid',
+      message: 'Mark this booking as paid?\nThis cannot be undone.',
+      okLabel: 'Yes, Mark Paid', okColor: '#15803d',
+      onOk: async () => {
+        try {
+          const res  = await fetch(`${API_TABLES}/bookings/${id}/payment_status`, {
+            method:  'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ payment_status: 'paid' })
+          });
+          const data = await res.json();
+          if (!data.success) { alert(data.message || 'Could not update payment.'); return; }
+          loadIncomingBookings();
+          document.getElementById('fullSchedOverlay').classList.contains('open') && openFullSchedule();
+        } catch { alert('Could not update payment.'); }
+      }
+    });
+  }
+
+  async function cancelBooking(id) {
+    showConfirm({
+      icon: '⚠️', title: 'Cancel Booking',
+      message: 'Are you sure you want to cancel this booking?\nThis cannot be undone.',
+      okLabel: 'Yes, Cancel', okColor: '#b91c1c',
+      onOk: async () => {
+        try {
+          const res  = await fetch(`${API_TABLES}/bookings/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!data.success) { alert(data.message || 'Could not cancel booking.'); return; }
+          loadIncomingBookings();
+          document.getElementById('fullSchedOverlay').classList.contains('open') && openFullSchedule();
+        } catch { alert('Could not cancel booking.'); }
+      }
+    });
+  }
+
+  async function confirmBooking(id) {
+    showConfirm({
+      icon: '🔒', title: 'Confirm Payment',
+      message: 'Mark this payment as permanently confirmed?\nThis cannot be undone.',
+      okLabel: 'Yes, Confirm', okColor: '#1d4ed8',
+      onOk: async () => {
+        try {
+          const res  = await fetch(`${API_TABLES}/bookings/${id}/payment_status`, {
+            method:  'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ payment_status: 'confirmed' })
+          });
+          const data = await res.json();
+          if (!data.success) { alert(data.message || 'Could not confirm booking.'); return; }
+          loadIncomingBookings();
+          document.getElementById('fullSchedOverlay').classList.contains('open') && openFullSchedule();
+        } catch { alert('Could not confirm booking.'); }
+      }
+    });
+  }
+
+  async function clearHistory() {
+    showConfirm({
+      icon: '🗑️', title: 'Clear History',
+      message: 'Clear all past booking records?\nRevenue totals will not be affected.',
+      okLabel: 'Yes, Clear', okColor: '#b91c1c',
+      onOk: async () => {
+        try {
+          const res  = await fetch(`${API_TABLES}/bookings/clear?hall_id=${currentHallId}`, { method: 'POST' });
+          const data = await res.json();
+          if (!data.success) { alert(data.message || 'Could not clear history.'); return; }
+          openFullHistory();
+        } catch { alert('Could not clear history.'); }
+      }
+    });
+  }
+
   function openBookingDetail(id) {
     const b = _recentBookings.find(b => b.booking_id === id);
     if (!b) return;
@@ -2557,7 +2779,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
       <div class="bdet-row"><span class="bdet-label">Duration</span><span class="bdet-val">${b.reserved_hours} hr${b.reserved_hours !== 1 ? 's' : ''}</span></div>
       <div class="bdet-row"><span class="bdet-label">Total</span><span class="bdet-val">₱${Number(b.total_amount).toLocaleString('en-PH', {minimumFractionDigits:2})}</span></div>
       <div class="bdet-row"><span class="bdet-label">Payment Method</span><span class="bdet-val">${b.payment_method || '—'}</span></div>
-      <div class="bdet-row"><span class="bdet-label">Payment Status</span><span class="bdet-val" id="bdetStatus" style="color:${b.payment_status==='paid'?'#15803d':'#b91c1c'}">${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
+      <div class="bdet-row"><span class="bdet-label">Payment Status</span><span class="bdet-val" id="bdetStatus" style="color:${b.payment_status==='confirmed'?'#1d4ed8':b.payment_status==='paid'?'#15803d':'#b91c1c'}">${b.payment_status==='confirmed'?'🔒 Confirmed':b.payment_status==='paid'?'Paid':'Unpaid'}</span></div>
     `;
     document.getElementById('bookingDetailOverlay').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -2593,10 +2815,16 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           </div>
           <div class="booking-time">${_fmtDT(b.start_time)} <span class="muted">– ${_fmtTime(b.end_time)}</span></div>
           <div class="booking-meta">
-            <button class="btn-pay-toggle ${b.payment_status}" data-id="${b.booking_id}" data-status="${b.payment_status}"
-              onclick="togglePayment(this)">
-              ${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}
-            </button>
+            ${b.payment_status === 'confirmed'
+              ? `<span class="btn-pay-toggle confirmed">🔒 Confirmed</span>`
+              : b.payment_status === 'paid'
+                ? `<span class="btn-pay-toggle paid" style="cursor:default;">Paid</span>`
+                : `<button class="btn-pay-toggle unpaid" onclick="markAsPaid(${b.booking_id})">Unpaid</button>`}
+            ${b.payment_status === 'paid'
+              ? `<button class="btn-mini" style="color:#1d4ed8;" onclick="confirmBooking(${b.booking_id})">Confirm</button>`
+              : b.payment_status === 'unpaid'
+                ? `<button class="btn-mini" style="color:#b91c1c;" onclick="cancelBooking(${b.booking_id})">Cancel</button>`
+                : ''}
           </div>
         </div>`).join('');
     } catch {
@@ -2650,7 +2878,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
           </div>
           <div style="font-size:0.88rem;color:#4a5568;">${fmtDT(b.start_time)}</div>
           <div class="order-price">₱${Number(b.total_amount).toLocaleString('en-PH', {minimumFractionDigits:2})}</div>
-          <div><span class="tx-pill ${b.payment_status}">${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
+          <div><span class="tx-pill ${b.payment_status}">${b.payment_status === 'confirmed' ? '🔒 Confirmed' : b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
         </div>`).join(''));
     } catch {
       loading.textContent = 'Could not load transactions.';
@@ -2771,7 +2999,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         </div>
         <div style="font-size:0.88rem;color:#4a5568;">${fmtDT(b.start_time)}</div>
         <div class="order-price">₱${Number(b.total_amount).toLocaleString('en-PH', {minimumFractionDigits:2})}</div>
-        <div><span class="tx-pill ${b.payment_status}">${b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
+        <div><span class="tx-pill ${b.payment_status}">${b.payment_status === 'confirmed' ? '🔒 Confirmed' : b.payment_status === 'paid' ? 'Paid' : 'Unpaid'}</span></div>
       </div>`).join(''));
   }
 
@@ -2874,7 +3102,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
   // ── Build report content ─────────────────────────────────
   async function buildReport() {
-    const hallId = window.currentHallId;
+    const hallId = currentHallId;
     const userId = localStorage.getItem('user_id');
     const content  = document.getElementById('reportContent');
     const subtitle = document.getElementById('reportSubtitle');
@@ -2898,7 +3126,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
       // All bookings (no limit) for all-time revenue
       hallId
-        ? fetch(`${API_TABLES}/get_bookings?hall_id=${hallId}`)
+        ? fetch(`${API_TABLES}/get_bookings?hall_id=${hallId}&all=1`)
             .then(r => r.json())
             .then(d => { if (Array.isArray(d)) allBookings = d; })
             .catch(() => {})
