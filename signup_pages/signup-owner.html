@@ -278,6 +278,10 @@
                 });
                 cityEl.addEventListener('change', checkForm);
                 cityEl.disabled = true;
+
+                const _d = new Date();
+                _d.setFullYear(_d.getFullYear() - 150);
+                document.getElementById('dob').min = _d.toISOString().split('T')[0];
             })();
 
             const nextBtn = document.getElementById('next-btn');
@@ -385,10 +389,15 @@
                 const today = new Date();
                 const age   = today.getFullYear() - dob.getFullYear() -
                               (today < new Date(today.getFullYear(), dob.getMonth(), dob.getDate()) ? 1 : 0);
-                if (age < 13) {
+                if (age < 13 || age > 150) {
                     dobEl.style.borderColor = '#e53e3e';
                     dobEl.style.boxShadow   = '0 0 0 3px rgba(229,62,62,0.12)';
-                    if (dobErr) { dobErr.textContent = 'You must be at least 13 years old to sign up.'; dobErr.style.display = ''; }
+                    if (dobErr) {
+                        dobErr.textContent = age < 13
+                            ? 'You must be at least 13 years old to sign up.'
+                            : 'Please enter a valid date of birth.';
+                        dobErr.style.display = '';
+                    }
                     setTimeout(() => {
                         dobEl.style.borderColor = '';
                         dobEl.style.boxShadow   = '';

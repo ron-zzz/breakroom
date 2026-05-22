@@ -130,7 +130,15 @@
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Password</span>
-                            <span class="confirm-value muted" id="confirm-password">••••••••</span>
+                            <span style="display:flex;align-items:center;gap:8px;">
+                                <span class="confirm-value muted" id="confirm-password">••••••••</span>
+                                <button type="button" id="pw-toggle" aria-label="Show password"
+                                    style="background:none;border:none;cursor:pointer;padding:4px 6px;color:#94a3b8;line-height:1;display:flex;align-items:center;transition:color 0.15s;flex-shrink:0;"
+                                    onmouseover="this.style.color='#1f2a44'" onmouseout="this.style.color='#94a3b8'">
+                                    <svg class="pw-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg class="pw-eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                </button>
+                            </span>
                         </div>
                         <div class="confirm-row">
                             <span class="confirm-label">Gender</span>
@@ -251,6 +259,28 @@
                     document.getElementById('confirm-class').textContent =
                         classMap[data.ranking] || data.ranking || 'Unranked';
                 }
+
+                const pwToggle  = document.getElementById('pw-toggle');
+                const pwDisplay = document.getElementById('confirm-password');
+                let pwVisible = false;
+                pwToggle.addEventListener('click', () => {
+                    pwVisible = !pwVisible;
+                    if (pwVisible) {
+                        pwDisplay.textContent = data.password;
+                        pwDisplay.classList.remove('muted');
+                        pwDisplay.style.letterSpacing = '';
+                        pwToggle.setAttribute('aria-label', 'Hide password');
+                        pwToggle.querySelector('.pw-eye-open').style.display  = 'none';
+                        pwToggle.querySelector('.pw-eye-closed').style.display = '';
+                    } else {
+                        pwDisplay.textContent = '••••••••';
+                        pwDisplay.classList.add('muted');
+                        pwDisplay.style.letterSpacing = '';
+                        pwToggle.setAttribute('aria-label', 'Show password');
+                        pwToggle.querySelector('.pw-eye-open').style.display  = '';
+                        pwToggle.querySelector('.pw-eye-closed').style.display = 'none';
+                    }
+                });
 
                 document.getElementById('back-btn').addEventListener('click', () => {
                     window.location.href =
