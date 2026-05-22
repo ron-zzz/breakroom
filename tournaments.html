@@ -402,16 +402,16 @@
                         <label class="sidebar-label">Entry Fee</label>
                         <div class="sidebar-range">
                             <span class="range-label">₱0</span>
-                            <input type="range" class="sidebar-slider" min="0" max="10000" value="10000" step="100">
-                            <span class="range-label" id="fee-max">₱10k+</span>
+                            <input type="range" class="sidebar-slider" min="0" max="5000" value="5000" step="100">
+                            <span class="range-label" id="fee-max">₱5k+</span>
                         </div>
                     </div>
                     <div class="sidebar-group">
                         <label class="sidebar-label">Prize Pool</label>
                         <div class="sidebar-range">
                             <span class="range-label">₱0</span>
-                            <input type="range" class="sidebar-slider" min="0" max="50000" value="50000" step="1000">
-                            <span class="range-label" id="prize-max">₱50k+</span>
+                            <input type="range" class="sidebar-slider" min="0" max="500000" value="500000" step="5000">
+                            <span class="range-label" id="prize-max">₱500k+</span>
                         </div>
                     </div>
                 </div>
@@ -734,17 +734,17 @@
             </div>
             <div class="host-field">
                 <label class="host-label">Entry Fee (₱)</label>
-                <input class="host-input" type="number" id="h-fee" min="0" placeholder="e.g. 300">
+                <input class="host-input" type="number" id="h-fee" min="0" max="5000" step="1" placeholder="e.g. 300 (max ₱5,000)">
                 <span class="host-field-error-msg" id="err-h-fee">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Prize Pool (₱)</label>
-                <input class="host-input" type="number" id="h-prize" min="0" placeholder="e.g. 30000">
+                <input class="host-input" type="number" id="h-prize" min="0" max="500000" step="1" placeholder="e.g. 30000 (max ₱500,000)">
                 <span class="host-field-error-msg" id="err-h-prize">This field is required.</span>
             </div>
             <div class="host-field">
                 <label class="host-label">Max Slots</label>
-                <input class="host-input" type="number" id="h-slots" min="2" placeholder="e.g. 32">
+                <input class="host-input" type="number" id="h-slots" min="2" max="256" step="1" placeholder="e.g. 32 (max 256)">
                 <span class="host-field-error-msg" id="err-h-slots">This field is required.</span>
             </div>
             </div>
@@ -984,13 +984,52 @@
   });
 
   function validateHostForm() {
+    const now         = new Date();
+    const dateVal     = document.getElementById('h-date').value;
+    const deadlineVal = document.getElementById('h-deadline').value;
+
+    const dateInPast        = dateVal     !== '' && new Date(dateVal)     <= now;
+    const deadlineInPast    = deadlineVal !== '' && new Date(deadlineVal) <= now;
+    const deadlineAfterDate = dateVal !== '' && deadlineVal !== '' && new Date(deadlineVal) >= new Date(dateVal);
+
+    const feeVal   = document.getElementById('h-fee').value;
+    const prizeVal = document.getElementById('h-prize').value;
+    const slotsVal = document.getElementById('h-slots').value;
+
+    const feeExceeded   = feeVal   !== '' && parseFloat(feeVal)   > 5000;
+    const prizeExceeded = prizeVal !== '' && parseFloat(prizeVal) > 500000;
+    const slotsExceeded = slotsVal !== '' && parseFloat(slotsVal) > 256;
+    const slotsTooLow   = slotsVal !== '' && parseFloat(slotsVal) < 2;
+    const feeHasDecimal   = feeVal   !== '' && !Number.isInteger(parseFloat(feeVal));
+    const prizeHasDecimal = prizeVal !== '' && !Number.isInteger(parseFloat(prizeVal));
+    const slotsHasDecimal = slotsVal !== '' && !Number.isInteger(parseFloat(slotsVal));
+
+    // Set descriptive messages before showing them
+    document.getElementById('err-h-date').textContent =
+      dateInPast ? 'Tournament date must be in the future.' : 'This field is required.';
+    document.getElementById('err-h-deadline').textContent =
+      deadlineInPast    ? 'Deadline must be in the future.' :
+      deadlineAfterDate ? 'Deadline must be before the tournament date.' :
+                          'This field is required.';
+    document.getElementById('err-h-fee').textContent =
+      feeHasDecimal ? 'Entry fee must be a whole number.' :
+      feeExceeded   ? 'Entry fee cannot exceed ₱5,000.' : 'This field is required.';
+    document.getElementById('err-h-prize').textContent =
+      prizeHasDecimal ? 'Prize pool must be a whole number.' :
+      prizeExceeded   ? 'Prize pool cannot exceed ₱500,000.' : 'This field is required.';
+    document.getElementById('err-h-slots').textContent =
+      slotsHasDecimal ? 'Slots must be a whole number.' :
+      slotsExceeded   ? 'Max slots cannot exceed 256.' :
+      slotsTooLow     ? 'Minimum 2 slots required.' :
+                        'This field is required.';
+
     const errors = {
       'h-name':     document.getElementById('h-name').value.trim() === '',
-      'h-date':     document.getElementById('h-date').value === '',
-      'h-deadline': document.getElementById('h-deadline').value === '',
-      'h-fee':      document.getElementById('h-fee').value === '',
-      'h-prize':    document.getElementById('h-prize').value === '',
-      'h-slots':    document.getElementById('h-slots').value === '',
+      'h-date':     dateVal === '' || dateInPast,
+      'h-deadline': deadlineVal === '' || deadlineInPast || deadlineAfterDate,
+      'h-fee':      feeVal   === '' || feeHasDecimal || feeExceeded,
+      'h-prize':    prizeVal === '' || prizeHasDecimal || prizeExceeded,
+      'h-slots':    slotsVal === '' || slotsHasDecimal || slotsExceeded || slotsTooLow,
     };
 
     let hasAny = false;
@@ -1114,7 +1153,7 @@
       </div>
       <div class="tc-body">
         <h3>${t.tournament_name}</h3>
-        <p class="tc-desc">Hosted by ${t.hall_name} · Organised by ${t.organizer_name}.</p>
+        <p class="tc-desc">Hosted by ${t.hall_name} · Organized by ${t.organizer_name}.</p>
         <div class="tc-meta">
           <div class="tc-meta-item">
             <span class="tc-meta-label">📅 Date</span>
@@ -1193,6 +1232,13 @@
       document.getElementById('h-mode').value  = '8-ball';
       document.getElementById('h-class').value = 'A';
     }
+
+    // Prevent picking dates in the past
+    const _now  = new Date();
+    const _pad  = n => String(n).padStart(2, '0');
+    const _minV = `${_now.getFullYear()}-${_pad(_now.getMonth()+1)}-${_pad(_now.getDate())}T${_pad(_now.getHours())}:${_pad(_now.getMinutes())}`;
+    document.getElementById('h-date').min     = _minV;
+    document.getElementById('h-deadline').min = _minV;
 
     hostOverlay.classList.add('active');
     document.body.classList.add('modal-open');
@@ -1618,8 +1664,8 @@
   let isGrid = true;
   let activeStatus = 'all';
   let activeFormat = 'all';
-  let maxFee = 10000;
-  let maxPrize = 50000;
+  let maxFee = 5000;
+  let maxPrize = 500000;
 
   function toggleView() {
     isGrid = !isGrid;
@@ -1653,8 +1699,8 @@
       const show = (!q || name.includes(q) || desc.includes(q)) &&
                    (activeStatus === 'all' || cardStatus === activeStatus) &&
                    (activeFormat === 'all' || cardFormat === activeFormat) &&
-                   cardFee   <= maxFee &&
-                   cardPrize <= maxPrize;
+                   (maxFee   >= 5000   || cardFee   <= maxFee) &&
+                   (maxPrize >= 500000 || cardPrize <= maxPrize);
 
       card.style.display       = show ? '' : 'none';
       card.style.opacity       = show ? '1' : '0';
@@ -1717,13 +1763,13 @@
 
   document.querySelectorAll('.sidebar-slider')[0].addEventListener('input', function () {
     maxFee = parseInt(this.value);
-    document.getElementById('fee-max').textContent = maxFee >= 10000 ? '₱10k+' : '₱' + maxFee.toLocaleString();
+    document.getElementById('fee-max').textContent = maxFee >= 5000 ? '₱5k+' : '₱' + maxFee.toLocaleString();
     applyFilters();
   });
 
   document.querySelectorAll('.sidebar-slider')[1].addEventListener('input', function () {
     maxPrize = parseInt(this.value);
-    document.getElementById('prize-max').textContent = maxPrize >= 50000 ? '₱50k+' : '₱' + maxPrize.toLocaleString();
+    document.getElementById('prize-max').textContent = maxPrize >= 500000 ? '₱500k+' : '₱' + maxPrize.toLocaleString();
     applyFilters();
   });
 
