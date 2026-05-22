@@ -1646,11 +1646,13 @@
         });
         const data = await res.json();
         if (!data.success) {
+          closeRegModal();
           showNotice({ icon: '⚠️', title: 'Registration failed', body: data.message });
           return;
         }
         paymentStatus = data.payment_status || paymentStatus;
       } catch (_) {
+        closeRegModal();
         showNotice({ icon: '🔌', title: 'Connection error', body: 'Could not reach the backend. Registration not saved.' });
         return;
       }
