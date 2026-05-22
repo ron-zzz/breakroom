@@ -49,7 +49,8 @@
       "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Filter \"*.html\")",
       "Bash(dir \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -Attributes !Directory)",
       "Bash(grep -E \"\\\\.\\(py|js\\)$\")",
-      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -File -Include \"*.py\")"
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\" -File -Include \"*.py\")",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\ailer\\\\Documents\\\\GitHub\\\\appdev-final\\\\shop_pages\\\\\" -Recurse | Select-Object FullName)"
     ],
     "additionalDirectories": [
       "c:\\Users\\ailer\\.claude\\plans"

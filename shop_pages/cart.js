@@ -24,12 +24,14 @@ async function loadCart() {
                     maxQty: i.stock_limit != null ? i.stock_limit : Infinity
                 }));
             }
-        } catch (_) {}
+        } catch (err) {
+            console.warn('[Cart] Could not load cart from server:', err);
+        }
     } else {
         cart = JSON.parse(localStorage.getItem('breakroom_cart') || '[]');
     }
     updateCartUI();
-    attachAddToCart();
+    // FIX #1: attachAddToCart is no longer needed here — we use event delegation below.
 }
 
 // ── Add item to cart (with stock check)
@@ -59,8 +61,14 @@ async function addToCart(item) {
             if (d.success) {
                 if (existing) { existing.qty++; existing.id = d.cart_item_id; }
                 else cart.push({ ...item, qty: 1, id: d.cart_item_id });
+            } else {
+                console.warn('[Cart] Add item failed:', d.message);
             }
-        } catch (_) {}
+        } catch (err) {
+            console.warn('[Cart] Network error adding item:', err);
+            showToast('Could not reach server — try again');
+            return;
+        }
     } else {
         if (existing) existing.qty++;
         else cart.push({ ...item, qty: 1, id: Date.now() + Math.random() });
@@ -75,7 +83,11 @@ async function addToCart(item) {
 async function removeFromCart(id) {
     const uid = localStorage.getItem('user_id');
     if (uid) {
-        try { await fetch(`http://localhost:5004/cart/items/${id}`, { method: 'DELETE' }); } catch (_) {}
+        try {
+            await fetch(`http://localhost:5004/cart/items/${id}`, { method: 'DELETE' });
+        } catch (err) {
+            console.warn('[Cart] Network error removing item:', err);
+        }
     }
     cart = cart.filter(c => String(c.id) !== String(id));
     if (!uid) localStorage.setItem('breakroom_cart', JSON.stringify(cart));
@@ -105,7 +117,9 @@ async function changeQty(id, delta) {
                 });
                 item.qty = newQty;
             }
-        } catch (_) {}
+        } catch (err) {
+            console.warn('[Cart] Network error updating quantity:', err);
+        }
     } else {
         item.qty = newQty;
         if (item.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
@@ -114,28 +128,31 @@ async function changeQty(id, delta) {
     updateCartUI();
 }
 
-// ── Bind "Add to Cart" buttons on product cards
-function attachAddToCart() {
-    document.querySelectorAll('.shop_prod-btn').forEach(btn => {
-        if (btn.dataset.cartBound) return;
-        btn.dataset.cartBound = '1';
-        btn.addEventListener('click', e => {
-            e.preventDefault();
-            e.stopPropagation();
-            const card      = btn.closest('.shop_prod-card');
-            const name      = card.querySelector('h3')?.textContent.trim()                    || 'Product';
-            const cat       = card.querySelector('.shop_prod-cat')?.textContent.trim()         || '';
-            const priceText = card.querySelector('.shop_prod-price-now')?.textContent.trim()   || '₱0';
-            const price     = parseInt(priceText.replace(/[₱,]/g, ''))                         || 0;
-            const imgSrc    = card.querySelector('.shop_prod-img img')?.src                    || '';
-            const stockText = card.dataset.stock || '';
-            const m         = stockText.match(/\((\d+)\s+left\)/i);
-            const maxQty    = m ? parseInt(m[1])
-                            : (stockText.toLowerCase().includes('out of stock') ? 0 : Infinity);
-            addToCart({ name, cat, price, imgSrc, maxQty });
-        });
+// ── FIX #1: Event delegation — handles buttons added/moved by filter re-renders
+//    Replaces attachAddToCart() entirely. One listener on document handles all pages.
+function setupProductCardDelegation() {
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.shop_prod-btn');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const card      = btn.closest('.shop_prod-card');
+        if (!card) return;
+        const name      = card.querySelector('h3')?.textContent.trim()                    || 'Product';
+        const cat       = card.querySelector('.shop_prod-cat')?.textContent.trim()         || '';
+        const priceText = card.querySelector('.shop_prod-price-now')?.textContent.trim()   || '₱0';
+        const price     = parseInt(priceText.replace(/[₱,]/g, ''))                         || 0;
+        const imgSrc    = card.querySelector('.shop_prod-img img')?.src                    || '';
+        const stockText = card.dataset.stock || '';
+        const m         = stockText.match(/\((\d+)\s+left\)/i);
+        const maxQty    = m ? parseInt(m[1])
+                        : (stockText.toLowerCase().includes('out of stock') ? 0 : Infinity);
+        addToCart({ name, cat, price, imgSrc, maxQty });
     });
 }
+
+// Keep attachAddToCart as a no-op for backward compat in case any page calls it
+function attachAddToCart() {}
 
 // ── Render cart modal contents
 function updateCartUI() {
@@ -191,7 +208,7 @@ function updateCartUI() {
     document.getElementById('cart-total').textContent    = '₱' + total.toLocaleString();
 }
 
-// ── Checkout pre-fill: fetch name + email from DB, make them read-only
+// ── Checkout pre-fill
 async function prefillCheckout() {
     const uid = localStorage.getItem('user_id');
     if (!uid) {
@@ -213,7 +230,9 @@ async function prefillCheckout() {
             setReadonlyField('co-lname', spaceIdx > -1 ? full.slice(spaceIdx + 1) : '');
             setReadonlyField('co-email', d.user.email || '');
         }
-    } catch (_) {}
+    } catch (err) {
+        console.warn('[Cart] Could not prefill checkout:', err);
+    }
 }
 
 function setReadonlyField(id, value) {
@@ -280,6 +299,9 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutView  = document.getElementById('checkout-view');
     confirmView   = document.getElementById('confirm-view');
 
+    // FIX #1: Set up event delegation once — works for all cards including after filter re-renders
+    setupProductCardDelegation();
+
     fabBtn.addEventListener('click',  () => openCart());
     closeBtn.addEventListener('click', closeCart);
     overlay.addEventListener('click', e => { if (e.target === overlay) closeCart(); });
@@ -293,11 +315,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('back-to-cart').addEventListener('click', () => showView('cart'));
 
-    // Payment method highlight
-    document.querySelectorAll('.checkout-payment-card').forEach(card => {
-        card.addEventListener('click', () => {
+    // FIX #2: Payment method — toggle active class AND check the radio input so :checked works
+    document.querySelectorAll('.checkout-payment-card').forEach(label => {
+        label.addEventListener('click', () => {
             document.querySelectorAll('.checkout-payment-card').forEach(c => c.classList.remove('active'));
-            card.classList.add('active');
+            label.classList.add('active');
+            // Ensure the hidden radio inside this label is checked
+            const radio = label.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
         });
     });
 
@@ -314,9 +339,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('confirm-order-id').textContent = 'Order ID: ' + orderId;
         const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
         const uid      = localStorage.getItem('user_id');
+
+        // FIX #2: Read payment from the checked radio (works because we sync it above)
+        const selectedPayment = document.querySelector('input[name="payment"]:checked')?.value || 'cod';
+
         if (uid) {
             try {
-                await fetch('http://localhost:5004/orders', {
+                const orderRes = await fetch('http://localhost:5004/orders', {
                     method:  'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -324,11 +353,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         order_id: orderId,
                         items:    cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
                         total:    subtotal + 150,
-                        payment:  document.querySelector('input[name="payment"]:checked')?.value || 'cod'
+                        payment:  selectedPayment
                     })
                 });
+                const orderData = await orderRes.json();
+                if (!orderData.success) {
+                    console.warn('[Cart] Order save failed:', orderData.message);
+                }
                 await fetch(`http://localhost:5004/cart/${uid}`, { method: 'DELETE' });
-            } catch (_) {}
+            } catch (err) {
+                console.warn('[Cart] Network error placing order:', err);
+            }
         }
         cart = [];
         localStorage.removeItem('breakroom_cart');
@@ -342,7 +377,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (confirm('Clear all items from your cart?')) {
             const uid = localStorage.getItem('user_id');
             if (uid) {
-                try { await fetch(`http://localhost:5004/cart/${uid}`, { method: 'DELETE' }); } catch (_) {}
+                try {
+                    await fetch(`http://localhost:5004/cart/${uid}`, { method: 'DELETE' });
+                } catch (err) {
+                    console.warn('[Cart] Network error clearing cart:', err);
+                }
             }
             cart = [];
             localStorage.removeItem('breakroom_cart');
