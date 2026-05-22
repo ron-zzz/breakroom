@@ -139,9 +139,45 @@ def create_tournament():
     except ValueError as e:
         return jsonify({"success": False, "message": str(e)}), 400
 
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if tournament_date <= now:
+        return jsonify({"success": False,
+                        "message": "Tournament date must be in the future"}), 400
+
     if registration_deadline >= tournament_date:
         return jsonify({"success": False,
                         "message": "Registration deadline must be before the tournament date"}), 400
+
+    try:
+        reg_fee   = float(data["registration_fee"])
+        prize_amt = float(data["prize_amount"])
+        slots_f   = float(data["slots"])
+    except (ValueError, TypeError):
+        return jsonify({"success": False, "message": "Invalid numeric value"}), 400
+
+    if reg_fee != int(reg_fee):
+        return jsonify({"success": False,
+                        "message": "Entry fee must be a whole number"}), 400
+    if prize_amt != int(prize_amt):
+        return jsonify({"success": False,
+                        "message": "Prize pool must be a whole number"}), 400
+    if slots_f != int(slots_f):
+        return jsonify({"success": False,
+                        "message": "Slots must be a whole number"}), 400
+
+    reg_fee   = int(reg_fee)
+    prize_amt = int(prize_amt)
+    slots_cnt = int(slots_f)
+
+    if reg_fee < 0 or reg_fee > 5000:
+        return jsonify({"success": False,
+                        "message": "Entry fee must be between ₱0 and ₱5,000"}), 400
+    if prize_amt < 0 or prize_amt > 500000:
+        return jsonify({"success": False,
+                        "message": "Prize pool must be between ₱0 and ₱500,000"}), 400
+    if slots_cnt < 2 or slots_cnt > 256:
+        return jsonify({"success": False,
+                        "message": "Slots must be between 2 and 256"}), 400
 
     db     = get_db()
     cursor = db.cursor(dictionary=True)
@@ -231,6 +267,50 @@ def update_tournament(tournament_id):
             updates["registration_deadline"] = parse_datetime(updates["registration_deadline"], "registration_deadline")
     except ValueError as e:
         return jsonify({"success": False, "message": str(e)}), 400
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if "tournament_date" in updates and updates["tournament_date"] <= now:
+        return jsonify({"success": False,
+                        "message": "Tournament date must be in the future"}), 400
+
+    if "registration_fee" in updates:
+        try:
+            fee_f = float(updates["registration_fee"])
+            if fee_f != int(fee_f):
+                return jsonify({"success": False,
+                                "message": "Entry fee must be a whole number"}), 400
+            if not (0 <= int(fee_f) <= 5000):
+                return jsonify({"success": False,
+                                "message": "Entry fee must be between ₱0 and ₱5,000"}), 400
+            updates["registration_fee"] = int(fee_f)
+        except (ValueError, TypeError):
+            return jsonify({"success": False, "message": "Invalid registration_fee"}), 400
+
+    if "prize_amount" in updates:
+        try:
+            prize_f = float(updates["prize_amount"])
+            if prize_f != int(prize_f):
+                return jsonify({"success": False,
+                                "message": "Prize pool must be a whole number"}), 400
+            if not (0 <= int(prize_f) <= 500000):
+                return jsonify({"success": False,
+                                "message": "Prize pool must be between ₱0 and ₱500,000"}), 400
+            updates["prize_amount"] = int(prize_f)
+        except (ValueError, TypeError):
+            return jsonify({"success": False, "message": "Invalid prize_amount"}), 400
+
+    if "slots" in updates:
+        try:
+            slots_f = float(updates["slots"])
+            if slots_f != int(slots_f):
+                return jsonify({"success": False,
+                                "message": "Slots must be a whole number"}), 400
+            if not (2 <= int(slots_f) <= 256):
+                return jsonify({"success": False,
+                                "message": "Slots must be between 2 and 256"}), 400
+            updates["slots"] = int(slots_f)
+        except (ValueError, TypeError):
+            return jsonify({"success": False, "message": "Invalid slots value"}), 400
 
     db     = get_db()
     cursor = db.cursor()
