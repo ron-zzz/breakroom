@@ -386,7 +386,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 }
 .booking-status-paid      { background: #e8f5e9; color: #2e7d32; }
 .booking-status-unpaid    { background: #fff8e1; color: #f59e0b; }
-.booking-status-confirmed { background: #eff6ff; color: #1d4ed8; }
+.booking-status-confirmed { background: #e8f5e9; color: #2e7d32; }
 
 /* ── Order Details button column ── */
 .order-details-btn {
@@ -508,6 +508,27 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     transition: width 0.6s cubic-bezier(0.22,1,0.36,1);
 }
 .history-divider { border: none; border-top: 1px solid #f0f2f7; margin: 20px 0; }
+/* ── Confirm Dialog ── */
+.ph-confirm-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1300;
+    background: rgba(15,22,40,0.6); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+}
+.ph-confirm-overlay.open { display: flex; }
+.ph-confirm-modal {
+    background: #fff; border-radius: 20px; width: 90%; max-width: 380px;
+    padding: 32px 28px 24px; box-shadow: 0 24px 64px rgba(15,22,40,0.22);
+    text-align: center;
+}
+.ph-confirm-icon { font-size: 2rem; margin-bottom: 10px; }
+.ph-confirm-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: #1f2a44; margin-bottom: 8px; }
+.ph-confirm-body { font-size: 0.88rem; color: #6b7a99; margin-bottom: 24px; line-height: 1.55; }
+.ph-confirm-actions { display: flex; gap: 10px; }
+.ph-confirm-actions button { flex: 1; padding: 11px; border-radius: 10px; border: none; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: opacity 0.15s; }
+.ph-confirm-no  { background: #f4f6fb; color: #1f2a44; }
+.ph-confirm-no:hover  { background: #e8eaf2; }
+.ph-confirm-yes { background: #b91c1c; color: #fff; }
+.ph-confirm-yes:hover { opacity: 0.88; }
 </style>
 
 </head>
@@ -1559,6 +1580,19 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
   loadStats();
 </script>
 
+<!-- Confirm Dialog -->
+<div class="ph-confirm-overlay" id="phConfirmOverlay">
+  <div class="ph-confirm-modal">
+    <div class="ph-confirm-icon" id="phConfirmIcon"></div>
+    <div class="ph-confirm-title" id="phConfirmTitle"></div>
+    <div class="ph-confirm-body"  id="phConfirmBody"></div>
+    <div class="ph-confirm-actions">
+      <button class="ph-confirm-no"  id="phConfirmNo">Keep Booking</button>
+      <button class="ph-confirm-yes" id="phConfirmYes">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- Booking Detail Modal -->
 <div class="booking-detail-overlay" id="bookingDetailOverlay">
   <div class="booking-detail-modal">
@@ -1805,6 +1839,26 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 </script>
     <script src="navbar.js"></script>
 <script>
+// ── Confirm Dialog ────────────────────────────────────────────
+function showConfirm({ icon = '⚠️', title, body, yesLabel = 'Yes, Cancel', noLabel = 'Keep Booking', onYes }) {
+    document.getElementById('phConfirmIcon').textContent  = icon;
+    document.getElementById('phConfirmTitle').textContent = title;
+    document.getElementById('phConfirmBody').textContent  = body;
+    document.getElementById('phConfirmYes').textContent   = yesLabel;
+    document.getElementById('phConfirmNo').textContent    = noLabel;
+    const overlay = document.getElementById('phConfirmOverlay');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const close = () => { overlay.classList.remove('open'); document.body.style.overflow = ''; };
+    const yes = document.getElementById('phConfirmYes');
+    const no  = document.getElementById('phConfirmNo');
+    const freshYes = yes.cloneNode(true); yes.replaceWith(freshYes);
+    const freshNo  = no.cloneNode(true);  no.replaceWith(freshNo);
+    freshYes.addEventListener('click', () => { close(); onYes(); });
+    freshNo.addEventListener('click', close);
+    overlay.onclick = e => { if (e.target === overlay) close(); };
+}
+
 // ── Recent Bookings ───────────────────────────────────────────
 (function () {
     const API_TABLES    = 'http://localhost:5001';
@@ -1834,16 +1888,18 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     }
 
     function buildBookingRow(b, i) {
-        const isPaid     = (b.payment_status || 'unpaid').toLowerCase() === 'paid';
-        const isConfirmed = (b.payment_status || '').toLowerCase() === 'confirmed';
-        const pillCls    = isConfirmed ? 'pill-confirmed' : isPaid ? 'pill-confirmed' : 'pill-pending';
-        const pillTxt    = isConfirmed ? '🔒 Confirmed' : isPaid ? 'Paid' : 'Unpaid';
+        const isPaid     = (b.payment_status || 'unpaid').toLowerCase() === 'paid' || (b.payment_status || '').toLowerCase() === 'confirmed';
+        const pillCls    = isPaid ? 'pill-confirmed' : 'pill-pending';
+        const pillTxt    = isPaid ? 'Paid' : 'Unpaid';
         const isEnded    = new Date(b.end_time) < new Date();
         const ratedBadge = b.review_rating != null
             ? `<span style="font-size:0.78rem;color:#d97706;font-weight:700;letter-spacing:0.01em;">★ ${b.review_rating}/5</span>`
             : '';
-        const rateBadge  = (b.review_rating == null && (b.payment_status === 'paid' || b.payment_status === 'confirmed'))
+        const rateBadge  = (b.review_rating == null && isPaid)
             ? `<span style="font-size:0.72rem;background:#f4f6fb;color:#1f2a44;border:1.5px solid rgba(31,42,68,0.15);border-radius:99px;padding:2px 10px;font-weight:700;cursor:pointer;letter-spacing:0.01em;" class="rate-badge" data-idx="${i}">Rate</span>`
+            : '';
+        const cancelBtn  = (!isEnded && !isPaid)
+            ? `<button class="btn-mini booking-cancel-btn" data-idx="${i}" style="color:#b91c1c;border-color:#fca5a5;background:#fff0f0;">Cancel</button>`
             : '';
         return `<div class="booking-row">
             <div class="booking-info">
@@ -1857,6 +1913,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-meta">
                 <span class="pill ${pillCls}">${pillTxt}</span>
                 ${rateBadge}
+                ${cancelBtn}
                 <button class="btn-mini booking-view-btn" data-idx="${i}">View</button>
             </div>
         </div>`;
@@ -1873,6 +1930,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         const date   = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
         const mode   = (t.game_mode || '').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
         const prize  = Number(t.prize_amount || 0).toLocaleString();
+        const entry  = Number(t.registration_fee || 0);
         const letter = (t.tournament_name || '?').charAt(0).toUpperCase();
         return `<div class="booking-row">
             <div class="booking-info">
@@ -1886,6 +1944,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-meta">
                 <span class="pill ${st.cls}">${st.txt}</span>
                 <span style="font-size:0.78rem;color:#8a94a6;font-weight:600;">₱${prize}</span>
+                ${entry > 0 ? `<span style="font-size:0.75rem;color:#6b7a99;background:#f4f6fb;border:1.5px solid rgba(31,42,68,0.1);border-radius:99px;padding:2px 9px;font-weight:600;">Entry ₱${entry.toLocaleString()}</span>` : ''}
             </div>
         </div>`;
     }
@@ -1912,6 +1971,33 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
         listEl.querySelectorAll('.booking-view-btn, .rate-badge').forEach(btn => {
             btn.addEventListener('click', () => openDetail(allBookings[+btn.dataset.idx]));
+        });
+
+        listEl.querySelectorAll('.booking-cancel-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const b = allBookings[+btn.dataset.idx];
+                showConfirm({
+                    icon: '🗑️', title: 'Cancel Booking?',
+                    body: `Cancel your booking at ${b.hall_name} on ${fmtDate(b.start_time)}? This cannot be undone.`,
+                    onYes: async () => {
+                        btn.textContent = '…'; btn.disabled = true;
+                        try {
+                            const res  = await fetch(`${API_TABLES}/bookings/${b.booking_id}`, { method: 'DELETE' });
+                            const data = await res.json();
+                            if (!data.success) {
+                                showConfirm({ icon: '⚠️', title: 'Could not cancel', body: data.message || 'Please try again.', yesLabel: 'OK', noLabel: 'Close', onYes: () => {} });
+                                btn.textContent = 'Cancel'; btn.disabled = false;
+                                return;
+                            }
+                            allBookings = allBookings.filter(bk => bk.booking_id !== b.booking_id);
+                            renderBookings(allBookings);
+                        } catch {
+                            showConfirm({ icon: '🔌', title: 'Connection error', body: 'Could not connect to server.', yesLabel: 'OK', noLabel: 'Close', onYes: () => {} });
+                            btn.textContent = 'Cancel'; btn.disabled = false;
+                        }
+                    }
+                });
+            });
         });
     }
 
@@ -1953,10 +2039,9 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
     })();
 
     function openDetail(b) {
-        const isPaid    = (b.payment_status || 'unpaid').toLowerCase() === 'paid';
-        const isConfirmed = (b.payment_status || '').toLowerCase() === 'confirmed';
-        const statusCls = isConfirmed ? 'booking-status-confirmed' : isPaid ? 'booking-status-paid' : 'booking-status-unpaid';
-        const statusTxt = isConfirmed ? '🔒 Confirmed' : isPaid ? 'Paid' : 'Unpaid';
+        const isPaid    = (b.payment_status || 'unpaid').toLowerCase() === 'paid' || (b.payment_status || '').toLowerCase() === 'confirmed';
+        const statusCls = isPaid ? 'booking-status-paid' : 'booking-status-unpaid';
+        const statusTxt = isPaid ? 'Paid' : 'Unpaid';
         const isEnded   = new Date(b.end_time) < new Date();
         const hasReview = b.review_rating != null;
 
@@ -1968,7 +2053,7 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
                     <span class="bd-label">Your Rating</span>
                     <div style="display:flex;align-items:center;gap:8px;">${stars}<span style="font-size:0.85rem;color:#6b7a99;font-weight:600;">${b.review_rating}/5</span></div>
                 </div>`;
-        } else if (isPaid || isConfirmed) {
+        } else if (isPaid) {
             ratingSection = `
                 <div style="margin-top:18px;padding:18px 20px;background:#f8fafc;border-radius:14px;">
                     <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8a94a6;margin-bottom:12px;">Rate This Hall</div>
@@ -1994,45 +2079,50 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
             <div class="booking-detail-row"><span class="bd-label">Start</span><span class="bd-value">${fmt(b.start_time)}</span></div>
             <div class="booking-detail-row"><span class="bd-label">End</span><span class="bd-value">${fmt(b.end_time)}</span></div>
             <div class="booking-detail-row"><span class="bd-label">Duration</span><span class="bd-value">${b.reserved_hours} hr${b.reserved_hours !== 1 ? 's' : ''}</span></div>
+            ${b.reservation_fee > 0 ? `
+            <div class="booking-detail-row"><span class="bd-label">Base Rate</span><span class="bd-value">₱${(b.total_amount - b.reservation_fee).toLocaleString()}</span></div>
+            <div class="booking-detail-row"><span class="bd-label">Reservation Fee</span><span class="bd-value">₱50</span></div>` : ''}
             <div class="booking-detail-row"><span class="bd-label">Total</span><span class="bd-value">₱${Number(b.total_amount).toLocaleString()}</span></div>
             <div class="booking-detail-row"><span class="bd-label">Payment</span><span class="bd-value"><span class="booking-status-badge ${statusCls}">${statusTxt}</span></span></div>
             <div class="booking-detail-row"><span class="bd-label">Booked on</span><span class="bd-value">${fmt(b.created_at)}</span></div>
             ${ratingSection}
-            ${!isEnded && !isPaid && !isConfirmed ? `
+            ${!isEnded && !isPaid ? `
                 <div style="margin-top:18px;">
                     <button id="cancelBookingBtn" style="width:100%;padding:11px;border-radius:10px;border:none;background:#fff0f0;color:#b91c1c;font-family:'Inter',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;border:1px solid #fca5a5;">Cancel Booking</button>
                 </div>` : ''}`;
 
-        if (!isEnded && !isPaid && !isConfirmed) {
+        if (!isEnded && !isPaid) {
             const cancelBtn = content.querySelector('#cancelBookingBtn');
             if (cancelBtn) {
-                cancelBtn.addEventListener('click', async () => {
-                    if (!confirm('Cancel this booking? This cannot be undone.')) return;
-                    cancelBtn.textContent = 'Cancelling…';
-                    cancelBtn.disabled = true;
-                    try {
-                        const res  = await fetch(`${API_TABLES}/bookings/${b.booking_id}`, { method: 'DELETE' });
-                        const data = await res.json();
-                        if (!data.success) {
-                            alert(data.message || 'Could not cancel booking.');
-                            cancelBtn.textContent = 'Cancel Booking';
-                            cancelBtn.disabled = false;
-                            return;
+                cancelBtn.addEventListener('click', () => {
+                    showConfirm({
+                        icon: '🗑️', title: 'Cancel Booking?',
+                        body: `Cancel your booking at ${b.hall_name} on ${fmtDate(b.start_time)}? This cannot be undone.`,
+                        onYes: async () => {
+                            cancelBtn.textContent = 'Cancelling…'; cancelBtn.disabled = true;
+                            try {
+                                const res  = await fetch(`${API_TABLES}/bookings/${b.booking_id}`, { method: 'DELETE' });
+                                const data = await res.json();
+                                if (!data.success) {
+                                    showConfirm({ icon: '⚠️', title: 'Could not cancel', body: data.message || 'Please try again.', yesLabel: 'OK', noLabel: 'Close', onYes: () => {} });
+                                    cancelBtn.textContent = 'Cancel Booking'; cancelBtn.disabled = false;
+                                    return;
+                                }
+                                overlay.classList.remove('open');
+                                document.body.style.overflow = '';
+                                allBookings = allBookings.filter(bk => bk.booking_id !== b.booking_id);
+                                renderBookings(allBookings);
+                            } catch {
+                                showConfirm({ icon: '🔌', title: 'Connection error', body: 'Could not connect to server.', yesLabel: 'OK', noLabel: 'Close', onYes: () => {} });
+                                cancelBtn.textContent = 'Cancel Booking'; cancelBtn.disabled = false;
+                            }
                         }
-                        overlay.classList.remove('open');
-                        document.body.style.overflow = '';
-                        allBookings = allBookings.filter(bk => bk.booking_id !== b.booking_id);
-                        renderBookings(allBookings);
-                    } catch {
-                        alert('Could not connect to server.');
-                        cancelBtn.textContent = 'Cancel Booking';
-                        cancelBtn.disabled = false;
-                    }
+                    });
                 });
             }
         }
 
-        if (!hasReview && (isPaid || isConfirmed)) {
+        if (!hasReview && (isPaid)) {
             let selectedRating = 0;
             const starBtns  = content.querySelectorAll('.star-btn');
             const submitBtn = document.getElementById('submitRatingBtn');

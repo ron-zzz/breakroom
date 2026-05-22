@@ -602,6 +602,16 @@
                         <span class="slider_value" id="slider_label">1 hr</span>
                     </div>
  
+                    <div id="fee_breakdown" style="display:none;margin-bottom:4px;">
+                        <div class="booking_total_row" style="opacity:0.7;font-size:0.88em;">
+                            <span class="booking_total_label">Base Rate</span>
+                            <div class="booking_total_value">₱<span id="base_price">150</span><span>/ est.</span></div>
+                        </div>
+                        <div class="booking_total_row" style="opacity:0.7;font-size:0.88em;">
+                            <span class="booking_total_label">Reservation Fee</span>
+                            <div class="booking_total_value">₱50</div>
+                        </div>
+                    </div>
                     <div class="booking_total_row">
                         <span class="booking_total_label">Total</span>
                         <div class="booking_total_value">₱<span id="total_price">150</span><span>/ est.</span></div>
@@ -729,6 +739,7 @@
             
             const API_BASE = 'http://localhost:5001';
             let   RATE = 150;
+            const RESERVATION_FEE = 50;
             let   _hallHours = null;
 
             const ICON_PRESETS = [
@@ -800,6 +811,7 @@
                     _bookingDateInput.value = _todayStr();
                     _syncTimeMin();
                 }
+                updateTotalDisplay(currentValue);
             });
 
             const MIN = 1;
@@ -839,6 +851,26 @@
                 return Math.min(MAX, Math.max(MIN, Math.round(raw)));
             }
  
+            const basePriceEl    = document.getElementById('base_price');
+            const feeBreakdownEl = document.getElementById('fee_breakdown');
+
+            function isAnotherDay() {
+                return document.getElementById('another_day_toggle').checked;
+            }
+
+            function updateTotalDisplay(value) {
+                const base  = value * RATE;
+                const fee   = isAnotherDay() ? RESERVATION_FEE : 0;
+                const total = base + fee;
+                if (fee > 0) {
+                    basePriceEl.textContent  = base.toLocaleString();
+                    feeBreakdownEl.style.display = '';
+                } else {
+                    feeBreakdownEl.style.display = 'none';
+                }
+                totalEl.textContent = total.toLocaleString();
+            }
+
             function setSlider(value, animate) {
                 currentValue = value;
                 const pct = getPct(value);
@@ -847,7 +879,7 @@
                 fill.style.width   = pct + '%';
                 thumb.style.left   = pct + '%';
                 label.textContent  = value + (value === 1 ? ' hr' : ' hrs');
-                totalEl.textContent = value * RATE;
+                updateTotalDisplay(value);
             }
  
             function pctFromEvent(e) {
@@ -1147,13 +1179,15 @@
                     return;
                 }
 
+                const resFee = isAnotherDay() ? RESERVATION_FEE : 0;
                 const payload = {
                     customer_id    : parseInt(customerId),
                     table_id       : selectedTableId,
                     start_time     : toMySQLDatetime(startDT),
                     end_time       : toMySQLDatetime(endDT),
                     hours          : currentValue,
-                    total          : currentValue * RATE,
+                    total          : currentValue * RATE + resFee,
+                    reservation_fee: resFee,
                     payment_method : paymentVal,
                     phone_number   : phoneVal || null,
                 };
@@ -1176,31 +1210,38 @@
                         _pendingScheduleId   = selectedTableId;
                         _pendingScheduleName = selectedTableName;
 
+                        const baseAmt  = currentValue * RATE;
+                        const totalAmt = baseAmt + resFee;
                         if (paymentVal === 'Cash on Site') {
                             const hallName   = document.querySelector('.cat_header_htext')?.textContent || 'BreakRoom Hall';
                             const receiptData = {
-                                booking_id     : result.booking_id,
-                                hall_name      : hallName,
-                                table_name     : selectedTableName,
-                                player_name    : localStorage.getItem('user_name') || 'Guest',
-                                player_email   : localStorage.getItem('user_email') || '',
-                                date           : fmtDate,
-                                time           : `${fmtStart} – ${fmtEnd}`,
-                                duration       : `${currentValue} hr${currentValue !== 1 ? 's' : ''}`,
-                                payment_method : paymentVal,
-                                amount         : `₱${(currentValue * RATE).toLocaleString('en-PH', {minimumFractionDigits:2})}`,
+                                booking_id      : result.booking_id,
+                                hall_name       : hallName,
+                                table_name      : selectedTableName,
+                                player_name     : localStorage.getItem('user_name') || 'Guest',
+                                player_email    : localStorage.getItem('user_email') || '',
+                                date            : fmtDate,
+                                time            : `${fmtStart} – ${fmtEnd}`,
+                                duration        : `${currentValue} hr${currentValue !== 1 ? 's' : ''}`,
+                                payment_method  : paymentVal,
+                                base_amount     : resFee > 0 ? `₱${baseAmt.toLocaleString('en-PH', {minimumFractionDigits:2})}` : null,
+                                reservation_fee : resFee > 0 ? `₱${resFee.toLocaleString('en-PH', {minimumFractionDigits:2})}` : null,
+                                amount          : `₱${totalAmt.toLocaleString('en-PH', {minimumFractionDigits:2})}`,
                             };
                             if (result.booking_id) {
                                 localStorage.setItem(`bkreceipt_${result.booking_id}`, JSON.stringify(receiptData));
                             }
                             window._openBookingReceipt(receiptData);
                         } else {
+                            const feeLine = resFee > 0
+                                ? `Base: &#8369;${baseAmt.toLocaleString()}<br>Reservation Fee: &#8369;${resFee}<br>`
+                                : '';
                             showBookingResult('✅', 'Booking Confirmed!', `
                                 <strong>${selectedTableName}</strong><br>
                                 ${fmtDate}<br>
                                 ${fmtStart} – ${fmtEnd}<br>
                                 Duration: ${currentValue} hr${currentValue !== 1 ? 's' : ''}<br>
-                                Total: &#8369;${currentValue * RATE}<br>
+                                ${feeLine}Total: &#8369;${totalAmt.toLocaleString()}<br>
                                 Payment: ${paymentVal}
                             `, 'success');
                         }
@@ -1956,6 +1997,10 @@ function nsTogglePw(id, btn) {
       <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Duration</span><span id="bkRcptDuration" style="font-weight:600;color:#1f2a44;"></span></div>
       <div style="height:1px;background:#e2e8f0;margin:4px 0;"></div>
       <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Payment Method</span><span id="bkRcptMethod" style="font-weight:600;color:#1f2a44;"></span></div>
+      <div id="bkRcptFeeRows" style="display:none;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Base Rate</span><span id="bkRcptBase" style="font-weight:600;color:#1f2a44;"></span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#6b7a99;">Reservation Fee</span><span id="bkRcptFee" style="font-weight:600;color:#1f2a44;"></span></div>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="color:#6b7a99;font-weight:700;">Amount to Pay</span>
         <span id="bkRcptAmount" style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:800;color:#1f2a44;"></span>
@@ -1988,6 +2033,14 @@ function nsTogglePw(id, btn) {
     document.getElementById('bkRcptDuration').textContent = d.duration;
     document.getElementById('bkRcptMethod').textContent   = d.payment_method;
     document.getElementById('bkRcptAmount').textContent   = d.amount;
+    const feeRows = document.getElementById('bkRcptFeeRows');
+    if (d.reservation_fee) {
+      document.getElementById('bkRcptBase').textContent = d.base_amount;
+      document.getElementById('bkRcptFee').textContent  = d.reservation_fee;
+      feeRows.style.display = 'flex';
+    } else {
+      feeRows.style.display = 'none';
+    }
     overlay.classList.add('active');
     document.body.classList.add('modal-open');
   }

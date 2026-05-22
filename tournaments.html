@@ -463,49 +463,8 @@
                     </div>
                 </div>
                 <div class="sidebar-section">
-                    <h4 class="sidebar-heading">Past Tournaments</h4>
-                    <div class="past-news">
-                        <div class="past-news-item">
-                            <span class="past-news-mode mode-8ball">8-Ball</span>
-                            <div class="past-news-content">
-                                <span class="past-news-title">Winter Classic 2025</span>
-                                <span class="past-news-sub">🏆 <strong>Rey Santos</strong> — ₱25,000</span>
-                                <span class="past-news-date">Dec 14, 2025</span>
-                            </div>
-                        </div>
-                        <div class="past-news-item">
-                            <span class="past-news-mode mode-9ball">9-Ball</span>
-                            <div class="past-news-content">
-                                <span class="past-news-title">Year-End Showdown</span>
-                                <span class="past-news-sub">🏆 <strong>Carlo Reyes</strong> — ₱18,000</span>
-                                <span class="past-news-date">Nov 30, 2025</span>
-                            </div>
-                        </div>
-                        <div class="past-news-item">
-                            <span class="past-news-mode mode-snooker">Snooker</span>
-                            <div class="past-news-content">
-                                <span class="past-news-title">Autumn Cup 2025</span>
-                                <span class="past-news-sub">🏆 <strong>Marco Lim</strong> — ₱40,000</span>
-                                <span class="past-news-date">Oct 5, 2025</span>
-                            </div>
-                        </div>
-                        <div class="past-news-item">
-                            <span class="past-news-mode mode-10ball">10-Ball</span>
-                            <div class="past-news-content">
-                                <span class="past-news-title">Summer Open 2025</span>
-                                <span class="past-news-sub">🏆 <strong>Jana Cruz</strong> — ₱12,000</span>
-                                <span class="past-news-date">Jul 19, 2025</span>
-                            </div>
-                        </div>
-                        <div class="past-news-item">
-                            <span class="past-news-mode mode-8ball">8-Ball</span>
-                            <div class="past-news-content">
-                                <span class="past-news-title">Spring League 2025</span>
-                                <span class="past-news-sub">🏆 <strong>Luis Tan</strong> — ₱10,000</span>
-                                <span class="past-news-date">Apr 2, 2025</span>
-                            </div>
-                        </div>
-                    </div>
+                    <h4 class="sidebar-heading" id="closingSoonHeading">How to Join</h4>
+                    <div id="closingSoonList"></div>
                 </div>
             </aside>
 
@@ -1120,6 +1079,7 @@
 
       if (!dbTournaments.length) {
         grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🏆</div><h3>No tournaments yet</h3><p>Check back soon — hall owners post new tournaments here all the time.</p></div>';
+        renderClosingSoon();
         return;
       }
 
@@ -1132,13 +1092,76 @@
 
       attachRegisterListeners();
       applyFilters();
+      renderClosingSoon();
     } catch (_) {
       grid.innerHTML = '<div class="empty-tournaments"><div class="empty-tournaments-icon">🔌</div><h3>Backend unreachable</h3><p>Is <code>tournaments.py</code> running on port 5002?</p></div>';
+      renderClosingSoon();
     }
   }
 
+  function renderClosingSoon() {
+    const el      = document.getElementById('closingSoonList');
+    const heading = document.getElementById('closingSoonHeading');
+    if (!el) return;
+    const now   = new Date();
+    const in72h = new Date(now.getTime() + 72 * 3600 * 1000);
+    const MODE_CLS = { '8-ball':'mode-8ball','9-ball':'mode-9ball','10-ball':'mode-10ball',
+                       'snooker':'mode-snooker','6-ball':'mode-10ball','straight ball':'mode-8ball','15-ball rotation':'mode-9ball' };
+    const closing = dbTournaments
+      .filter(t => t.tournament_status === 'open'
+                && new Date(t.registration_deadline) > now
+                && new Date(t.registration_deadline) <= in72h)
+      .sort((a, b) => new Date(a.registration_deadline) - new Date(b.registration_deadline))
+      .slice(0, 4);
+    if (!closing.length) {
+      heading.textContent = 'How to Join';
+      el.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="past-news-item">
+            <span style="font-size:1.1rem;flex-shrink:0;">🔍</span>
+            <div class="past-news-content">
+              <span class="past-news-title">Browse</span>
+              <span style="font-size:0.7rem;color:#6b7a99;line-height:1.4;">Find a tournament that fits your class and schedule.</span>
+            </div>
+          </div>
+          <div class="past-news-item">
+            <span style="font-size:1.1rem;flex-shrink:0;">📋</span>
+            <div class="past-news-content">
+              <span class="past-news-title">Register</span>
+              <span style="font-size:0.7rem;color:#6b7a99;line-height:1.4;">Click a card and submit before the deadline closes.</span>
+            </div>
+          </div>
+          <div class="past-news-item">
+            <span style="font-size:1.1rem;flex-shrink:0;">🏆</span>
+            <div class="past-news-content">
+              <span class="past-news-title">Compete</span>
+              <span style="font-size:0.7rem;color:#6b7a99;line-height:1.4;">Show up on tournament day and play for the prize.</span>
+            </div>
+          </div>
+        </div>`;
+      return;
+    }
+    heading.textContent = 'Closing Soon';
+    el.innerHTML = `<div class="past-news">${closing.map(t => {
+      const hoursLeft = Math.max(1, Math.round((new Date(t.registration_deadline) - now) / 3600000));
+      const urgencyColor = hoursLeft <= 12 ? '#dc2626' : hoursLeft <= 24 ? '#d97706' : '#6b7a99';
+      const modeCls = MODE_CLS[t.game_mode] || 'mode-8ball';
+      const slotsLeft = t.slots - (t.registered_count || 0);
+      return `<div class="past-news-item" style="cursor:pointer"
+                   onclick="document.querySelector('[data-id=\\'${t.tournament_id}\\']')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('[data-id=\\'${t.tournament_id}\\']')?.click()">
+        <span class="past-news-mode ${modeCls}">${t.game_mode}</span>
+        <div class="past-news-content">
+          <span class="past-news-title">${t.tournament_name}</span>
+          <span style="font-size:0.72rem;color:${urgencyColor};font-weight:700;">${hoursLeft}h left</span>
+          <span class="past-news-date">${slotsLeft > 0 ? slotsLeft + ' slots · ' : 'Full · '}₱${Number(t.registration_fee||0).toLocaleString()} entry</span>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
   function buildTournamentCard(t) {
-    const dateStr    = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
+    const dateStr     = new Date(t.tournament_date).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
+    const deadlineStr = new Date(t.registration_deadline).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
     const slotsLeft  = t.slots - (t.registered_count || 0);
     const bannerCls  = MODE_COLOR[t.game_mode] || 'tc-banner--black';
     const statusLbl  = STATUS_LABEL[t.tournament_status] || t.tournament_status;
@@ -1211,6 +1234,10 @@
           <div class="tc-meta-item">
             <span class="tc-meta-label">🎱 Class</span>
             <span class="tc-meta-value">${t.allowed_class === 'Open' ? 'Open' : 'Class ' + t.allowed_class}</span>
+          </div>
+          <div class="tc-meta-item">
+            <span class="tc-meta-label">⏳ Deadline</span>
+            <span class="tc-meta-value">${deadlineStr}</span>
           </div>
           <div class="tc-meta-item tc-meta-item--venue">
             <span class="tc-meta-label">📍 Venue</span>

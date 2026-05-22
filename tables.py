@@ -86,9 +86,10 @@ def add_booking():
                 if not start_in or not end_in:
                     return jsonify({"error": f"Booking must start and end within operating hours ({hall_row['hours']})."}), 400
 
+        reservation_fee = float(data.get('reservation_fee', 0))
         insert_query = """
-            INSERT INTO booking (customer_id, table_id, start_time, end_time, reserved_hours, total_amount, payment_method)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO booking (customer_id, table_id, start_time, end_time, reserved_hours, total_amount, reservation_fee, payment_method)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         """
         values = (
             data['customer_id'],
@@ -97,6 +98,7 @@ def add_booking():
             data['end_time'],
             data['hours'],
             data['total'],
+            reservation_fee,
             data.get('payment_method', 'Cash on Site')
         )
         cursor.execute(insert_query, values)
@@ -119,11 +121,14 @@ def get_bookings():
     cursor = db.cursor(dictionary=True)
     try:
         base = """
-            SELECT b.booking_id, u.full_name, bt.table_number, b.table_id,
+            SELECT b.booking_id,
+                   COALESCE(u.full_name, b.player_name) AS full_name,
+                   bt.table_number, b.table_id,
                    b.start_time, b.end_time, b.reserved_hours, b.total_amount,
+                   b.reservation_fee, b.player_name, b.customer_id,
                    b.payment_method, b.payment_status
             FROM booking b
-            JOIN users u ON b.customer_id = u.user_id
+            LEFT JOIN users u ON b.customer_id = u.user_id
             JOIN billiard_table bt ON b.table_id = bt.table_id
         """
         time_filter = "" if include_all else " AND b.end_time > NOW()"
@@ -143,7 +148,7 @@ def get_bookings():
             for k in ('start_time', 'end_time'):
                 if r[k] and hasattr(r[k], 'isoformat'):
                     r[k] = r[k].isoformat()
-            for k in ('reserved_hours', 'total_amount'):
+            for k in ('reserved_hours', 'total_amount', 'reservation_fee'):
                 if r[k] is not None:
                     r[k] = float(r[k])
         return jsonify(results)
@@ -158,7 +163,7 @@ def get_bookings():
 def update_payment_status(booking_id):
     data = request.get_json()
     status = data.get('payment_status')
-    if status not in ('paid', 'unpaid', 'confirmed'):
+    if status not in ('paid', 'unpaid'):
         return jsonify({"success": False, "message": "Invalid status"}), 400
     db = get_db()
     cursor = db.cursor(dictionary=True)
@@ -167,8 +172,6 @@ def update_payment_status(booking_id):
         row = cursor.fetchone()
         if not row:
             return jsonify({"success": False, "message": "Booking not found"}), 404
-        if row['payment_status'] == 'confirmed':
-            return jsonify({"success": False, "message": "Confirmed bookings cannot be modified"}), 403
         if row['payment_status'] == 'paid' and status == 'unpaid':
             return jsonify({"success": False, "message": "Paid bookings cannot be reverted to unpaid"}), 403
         cursor2 = db.cursor()
@@ -469,7 +472,8 @@ def get_player_bookings():
     try:
         cursor.execute("""
             SELECT b.booking_id, b.table_id, b.start_time, b.end_time,
-                   b.reserved_hours, b.total_amount, b.payment_status, b.created_at,
+                   b.reserved_hours, b.total_amount, b.reservation_fee,
+                   b.payment_status, b.created_at,
                    bt.table_number, bh.hall_name, bh.hall_id,
                    hr.star_rating AS review_rating
             FROM booking b
@@ -484,13 +488,104 @@ def get_player_bookings():
             for k in ('start_time', 'end_time', 'created_at'):
                 if r[k] is not None and hasattr(r[k], 'isoformat'):
                     r[k] = r[k].isoformat()
-            for k in ('reserved_hours', 'total_amount'):
+            for k in ('reserved_hours', 'total_amount', 'reservation_fee'):
                 if r[k] is not None:
                     r[k] = float(r[k])
             if r.get('review_rating') is not None:
                 r['review_rating'] = int(r['review_rating'])
         return jsonify({"success": True, "bookings": rows})
     except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+    finally:
+        cursor.close()
+        db.close()
+
+
+@app.route('/bookings/walkin', methods=['POST'])
+def add_walkin_booking():
+    data           = request.get_json()
+    owner_id       = data.get('owner_id')
+    table_id       = data.get('table_id')
+    player_name    = (data.get('player_name') or '').strip()
+    player_email   = (data.get('player_email') or '').strip() or None
+    start_time     = data.get('start_time')
+    end_time       = data.get('end_time')
+    hours          = data.get('hours')
+    total          = float(data.get('total', 0))
+    payment_method = data.get('payment_method', 'Cash on Site')
+    phone_number   = (data.get('phone_number') or '').strip() or None
+    reservation_fee = float(data.get('reservation_fee', 0))
+
+    if not owner_id:
+        return jsonify({"success": False, "message": "owner_id required"}), 400
+    if not player_name:
+        return jsonify({"success": False, "message": "player_name required"}), 400
+    if payment_method in ('GCash', 'Maya') and not phone_number:
+        return jsonify({"success": False, "message": "Phone number required for GCash/Maya"}), 400
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT bh.hall_id FROM billiard_table bt
+            JOIN billiard_hall bh ON bt.hall_id = bh.hall_id
+            WHERE bt.table_id = %s AND bh.owner_id = %s
+        """, (table_id, owner_id))
+        if not cursor.fetchone():
+            return jsonify({"success": False, "message": "Table not found or not owned by you"}), 403
+
+        cursor.execute("""
+            SELECT booking_id FROM booking
+            WHERE table_id = %s AND start_time < %s AND end_time > %s
+        """, (table_id, end_time, start_time))
+        if cursor.fetchone():
+            return jsonify({"success": False, "message": "This table is already booked during that time."}), 409
+
+        cursor.execute("""
+            SELECT bh.hours FROM billiard_table bt
+            JOIN billiard_hall bh ON bt.hall_id = bh.hall_id
+            WHERE bt.table_id = %s
+        """, (table_id,))
+        hall_row = cursor.fetchone()
+        if hall_row and hall_row.get('hours'):
+            def _to_min(s):
+                m = re.match(r'(\d{1,2}):(\d{2})\s*(AM|PM)', s.strip(), re.I)
+                if not m: return None
+                h, mn, ap = int(m[1]), int(m[2]), m[3].upper()
+                if ap == 'AM' and h == 12: h = 0
+                if ap == 'PM' and h != 12: h += 12
+                return h * 60 + mn
+            parts = re.split(r'\s*[–—-]\s*', hall_row['hours'])
+            if len(parts) == 2:
+                op, cl = _to_min(parts[0]), _to_min(parts[1])
+                if op is not None and cl is not None:
+                    start_dt = datetime.fromisoformat(start_time)
+                    end_dt   = datetime.fromisoformat(end_time)
+                    bm = start_dt.hour * 60 + start_dt.minute
+                    em = end_dt.hour  * 60 + end_dt.minute
+                    overnight = cl <= op
+                    start_in  = (bm >= op or bm < cl) if overnight else (bm >= op and bm < cl)
+                    crossed   = end_dt.date() > start_dt.date()
+                    if overnight:
+                        end_in = (em % 1440 <= cl if crossed else em >= op) if bm >= op else (em <= cl)
+                    else:
+                        end_in = not crossed and em <= cl
+                    if not start_in or not end_in:
+                        return jsonify({"success": False,
+                            "message": f"Booking must start and end within operating hours ({hall_row['hours']})."}), 400
+
+        payment_status = 'paid' if payment_method in ('GCash', 'Maya') else 'unpaid'
+        cursor.execute("""
+            INSERT INTO booking
+              (customer_id, table_id, player_name, player_email, start_time, end_time,
+               reserved_hours, total_amount, reservation_fee, payment_method, payment_status)
+            VALUES (NULL, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """, (table_id, player_name, player_email, start_time, end_time,
+              hours, total, reservation_fee, payment_method, payment_status))
+        db.commit()
+        return jsonify({"success": True, "booking_id": cursor.lastrowid}), 201
+    except Exception as e:
+        db.rollback()
         return jsonify({"success": False, "message": str(e)}), 500
     finally:
         cursor.close()
@@ -504,9 +599,9 @@ def get_table_bookings(table_id):
     try:
         cursor.execute("""
             SELECT b.booking_id, b.start_time, b.end_time, b.reserved_hours,
-                   u.full_name AS player_name
+                   COALESCE(u.full_name, b.player_name) AS player_name
             FROM booking b
-            JOIN users u ON b.customer_id = u.user_id
+            LEFT JOIN users u ON b.customer_id = u.user_id
             WHERE b.table_id = %s
               AND b.end_time > NOW()
             ORDER BY b.start_time ASC
@@ -1046,8 +1141,8 @@ def submit_review():
             return jsonify({"success": False, "message": "Unauthorized"}), 403
         if str(booking['hall_id']) != str(hall_id):
             return jsonify({"success": False, "message": "Hall ID mismatch"}), 400
-        if booking.get('payment_status') != 'paid':
-            return jsonify({"success": False, "message": "You can only rate after payment has been confirmed."}), 403
+        if booking.get('payment_status') not in ('paid', 'confirmed'):
+            return jsonify({"success": False, "message": "You can only rate after payment has been marked as paid."}), 403
 
         cursor.execute("SELECT review_id FROM hall_review WHERE booking_id = %s", (booking_id,))
         if cursor.fetchone():
