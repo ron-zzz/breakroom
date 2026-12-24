@@ -7,7 +7,7 @@ from datetime import date, timedelta, datetime
 
 try:
     from groq import Groq
-    _groq = Groq(api_key="REMOVED")
+    _groq = Groq(api_key=os.getenv("GROQ_API_KEY"))
 except Exception:
     _groq = None
 
@@ -928,7 +928,7 @@ def _ai_error_message(e):
     if '429' in msg or 'rate' in msg.lower():
         return "You've hit the Groq rate limit. Wait a moment and try again.", 429
     if '401' in msg or 'api key' in msg.lower() or 'authentication' in msg.lower():
-        return "Invalid Groq API key. Check your key in tables.py.", 400
+        return "Invalid Groq API key. Check your GROQ_API_KEY environment variable.", 400
     return f"AI error: {msg}", 500
 
 
